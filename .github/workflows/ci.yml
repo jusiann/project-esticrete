@@ -1,0 +1,63 @@
+# Esticrete CI: her push ve çekme isteğinde yapay zekâ servisini denetler.
+# Veri ve eğitilmiş modeller repoda yoktur; veriye bağlı testler (real_data) bu ortamda atlanır.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ai-microservice:
+    name: AI servisi (lint, test, OpenAPI)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-microservice
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: ai-microservice/uv.lock
+
+      - name: Bağımlılıkları kur (uv.lock sabit)
+        run: uv sync --frozen
+
+      - name: Lint (ruff)
+        run: uv run ruff check .
+
+      - name: Testler (pytest)
+        run: uv run pytest
+
+      - name: OpenAPI sözleşmesi güncel mi
+        run: |
+          uv run python -m esticrete_ai.api.export_openapi
+          git diff --exit-code -- openapi.json
+
+  security:
+    name: Güvenlik (bağımlılık taraması)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-microservice
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bilinen açıklar (pip-audit)
+        run: |
+          uv export --frozen --no-dev --no-emit-project -o requirements.txt
+          uvx pip-audit -r requirements.txt --no-deps --disable-pip
