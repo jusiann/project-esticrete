@@ -1,22 +1,9 @@
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LinearRegression
 
 from esticrete_ai.data import load_projects
-from esticrete_ai.duration.evaluate import area_bin_predictor, cross_validate, median_predictor
 from esticrete_ai.duration.features import build_features
-from esticrete_ai.duration.linear_gd import GradientDescentRegressor
-
-
-def test_gradient_descent_matches_closed_form():
-    rng = np.random.default_rng(0)
-    X = rng.normal(size=(200, 3))
-    y = X @ np.array([2.0, -1.0, 0.5]) + 3.0 + rng.normal(scale=0.1, size=200)
-    gd = GradientDescentRegressor(learning_rate=0.1, n_iter=5000).fit(X, y)
-    ref = LinearRegression().fit(X, y)
-    assert np.allclose(gd.coef_, ref.coef_, atol=1e-4)
-    assert abs(gd.intercept_ - ref.intercept_) < 1e-4
-    assert gd.loss_history_[-1] < gd.loss_history_[0]
+from esticrete_ai.duration.score import area_bin_predictor, cross_validate, median_predictor
 
 
 def test_features_have_no_year_and_keep_missing(projects_csv):
@@ -25,8 +12,7 @@ def test_features_have_no_year_and_keep_missing(projects_csv):
     x = build_features(p, amenities)
     assert not any("year" in c for c in x.columns)
     assert x["amenity_count"].tolist() == [2.0, 1.0, 0.0]
-    assert x["has_Yüzme Havuzu"].tolist() == [1.0, 0.0, 0.0]
-    assert np.isnan(x.loc[2, "log_land"])  # arsa 0 → bilinmiyor, doldurma hattın işi
+    assert "log_land" not in x.columns
     assert x.loc[1, "is_public"] == 1.0
 
 
@@ -40,3 +26,55 @@ def test_cross_validate_keeps_groups_apart_and_scores():
     binned = cross_validate(area_bin_predictor(), x, y, groups)
     assert binned.mae < base.mae
     assert len(base.fold_mae) == 15
+
+
+def test_coverage_is_near_nominal_on_synthetic_data():
+    from sklearn.linear_model import LinearRegression as LR
+
+    from esticrete_ai.duration.score import coverage_by_province
+
+    rng = np.random.default_rng(2)
+    n = 600
+    x = pd.DataFrame({"log_area": rng.normal(8, 1, n)})
+    y = pd.Series(np.exp(0.5 * x["log_area"] - 2 + rng.normal(0, 0.4, n)).clip(lower=1))
+    groups = pd.Series(rng.integers(0, 30, n))
+    result = coverage_by_province(LR(), x, y, groups, repeats=1)
+    assert 0.70 <= result[0.8]["coverage"] <= 0.92
+    assert result[0.5]["mean_width"] < result[0.8]["mean_width"]
+
+
+def test_unbiased_cohort_and_bounds():
+    from esticrete_ai.duration.features import ObservationWindow, unbiased_cohort
+
+    p = pd.DataFrame(
+        {"start_year": [2017, 2020, 2025], "start_quarter": [1, 1, 1], "duration_quarters": [12, 6, 4]}
+    )
+    window = ObservationWindow(first_end=2019 * 4 + 2, last_end=2026 * 4 + 3)
+    lower, upper = window.bounds(p)
+    assert lower.tolist() == [10, 1, 1]
+    assert unbiased_cohort(p, window, max_duration=20).tolist() == [False, True, False]
+
+
+def test_security_spellings_are_one_amenity():
+    from esticrete_ai.duration.features import canonical_amenities
+
+    assert canonical_amenities(["Güvenlik", "güvenlik sistemleri", "Fitness"]) == [
+        "Güvenlik Sistemleri",
+        "Fitness",
+    ]
+    p = pd.DataFrame(
+        {
+            "project_id": [1, 2],
+            "gross_area_m2": [5000, 6000],
+            "unit_count": [30, 40],
+            "block_count": [1, 2],
+            "region": ["Ege", "Ege"],
+            "start_quarter": [1, 2],
+            "ownership": ["private", "private"],
+        }
+    )
+    amenities = pd.DataFrame(
+        {"project_id": [1, 2, 2], "feature": ["Güvenlik", "Güvenlik Sistemleri", "Güvenlik"]}
+    )
+    x = build_features(p, amenities)
+    assert x["amenity_count"].tolist() == [1.0, 1.0]  # aynı özellik iki kez sayılmaz

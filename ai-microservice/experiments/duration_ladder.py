@@ -8,6 +8,7 @@ import argparse
 import warnings
 
 import numpy as np
+from linear_gd import GradientDescentRegressor
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import Lasso, LinearRegression, Ridge
@@ -18,20 +19,19 @@ from sklearn.svm import SVR
 from sklearn.tree import DecisionTreeRegressor
 
 from esticrete_ai.data import load_features, load_projects, training_window
-from esticrete_ai.duration.evaluate import (
+from esticrete_ai.duration.features import GROUP, TARGET, build_features
+from esticrete_ai.duration.score import (
     area_bin_predictor,
     cross_validate,
     log_target_predictor,
     median_predictor,
 )
-from esticrete_ai.duration.features import GROUP, TARGET, build_features
-from esticrete_ai.duration.linear_gd import GradientDescentRegressor
 
 REFERENCE = "Alan dilimi medyanı"
 
 
 def scaled(model):
-    return make_pipeline(SimpleImputer(strategy="median", add_indicator=True), StandardScaler(), model)
+    return make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), model)
 
 
 def ladder():
