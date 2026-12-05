@@ -27,3 +27,8 @@ Thumbs.db
 
 # --- Günlükler ---
 *.log
+
+# --- Yerel artıklar (editör geçmişi, asistan çıktıları, silinmeyi bekleyenler) ---
+.history/
+/Claude outputs/
+_to_delete/

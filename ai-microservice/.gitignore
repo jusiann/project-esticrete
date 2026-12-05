@@ -21,3 +21,6 @@ dist/
 .coverage
 htmlcov/
 .ipynb_checkpoints/
+
+# --- Çalıştırma çıktıları (veriden türetilmiş ölçümler) ---
+reports/

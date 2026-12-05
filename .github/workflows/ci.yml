@@ -40,7 +40,9 @@ jobs:
         run: uv run pytest
 
       - name: OpenAPI sözleşmesi güncel mi
+        # API katmanı repoya henüz girmedi (modeller sırayla ekleniyor); girince bu denetim kendiliğinden çalışır
         run: |
+          if [ ! -d src/esticrete_ai/api ]; then echo "API katmanı yok, atlandı"; exit 0; fi
           uv run python -m esticrete_ai.api.export_openapi
           git diff --exit-code -- openapi.json
 
