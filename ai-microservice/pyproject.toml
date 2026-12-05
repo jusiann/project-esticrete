@@ -8,12 +8,16 @@ dependencies = [
     "numpy>=2.0",
     "pandas>=2.2",
     "scikit-learn>=1.5",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "ezdxf>=1.3",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
+    "httpx>=0.27",
 ]
 
 [build-system]
@@ -25,12 +29,36 @@ packages = ["src/esticrete_ai"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["experiments"]  # linear_gd, efron_petrosian: ürün dışı analiz kodu, yine de sınanır
 addopts = "-q"
 markers = ["real_data: yerel (repo dışı) veriyi gerektirir; veri yoksa atlanır"]
 
 [tool.ruff]
 line-length = 110
 target-version = "py312"
+extend-exclude = ["_to_delete"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+# paket kısmen repodayken (modeller sırayla ekleniyor) bile içe aktarmalar aynı sıralansın
+known-first-party = ["esticrete_ai"]
+
+[tool.ruff.lint.per-file-ignores]
+# düzenli ifadeler ve örnek cümleler satır uzunluğunu aşar
+"src/esticrete_ai/nlp/*.py" = ["E501"]
+"src/esticrete_ai/api/*.py" = ["E501"]
+"src/esticrete_ai/cost/*.py" = ["E501"]
+"src/esticrete_ai/zoning.py" = ["E501"]
+"src/esticrete_ai/regions.py" = ["E501"]
+"src/esticrete_ai/drawing/*.py" = ["E501"]  # ölçü tabloları ve mahal listeleri tek satırda okunur
+"src/esticrete_ai/duration/features.py" = ["E501"]
+"tests/test_zoning.py" = ["E501"]
+"tests/test_api.py" = ["E501"]
+"tests/test_review_regressions.py" = ["E501"]
+"tests/test_nlp.py" = ["E501"]
+"tests/test_cost.py" = ["E501"]
+"tests/test_drawing.py" = ["E501"]
+"experiments/*.py" = ["E501", "E701", "E702"]  # deney betiklerinde sıkışık tek satırlık ifadeler
+"training/*.py" = ["E501"]
