@@ -15,7 +15,7 @@ data/
 │   └── il_ilce.csv
 └── outputs/   SİSTEMİN ÜRETTİKLERİ
     ├── raporlar/        değerlendirme raporu, run_all.py adım çıktıları, bölge kıyası
-    ├── tahminler/       kaydedilen maliyet tahminleri (experiments/maliyet.py --kaydet)
+    ├── tahminler/       kaydedilen maliyet ve süre tahminleri (maliyet.py / sure.py --kaydet)
     └── cizim/           uygulamanın ürettiği çizimler (plan alternatifleri, DXF)
 ```
 
@@ -71,7 +71,7 @@ UTF-8 (BOM'suz), `LF`, `;` ayraç, ondalık `.`, binlik ayracı yok; metin için
 | Klasör | İçerik | Üreten |
 |---|---|---|
 | `raporlar/` | Bütün servisin değerlendirme raporu (`degerlendirme.md/.json`, yalnız toplu sayılar), `run_all.py`'ın adım çıktıları ve `ozet.md`, bölge kıyası CSV'leri | `run_all.py`, `experiments/evaluation_report.py`, `experiments/bolge_kiyas.py` |
-| `tahminler/` | Kaydedilen maliyet tahminleri (girdi + tam sonuç, JSON) | `experiments/maliyet.py --kaydet` |
+| `tahminler/` | Kaydedilen maliyet ve süre tahminleri (girdi + tam sonuç, JSON) | `experiments/maliyet.py --kaydet`, `experiments/sure.py --kaydet` |
 | `cizim/` | Uygulamanın ürettiği çizimler (şimdilik servis geçici klasör kullanıyor; kalıcı çıktı buraya) | — |
 
 ## Yeniden üretme sırası
