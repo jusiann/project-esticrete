@@ -124,8 +124,8 @@ def read_price_list(path: Path, catalog: Catalog | None = None) -> tuple[PriceLi
 def default_price_list() -> tuple[PriceList, tuple[str, ...]]:
     """Sistemin fiyat listesi: katalog fiyat modeli (tez + TÜİK, piyasa, ödenek) + varsa ÇŞB 2026 Ekim pozları."""
     settings = get_settings()
-    prices, errors = read_price_list(settings.catalog_dir / "fiyat_model.csv")
-    csb = settings.derived_dir / "csb" / "csb_fiyat_2026_10.csv"
+    prices, errors = read_price_list(settings.prices_dir / "fiyat_model.csv")
+    csb = settings.prices_dir / "csb_fiyat_2026_10.csv"
     if csb.is_file():
         more, more_errors = read_price_list(csb)
         prices.update(more)
@@ -241,7 +241,7 @@ def month_name(index: int) -> str:
 
 @lru_cache
 def cost_index(column: str = "konut_toplam") -> pd.Series:
-    data = pd.read_csv(get_settings().raw_dir / "tuik_ime_aylik.csv", sep=";")
+    data = pd.read_csv(get_settings().index_dir / "tuik_ime_aylik.csv", sep=";")
     return data.set_index("tarih")[column]
 
 
@@ -285,7 +285,7 @@ JANUARY_SHARE = 0.83
 
 @lru_cache
 def _scenario_rates() -> dict:
-    path = get_settings().raw_dir / SCENARIO_FILE
+    path = get_settings().index_dir / SCENARIO_FILE
     rates: dict[str, dict[int, float]] = {}
     if path.exists():
         for r in pd.read_csv(path, sep=";").itertuples():

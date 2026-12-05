@@ -27,7 +27,7 @@ def mape(pred, true) -> float:
 
 
 def main() -> None:
-    d = pd.read_csv(get_settings().raw_dir / "literature" / "turkel2016_binalar.csv", sep=";")
+    d = pd.read_csv(get_settings().turkel_csv, sep=";")
     catalog = load_catalog()
     a = catalog.group("varsayim")
     predicted = {name: [] for name in CHECKS}

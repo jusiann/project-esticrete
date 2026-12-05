@@ -57,7 +57,7 @@ def metrics(p, y):
 
 
 def main():
-    t = pd.read_csv(get_settings().raw_dir / "literature" / "turkel2016_binalar.csv", sep=";")
+    t = pd.read_csv(get_settings().turkel_csv, sep=";")
     t["proje"] = t.bina.str.split("-").str[0]
     k, real = t.kat_toplam.to_numpy(float), targets(t)
     preds = {m: {n: np.zeros(len(t)) for n in real} for m in ("sabit ortalama", "yalnız Türkel doğrusu", "sentetikli (v1)",

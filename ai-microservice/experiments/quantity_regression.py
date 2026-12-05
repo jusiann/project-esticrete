@@ -29,7 +29,7 @@ def loo(predict, n: int) -> np.ndarray:
 
 
 def main() -> None:
-    d = pd.read_csv(get_settings().raw_dir / "literature" / "turkel2016_binalar.csv", sep=";")
+    d = pd.read_csv(get_settings().turkel_csv, sep=";")
     area, floors = d.alan_m2.to_numpy(), d.kat_toplam.to_numpy(dtype=float)
     a = load_catalog().group("varsayim")
     one, two = floors[:, None], np.c_[floors, np.log(area)]

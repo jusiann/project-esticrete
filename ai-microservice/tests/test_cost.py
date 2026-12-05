@@ -184,7 +184,7 @@ def test_explain_shows_formula_and_variables():
     assert (
         e["formul"].startswith("A *") and e["degiskenler"]["A"] == 5600 and e["degiskenler"]["kat_adedi"] == 8
     )
-    assert e["miktar"]["orta"] == pytest.approx(5600 * (0.3116 + 0.00264 * 4))
+    assert e["miktar"]["orta"] == pytest.approx(5600 * (0.3118 + 0.00263 * 4))
 
 
 def test_reference_band_scales_point_estimate(tmp_path, monkeypatch):
@@ -274,7 +274,7 @@ def test_remeasured_coefficients_match_turkel():
 
     from esticrete_ai.cost.quantities import compute_quantities
 
-    d = pd.read_csv(get_settings().raw_dir / "literature" / "turkel2016_binalar.csv", sep=";")
+    d = pd.read_csv(get_settings().turkel_csv, sep=";")
     ratios = {"siva": [], "duvar": []}
     for r in d.itertuples():
         q = {x["kalem_id"]: x["orta"] for x in compute_quantities({

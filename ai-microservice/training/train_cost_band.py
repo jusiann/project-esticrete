@@ -15,7 +15,7 @@ from datetime import date
 
 import numpy as np
 import pandas as pd
-from cost_band_data import LEVELS, OVERHEAD, engine_input, fill_missing, reference_parts, reference_projects
+from cost_band_data import LEVELS, OVERHEAD, engine_input, fill_missing, reference_projects, reference_tl
 from sklearn.model_selection import GroupKFold
 
 from esticrete_ai.completion.model import train_completion_model
@@ -37,31 +37,29 @@ def features(p):
     return band_features(p["gross_area_m2"], p["floors_used"], p["units_used"], p["block_count"].fillna(1))
 
 
-def write_training_table(p, parts, point, ratio) -> None:
-    """Bandın eğitim tablosu (yerel, repo dışı; YapıRadar bedeli içerir): her proje için motor girdisi, bedel, dönüşüm
-    adımları, motorun doğrudan maliyeti ve oran. data/derived/yapiradar/bant_egitim_626.csv"""
-    t = pd.DataFrame({
-        "proje_id": p["project_id"], "il": p["province"], "baslangic_yil": p["start_year"],
-        "baslangic_ceyrek": p["start_quarter"], "kapali_alan_m2": p["gross_area_m2"], "kat": p["floors_used"],
-        "kat_kayitli": p["floor_known"], "daire": p["units_used"], "daire_kayitli": p["unit_known"],
-        "blok": p["block_count"].fillna(1).astype(int), "bedel_usd": p["bedel_usd"],
-        "bedel_usd_m2": (p["bedel_usd"] / p["gross_area_m2"]).round(1),
-    })  # fmt: skip
-    t = pd.concat([t, parts.round({"usd_kuru": 4, "tuik_carpani": 4, "referans_tl": 0})], axis=1)
-    t["motor_dogrudan_tl"], t["oran"] = point.round(0), ratio.round(4)
-    out = get_settings().derived_dir / "yapiradar" / f"bant_egitim_{len(t)}.csv"
-    t.to_csv(out, sep=";", index=False, encoding="utf-8")
-    print(f"yazıldı: {out} ({len(t)} proje)")
+def write_training_columns(p, point, ratio) -> None:
+    """Bandın eğitim sütunlarını YapıRadar tek tablosuna yazar (data/inputs/yapiradar_projeler.csv; yerel, repo dışı):
+    kohort projelerinde motora giren kat ve daire (kayıtlı ya da tamamlama modelinden), motorun doğrudan maliyeti ve oran.
+    Bedel ve dönüşüm sütunları tabloyu kuran `training/build_inputs.py`'dendir."""
+    path = get_settings().projects_csv
+    table = pd.read_csv(path, sep=";", dtype=str, keep_default_na=False)
+    cols = {"bant_kat": p["floors_used"], "bant_daire": p["units_used"], "motor_dogrudan_tl": point.round(0), "oran": ratio.round(4)}
+    index = table.index[table["proje_id"].astype(int).isin(p["project_id"])]
+    order = table.loc[index, "proje_id"].astype(int).map({pid: i for i, pid in enumerate(p["project_id"])})
+    for name, values in cols.items():
+        table[name] = ""
+        table.loc[index, name] = [str(values.iloc[k] if hasattr(values, "iloc") else values[k]) for k in order]
+    table.to_csv(path, sep=";", index=False, encoding="utf-8")
+    print(f"yazıldı: {path.name} bant sütunları ({len(index)} proje)")
 
 
 def main() -> None:
     warnings.filterwarnings("ignore")
     p = reference_projects()
     point = np.array([direct_mid(r) for r in p.itertuples()])
-    parts = pd.DataFrame([reference_parts(r.bedel_usd, r.start_year, r.start_quarter, PRICE_MONTH) for r in p.itertuples()])
-    reference = parts["referans_tl"].to_numpy()
+    reference = np.array([reference_tl(r.bedel_usd, r.start_year, r.start_quarter, PRICE_MONTH) for r in p.itertuples()])
     ratio = reference / point
-    write_training_table(p, parts, point, ratio)
+    write_training_columns(p, point, ratio)
     groups = p["province"].to_numpy()
     x = features(p)
 

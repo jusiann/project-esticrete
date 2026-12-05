@@ -79,10 +79,42 @@ def load_projects(path: Path | None = None, residential_only: bool = True) -> pd
     return df.reset_index(drop=True)
 
 
+MAX_AREA_M2 = 1_000_000
+AREA_PER_UNIT = (40, 600)  # daire başına kapalı alan (m²) bunun dışındaysa veri girişi hatası şüphesi
+
+
+def suspicious_reason(projects: pd.DataFrame) -> pd.Series:
+    """Veri girişi hatası şüpheli satırlar için gerekçe; sorunsuz satırlarda boş metin (ilk eşleşen kural)."""
+    per_unit = projects["gross_area_m2"] / projects["unit_count"]
+    rules = [
+        (
+            projects["gross_area_m2"] > MAX_AREA_M2,
+            f"kapalı alan {MAX_AREA_M2:,} m² üstünde".replace(",", "."),
+        ),
+        (per_unit < AREA_PER_UNIT[0], f"daire başına alan {AREA_PER_UNIT[0]} m² altında"),
+        (per_unit > AREA_PER_UNIT[1], f"daire başına alan {AREA_PER_UNIT[1]} m² üstünde"),
+        (projects["block_count"] > projects["unit_count"], "blok sayısı daire sayısından fazla"),
+    ]
+    reason = pd.Series("", index=projects.index)
+    for mask, text in reversed(rules):  # ilk kural en son yazılır, böylece öncelikli olur
+        reason = reason.mask(mask.fillna(False), text)
+    return reason
+
+
 def load_features(path: Path | None = None) -> pd.DataFrame:
-    """Proje özelliklerini (havuz, otopark …) uzun biçimde döndürür: `project_id`, `feature`."""
+    """Proje özelliklerini (havuz, otopark …) uzun biçimde döndürür: `project_id`, `feature`.
+
+    İki biçim okunur: YapıRadar tek tablosu (`ozellikler` sütunu, "|" ayraçlı; data/inputs) ya da ham uzun
+    tablo (`proje_id;ozellik_adi`)."""
     path = path or get_settings().features_csv
-    df = _read_csv(path, schema.FEATURE_COLUMNS).dropna()
+    header = pd.read_csv(path, sep=";", encoding="utf-8-sig", nrows=0).columns.str.strip()
+    if "ozellikler" in header:
+        wide = _read_csv(path, {"proje_id": "project_id", "ozellikler": "feature"}).dropna()
+        df = wide.assign(feature=wide["feature"].str.split("|")).explode("feature")
+        df["feature"] = df["feature"].str.strip()
+        df = df[df["feature"] != ""]
+    else:
+        df = _read_csv(path, schema.FEATURE_COLUMNS).dropna()
     df["project_id"] = _to_number(df["project_id"]).astype("int64")
     return df.drop_duplicates().reset_index(drop=True)
 

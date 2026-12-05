@@ -31,7 +31,7 @@ def stepped(s: pd.Series, months: list[str], t: int, h: int) -> float:
 
 
 def main() -> None:
-    d = pd.read_csv(get_settings().raw_dir / "tuik_ime_aylik.csv", sep=";")
+    d = pd.read_csv(get_settings().index_dir / "tuik_ime_aylik.csv", sep=";")
     months = list(d["tarih"])
     tot, mat, lab = d["konut_toplam"], d["konut_malzeme"], d["konut_iscilik"]
     rows = []
@@ -64,7 +64,7 @@ if __name__ == "__main__":
 
 def variants() -> None:
     """Pencere ve sönümleme denemeleri: aylık artış r_k = r0 · φ^k (φ = 1 sönümsüz)."""
-    d = pd.read_csv(get_settings().raw_dir / "tuik_ime_aylik.csv", sep=";")
+    d = pd.read_csv(get_settings().index_dir / "tuik_ime_aylik.csv", sep=";")
     months = list(d["tarih"])
     out = []
     for col in ("konut_malzeme", "konut_iscilik", "konut_toplam"):

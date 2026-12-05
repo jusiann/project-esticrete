@@ -1,4 +1,8 @@
-"""Servis ayarları: yollar tek yerde, ortam değişkeniyle değiştirilebilir."""
+"""Servis ayarları: yollar tek yerde, ortam değişkeniyle değiştirilebilir.
+
+data/ düzeni (2026-12-05): inputs/ eğitim verisi, outputs/ sistemin çalışırken okuduğu türetilmiş veri.
+Ham kaynaklar repo dışı genel çalışma alanındadır (documents/data/input); ayrıntı data/README.md.
+"""
 
 import os
 from dataclasses import dataclass
@@ -20,29 +24,60 @@ class Settings:
     def completion_model(self) -> Path:
         return self.models_dir / "completion_v2.json"
 
+    # --- data/inputs: eğitim verisi (modeller buradan öğrenir) ---
     @property
-    def raw_dir(self) -> Path:
-        return self.data_dir / "raw"
-
-    @property
-    def derived_dir(self) -> Path:
-        return self.data_dir / "derived"
-
-    @property
-    def catalog_dir(self) -> Path:
-        return self.data_dir / "catalog"
-
-    @property
-    def datasets_dir(self) -> Path:
-        return self.data_dir / "datasets"
+    def inputs_dir(self) -> Path:
+        return self.data_dir / "inputs"
 
     @property
     def projects_csv(self) -> Path:
-        return self.raw_dir / "yapiradar" / "projeler.csv"
+        """YapıRadar tek tablosu: projeler, özellikler, bedel, kohort / şüpheli işaretleri, bant sütunları."""
+        return self.inputs_dir / "yapiradar_projeler.csv"
 
     @property
     def features_csv(self) -> Path:
-        return self.raw_dir / "yapiradar" / "ozellikler.csv"
+        return self.projects_csv  # özellikler aynı tabloda, `ozellikler` sütununda ("|" ayraçlı)
+
+    @property
+    def turkel_csv(self) -> Path:
+        return self.inputs_dir / "turkel2016_binalar.csv"
+
+    @property
+    def synthetic_csv(self) -> Path:
+        return self.inputs_dir / "sentetik_beton_demir.csv"
+
+    @property
+    def nlp_dir(self) -> Path:
+        return self.inputs_dir / "nlp"
+
+    @property
+    def zoning_set(self) -> Path:
+        return self.inputs_dir / "imar_etiketli.jsonl"
+
+    @property
+    def drawings_dir(self) -> Path:
+        return self.inputs_dir / "cizim"
+
+    # --- data/outputs: sistemin çalışırken okuduğu türetilmiş veri ---
+    @property
+    def outputs_dir(self) -> Path:
+        return self.data_dir / "outputs"
+
+    @property
+    def catalog_dir(self) -> Path:
+        return self.outputs_dir / "katalog"
+
+    @property
+    def prices_dir(self) -> Path:
+        return self.outputs_dir / "fiyat"
+
+    @property
+    def index_dir(self) -> Path:
+        return self.outputs_dir / "endeks"
+
+    @property
+    def provinces_csv(self) -> Path:
+        return self.outputs_dir / "il_ilce.csv"
 
 
 def get_settings() -> Settings:

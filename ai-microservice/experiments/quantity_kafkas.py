@@ -28,7 +28,7 @@ CSB = {"beton": 0.38, "demir": 34.0}  # yaklaşık metraj katsayısı (üçünc�
 
 
 def load(basement=True):
-    t = pd.read_csv(get_settings().raw_dir / "literature" / "turkel2016_binalar.csv", sep=";")
+    t = pd.read_csv(get_settings().turkel_csv, sep=";")
     turkel = pd.DataFrame({"kat": t.kat_toplam.astype(float), "beton": t.m_beton_m3 / t.alan_m2, "demir": t.m_demir_kg / t.alan_m2, "w": 1.0, "src": "T"})
     rows = []
     for zemin, lst in K.items():

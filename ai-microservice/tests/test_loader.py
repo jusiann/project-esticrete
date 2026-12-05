@@ -68,3 +68,16 @@ def test_load_features(tmp_path):
         {"project_id": 1, "feature": "Yüzme Havuzu"},
         {"project_id": 2, "feature": "Jeneratör"},
     ]
+
+
+def test_features_from_single_table_and_long_file(tmp_path):
+    """Özellikler tek tablonun `ozellikler` sütunundan ("|" ayraçlı) ya da ham uzun dosyadan okunur."""
+    from esticrete_ai.data import load_features
+
+    wide = tmp_path / "yapiradar_projeler.csv"
+    wide.write_text("proje_id;il;ozellikler\n1;İzmir;Yüzme Havuzu|Jeneratör\n2;Ankara;\n", encoding="utf-8")
+    long = tmp_path / "ozellikler.csv"
+    long.write_text("proje_id;ozellik_adi\n1;Yüzme Havuzu\n1;Jeneratör\n", encoding="utf-8")
+    for path in (wide, long):
+        f = load_features(path)
+        assert sorted(f["feature"]) == ["Jeneratör", "Yüzme Havuzu"] and set(f["project_id"]) == {1}

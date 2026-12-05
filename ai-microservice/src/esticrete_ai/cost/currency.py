@@ -23,7 +23,7 @@ class ExchangeRate:
 
 @lru_cache
 def _rows() -> tuple[tuple[str, float], ...]:
-    with (get_settings().raw_dir / "tcmb_usd_try.csv").open(encoding="utf-8") as f:
+    with (get_settings().index_dir / "tcmb_usd_try.csv").open(encoding="utf-8") as f:
         rows = sorted(csv.DictReader(f, delimiter=";"), key=lambda x: x["tarih"])
     return tuple((r["tarih"], float(r["doviz_satis"])) for r in rows)
 

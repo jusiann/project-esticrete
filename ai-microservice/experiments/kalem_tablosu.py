@@ -15,7 +15,7 @@ PROJECT = {"kapali_alan_m2": 10500, "kat_sayisi": 10, "daire_sayisi": 80, "blok_
 
 def rows(project=PROJECT, month="2026-10"):
     r = estimate(project, price_month=month)
-    liste = {x["kalem_id"]: x for x in csv.DictReader(open(get_settings().raw_dir.parent / "catalog" / "kalem_liste.csv", encoding="utf-8"), delimiter=";")}
+    liste = {x["kalem_id"]: x for x in csv.DictReader(open(get_settings().catalog_dir / "kalem_liste.csv", encoding="utf-8"), delimiter=";")}
     active = [k for k in r["kalemler"] if k["aktif"]]
     total = sum(k["tutar"]["orta"] or 0 for k in active)
     for k in r["kalemler"]:
