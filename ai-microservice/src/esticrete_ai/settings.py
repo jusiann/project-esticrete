@@ -1,6 +1,7 @@
 """Servis ayarları: yollar tek yerde, ortam değişkeniyle değiştirilebilir.
 
-data/ düzeni (2026-12-05): inputs/ eğitim verisi, outputs/ sistemin çalışırken okuduğu türetilmiş veri.
+data/ düzeni (2026-12-05): inputs/ sistemin okuduğu her şey (eğitim verisi, katalog, fiyat, endeks),
+outputs/ sistemin ürettikleri (raporlar, tahminler, çizimler).
 Ham kaynaklar repo dışı genel çalışma alanındadır (documents/data/input); ayrıntı data/README.md.
 """
 
@@ -24,7 +25,7 @@ class Settings:
     def completion_model(self) -> Path:
         return self.models_dir / "completion_v2.json"
 
-    # --- data/inputs: eğitim verisi (modeller buradan öğrenir) ---
+    # --- data/inputs: sistemin okuduğu her şey; önce eğitim verisi (modeller buradan öğrenir) ---
     @property
     def inputs_dir(self) -> Path:
         return self.data_dir / "inputs"
@@ -58,26 +59,39 @@ class Settings:
     def drawings_dir(self) -> Path:
         return self.inputs_dir / "cizim"
 
-    # --- data/outputs: sistemin çalışırken okuduğu türetilmiş veri ---
+    # --- data/inputs: sistemin çalışırken okuduğu tablolar ---
+    @property
+    def catalog_dir(self) -> Path:
+        return self.inputs_dir / "katalog"
+
+    @property
+    def prices_dir(self) -> Path:
+        return self.inputs_dir / "fiyat"
+
+    @property
+    def index_dir(self) -> Path:
+        return self.inputs_dir / "endeks"
+
+    @property
+    def provinces_csv(self) -> Path:
+        return self.inputs_dir / "il_ilce.csv"
+
+    # --- data/outputs: sistemin ürettiği sonuçlar (raporlar, tahminler, çizimler) ---
     @property
     def outputs_dir(self) -> Path:
         return self.data_dir / "outputs"
 
     @property
-    def catalog_dir(self) -> Path:
-        return self.outputs_dir / "katalog"
+    def reports_dir(self) -> Path:
+        return self.outputs_dir / "raporlar"
 
     @property
-    def prices_dir(self) -> Path:
-        return self.outputs_dir / "fiyat"
+    def estimates_dir(self) -> Path:
+        return self.outputs_dir / "tahminler"
 
     @property
-    def index_dir(self) -> Path:
-        return self.outputs_dir / "endeks"
-
-    @property
-    def provinces_csv(self) -> Path:
-        return self.outputs_dir / "il_ilce.csv"
+    def drawings_out_dir(self) -> Path:
+        return self.outputs_dir / "cizim"
 
 
 def get_settings() -> Settings:

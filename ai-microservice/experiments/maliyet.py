@@ -6,12 +6,15 @@
         --bodrum 1 --kalite standart --ozellik "Yüzme Havuzu" --ozellik "Kapalı Otopark" --kalemler 15
 
 Girdiler: kapalı alan (bodrum dahil toplam inşaat alanı), il / ilçe (maliyet ulusal: yalnız kayıt), zemin üstü kat, daire,
-blok, bodrum kat, kalite, özellikler. Fiyat ayı varsayılan 2026-10; ana rakam KDV hariç toplamdır.
+blok, bodrum kat, kalite, özellikler. Fiyat ayı varsayılan 2026-10; ana rakam KDV hariç toplamdır.\n--kaydet: tam sonuç data/outputs/tahminler/ altına JSON (sistemin çıktıları outputs/'ta durur).
 """
 
 import argparse
+import json
+from datetime import datetime
 
 from esticrete_ai.cost.estimate import estimate
+from esticrete_ai.settings import get_settings
 
 FEATURES = ("Güvenlik Sistemleri", "Çocuk Oyun Alanları", "Spor Alanları", "Yüzme Havuzu", "Fitness",
             "Hamam / Spa / Sauna", "Jeneratör", "Kapalı Otopark", "Doğalgaz", "Peyzaj")  # fmt: skip
@@ -35,6 +38,7 @@ def main() -> None:
     a.add_argument("--ay", default="2026-10", help="fiyat ayı YYYY-AA")
     a.add_argument("--kdv", type=float, default=0.20)
     a.add_argument("--kalemler", type=int, default=10, help="en büyük kaç kalem yazılsın (0: hiç)")
+    a.add_argument("--kaydet", action="store_true", help="tam sonucu data/outputs/tahminler/ altına JSON olarak yaz")
     x = a.parse_args()
 
     project = {"il": x.il, "ilce": x.ilce, "kapali_alan_m2": x.alan, "kat_sayisi": x.kat, "daire_sayisi": x.daire,
@@ -74,6 +78,13 @@ def main() -> None:
     print()
     for w in r["uyarilar"]:
         print("  uyarı:", w)
+    if x.kaydet:
+        out = get_settings().estimates_dir
+        out.mkdir(parents=True, exist_ok=True)
+        path = out / f"maliyet-{x.il.lower().replace(' ', '-')}-{datetime.now():%Y%m%d-%H%M%S}.json"
+        path.write_text(json.dumps({"girdi": project, "fiyat_ayi": x.ay, "sonuc": r}, ensure_ascii=False, indent=1, default=str),
+                        encoding="utf-8")  # fmt: skip
+        print(f"\n  kaydedildi: {path}")
 
 
 if __name__ == "__main__":

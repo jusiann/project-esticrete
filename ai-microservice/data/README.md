@@ -2,18 +2,26 @@
 
 Bu klasördeki dosyaların **hiçbiri repoya girmez** (`ai-microservice/.gitignore`: `data/*`, yalnız bu README izlenir).
 
-**Düzen (5 Aralık 2026):** burada yalnız modellerin kullandığı veri durur, iki klasörde:
+**Düzen (5 Aralık 2026):** iki klasör; sistemin okuduğu her şey `inputs/`, ürettiği her şey `outputs/`:
 
 ```
 data/
-├── inputs/    EĞİTİM VERİSİ: modeller buradan öğrenir (ve ölçülür)
-└── outputs/   SİSTEMİN ÇALIŞIRKEN OKUDUĞU TÜRETİLMİŞ VERİ: katalog, fiyat, endeks, il-ilçe
+├── inputs/    SİSTEMİN OKUDUĞU HER ŞEY
+│   ├── (eğitim verisi)  yapiradar_projeler.csv, sentetik_beton_demir.csv, turkel2016_binalar.csv,
+│   │                    nlp/, imar_etiketli.jsonl, cizim/ (test setleri)
+│   ├── katalog/         61 kalem, parametre, poz eşleme, işçilik payı, çizim kuralları
+│   ├── fiyat/           fiyat modeli + ÇŞB 103 poz
+│   ├── endeks/          TÜİK, TCMB kur ve beklenti
+│   └── il_ilce.csv
+└── outputs/   SİSTEMİN ÜRETTİKLERİ
+    ├── raporlar/        değerlendirme raporu, run_all.py adım çıktıları, bölge kıyası
+    ├── tahminler/       kaydedilen maliyet tahminleri (experiments/maliyet.py --kaydet)
+    └── cizim/           uygulamanın ürettiği çizimler (plan alternatifleri, DXF)
 ```
 
 Ham kaynaklar (orijinaller: YapıRadar ham dışa aktarımı, ÇŞB ham poz listesi, piyasa gözlemleri, Türkel tezi, TÜİK, TCMB,
 HGM, Swiss Dwellings) sistemin verisi değildir. Bunlar genel proje çalışma alanında, `documents/data/input/` altında
-durur (repo dışı; `documents/data/README.md`). `inputs/` ve `outputs/` dosyaları oradan kodla üretilir; üreten betik her
-satırda yazılı. Yollar tek yerde: `src/esticrete_ai/settings.py`.
+durur (repo dışı; `documents/data/README.md`). `inputs/` dosyaları oradan kodla üretilir; üreten betik her satırda yazılı. Yollar tek yerde: `src/esticrete_ai/settings.py`.
 
 ## Gizlilik sınıfları
 
@@ -28,7 +36,7 @@ satırda yazılı. Yollar tek yerde: `src/esticrete_ai/settings.py`.
 UTF-8 (BOM'suz), `LF`, `;` ayraç, ondalık `.`, binlik ayracı yok; metin içinde `;` geçtiğinde çift tırnak. Dosya adları
 `snake_case`. Katalog sütun düzeni: anahtar ve ad, sınıflama, sayılar, kaynak ve güven, en sonda not.
 
-## inputs/ (eğitim verisi)
+## inputs/: eğitim verisi
 
 | Dosya | İçerik | Kullanan | Üreten | Sınıf |
 |---|---|---|---|---|
@@ -39,7 +47,7 @@ UTF-8 (BOM'suz), `LF`, `;` ayraç, ondalık `.`, binlik ayracı yok; metin için
 | `imar_etiketli.jsonl` | İmar bilgisi çıkarımının etiketli kümesi | `experiments/zoning_measure.py` | elle etiketlendi | Açık |
 | `cizim/` | Çizim okuyucunun test setleri: 50 kat (`manifest.csv`; sentetik 27, örnek 4, Swiss Dwellings 19), her katın `beklenen.json` doğru değerleri, `bozuk/t0–t9` bozulmuş kopyalar, `dokuz/` plan alternatifi görselleri | `experiments/drawing_measure.py`, `tests/test_drawing.py` | fizibilite çizim seti (`documents/data/output/cizim-seti`) | Açık |
 
-## outputs/ (sistemin çalışırken okuduğu türetilmiş veri)
+## inputs/: sistemin çalışırken okuduğu tablolar
 
 | Dosya | İçerik | Kullanan | Üreten | Sınıf |
 |---|---|---|---|---|
@@ -58,11 +66,19 @@ UTF-8 (BOM'suz), `LF`, `;` ayraç, ondalık `.`, binlik ayracı yok; metin için
 | `endeks/tcmb_enflasyon_beklenti.csv` | TCMB enflasyon beklentisi senaryoları (yapım dönemi fiyat artışı) | `cost/prices.py` | elle (TCMB raporu) | Açık |
 | `il_ilce.csv` | İl ve ilçe listesi (922 ilçe, HGM 2026), `il;ilce` | `nlp/gazetteer.py`, `drawing/catalog.py` | orijinal `documents/data/input/geo/` | Açık |
 
+## outputs/: sistemin ürettikleri
+
+| Klasör | İçerik | Üreten |
+|---|---|---|
+| `raporlar/` | Bütün servisin değerlendirme raporu (`degerlendirme.md/.json`, yalnız toplu sayılar), `run_all.py`'ın adım çıktıları ve `ozet.md`, bölge kıyası CSV'leri | `run_all.py`, `experiments/evaluation_report.py`, `experiments/bolge_kiyas.py` |
+| `tahminler/` | Kaydedilen maliyet tahminleri (girdi + tam sonuç, JSON) | `experiments/maliyet.py --kaydet` |
+| `cizim/` | Uygulamanın ürettiği çizimler (şimdilik servis geçici klasör kullanıyor; kalıcı çıktı buraya) | — |
+
 ## Yeniden üretme sırası
 
 ```bash
 uv run python training/build_inputs.py          # inputs/yapiradar_projeler.csv (+ Türkel kopyası), ham kaynaktan
-uv run python experiments/csb_fiyat_listesi.py  # outputs/fiyat/csb_fiyat_2026_10.csv, ham ÇŞB listesinden
+uv run python experiments/csb_fiyat_listesi.py  # inputs/fiyat/csb_fiyat_2026_10.csv, ham ÇŞB listesinden
 uv run python training/train_all.py             # quantity_v1 (sentetik veriyi de yazar), süre, tamamlama, bant
 ```
 

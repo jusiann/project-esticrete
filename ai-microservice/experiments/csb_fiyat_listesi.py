@@ -1,8 +1,8 @@
-"""ÇŞB poz paketlerinin ürün fiyat listesi: data/outputs/fiyat/csb_fiyat_2026_10.csv (repo dışı).
+"""ÇŞB poz paketlerinin ürün fiyat listesi: data/inputs/fiyat/csb_fiyat_2026_10.csv (repo dışı).
 
 uv run python experiments/csb_fiyat_listesi.py [--kaynak ham_liste.csv]
 
-`outputs/katalog/kalem_poz.csv`'deki her poz için ham ÇŞB listesinden fiyat. Ham liste (ÇŞB 2026 Ekim, 4,8 MB) sistemin
+`inputs/katalog/kalem_poz.csv`'deki her poz için ham ÇŞB listesinden fiyat. Ham liste (ÇŞB 2026 Ekim, 4,8 MB) sistemin
 kullandığı veri değil, kaynaktır: genel çalışma alanında durur (varsayılan `documents/data/input/csb-prices/csb_2026_10.csv`). Kural fizibilite
 çekirdeğindeki `csb_oku.py fiyat_listesi_yaz` ile aynı: inşaat birim ÷ 1,25 (kâr ve genel gider düşülür); makine-tesisat
 ve elektrik birim = birim fiyat + montaj, bölünmez, alt bant ek × 0,8; bant −%30 / +%50 (Class 5). Fiyat ayı 2026-10.
