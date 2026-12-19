@@ -8,7 +8,9 @@ Merdiven (`_ladder`): doğrudan yapım maliyeti (malzeme + işçilik + makine) �
 → beklenmedik gider → isteğe bağlı idari giderler (`admin=True`: proje, ruhsat, yapı denetimi; `admin.py`) → KDV hariç
 toplam → KDV (varsayılan %20) → KDV dahil toplam. Ana rakam KDV hariç toplamdır (tebliğ birim maliyetleriyle aynı kapsam).
 Arsa, finansman, çevre düzenlemesi ve bina dışı altyapı kapsam dışıdır. Piyasa katsayısı resmî ÇŞB fiyat düzeyi ile firmanın
-kendi düzeyi arasındaki farkı kullanıcının girmesi içindir; sistem bu farkı tahmin etmez. Maliyet ulusaldır (il etkisi yok).
+kendi düzeyi arasındaki farkı kullanıcının girmesi içindir. İsteğe bağlı piyasa kalibrasyonu (`market_calibration=True`,
+market_v1, 16 internet yayınının m² ortancası) ondan önce uygulanır. Varsayılan kapalı. Tarihsel referans
+bandı kalibrasyon katsayısıyla büyütülmez. Maliyet ulusaldır (il etkisi yok).
 
 Para birimi: hesap TL'de (ÇŞB rayiçleri, TÜİK endeksi); her tutar fiyat ayının TCMB kuruyla USD'ye çevrilir (`usd`).
 
@@ -16,14 +18,14 @@ Aşamalar (`_phases`): Temel ve altyapı, Kaba yapı (karkas, duvar, çatı), İ
 temel su yalıtımı tümüyle temeldir; beton, demir ve kalıbın temel payı radye hacminden gelir: taban alanı × radye kalınlığı,
 kalınlık = 0,56 + 0,0355 × toplam kat (Türkel 2016'daki 65 binada kendi ölçümümüz). Demirin temel payı betonunkiyle aynı
 alınır (ortalama donatı yoğunluğu varsayımı); kalıbın temel payı radye kenar kalıbıdır (çevre × kalınlık). Beton ve demirin
-m² başına miktarı quantity_v1'den gelir (`training/train_quantity.py`, sentetik veriyle doğrusal regresyon).
+m² başına miktarı quantity_v2'den gelir (`training/train_quantity.py`, kat adedi + bodrum çevre perde yüzeyi, doğrusal regresyon).
 
 Malzeme / işçilik: her kalemin orta tutarı `catalog/kalem_iscilik_payi.csv`'deki paya göre malzeme, işçilik ve birleşik
 (kaynağı ayırmayan anahtar teslim fiyat) diye bölünür; pay fiyatın geldiği yola (ÇŞB poz paketi ya da sistem fiyatı) göre
 seçilir (ÇŞB montaj bedeli, Türkel 2016 Çizelge 3.6 + TÜİK alt endeksleri, piyasa bileşenleri). Kesin kırılım `kirilim`;
 birleşik tutar aynı gruptaki ayrılmış kalemlerin işçilik payıyla dağıtılınca `kirilim_tahmini`.
 
-Referans bandı (cost_band_v4, `band.py`): süre modeliyle aynı 626 YapıRadar konut projesinde (2019–2021) referans / nokta
+Referans bandı (cost_band_v6, `band.py`): süre modeliyle aynı 626 YapıRadar konut projesinde (2019–2021) referans / nokta
 tahmin oranını projenin girdilerinden (alan, kat, blok, daire başına alan) tahmin eden Lasso (ortak çekirdek `loglinear.py`);
 bant, modelin görmediği illerdeki artıkların %10 ve %90 dilimi (`training/train_cost_band.py`). Bant ana rakamı değiştirmez.
 Dürüst sınır: bedel gerçekleşen maliyet değildir, çoğu "alan × birim bedel" kestirimidir; bant doğruluk kanıtı değil,
@@ -35,10 +37,11 @@ import math
 from functools import lru_cache
 
 from esticrete_ai.cost.admin import admin_costs
-from esticrete_ai.cost.band import BAND_FILE, ratio_band
+from esticrete_ai.cost.band import ratio_band
 from esticrete_ai.cost.catalog import Catalog, load_catalog
 from esticrete_ai.cost.currency import SOURCE as RATE_SOURCE
 from esticrete_ai.cost.currency import month_rate
+from esticrete_ai.cost.market import factor_for
 from esticrete_ai.cost.prices import (
     MAX_ESCALATION_HORIZON,
     MAX_HORIZON,
@@ -56,15 +59,27 @@ from esticrete_ai.cost.prices import (
     scenario_ratio,
     unit_price,
 )
-from esticrete_ai.cost.quantities import compute_quantities, derive, raft_thickness, validate_project
+from esticrete_ai.cost.quantities import (
+    InputError,
+    compute_quantities,
+    derive,
+    raft_thickness,
+    validate_project,
+)
 from esticrete_ai.loglinear import LogLinearModel
 from esticrete_ai.settings import get_settings
 
 BANDS = ("alt", "orta", "ust")
 DEFAULT_PRICE_MONTH = "2026-10"
-DEFAULT_OVERHEAD_PROFIT = 0.25  # tebliğdeki %15 genel gider + %10 yüklenici kârı (teblig2026); kalibrasyondaki ÷ 1,25 ile aynı
-DEFAULT_VAT = 0.20  # genel KDV oranı (Adil kararı 2026-12-01: kaynak gösterilmez); ana rakam KDV hariç, KDV ayrı satır
-FIRE_ITEMS = ("T09", "T10")  # T20 ortak mekanik zarfının içinde kalan yangın kalemleri
+DEFAULT_OVERHEAD_PROFIT = (
+    0.25  # tebliğdeki %15 genel gider + %10 yüklenici kârı (teblig2026); kalibrasyondaki ÷ 1,25 ile aynı
+)
+DEFAULT_VAT = (
+    0.20  # genel KDV oranı (Adil kararı 2026-12-01: kaynak gösterilmez); ana rakam KDV hariç, KDV ayrı satır
+)
+FIRE_ITEMS = (
+    "T09",
+)  # T20 ortak mekanik zarfının içinde kalan yangın kalemi (T10 sprinkler ayrı: 2026-12-09)
 
 
 def _money(value: float) -> str:
@@ -96,11 +111,13 @@ def _price_items(rows, derived, quality, prices, price_month, own_prices, catalo
             fiyat_sinifi=found.get("sinif"),
             tutar=amount,
             fiyat_yolu=found.get("yol"),
-            fiyat_politikasi=price_policy(row["kalem_id"], found.get("yol"), catalog),
+            fiyat_politikasi=price_policy(row["kalem_id"], found.get("yol"), catalog, found.get("politika")),
         )
         ref = csb_reference(row["kalem_id"], prices, quality, catalog)
         if ref:
-            ref_price = move_price(ref["fiyat"], ref["baz_ay"], price_month, _shares(row["kalem_id"], quality, "poz paketi"))
+            ref_price = move_price(
+                ref["fiyat"], ref["baz_ay"], price_month, _shares(row["kalem_id"], quality, "poz paketi")
+            )
             if found.get("olcek"):
                 ref_price *= scale_factor(found["olcek"], stops)
             row["csb_referans"] = {"fiyat": ref_price, "kapsam": ref["kapsam"], "pozlar": ref["pozlar"],
@@ -141,9 +158,12 @@ def _central_heating(rows, derived, quality, prices, price_month, own_prices, di
     boiler, meter = moved(poz), moved(HEAT_METER_POZ)
     old = dict(row["tutar"])
     mid = blocks * count * boiler["fiyat"] + units * meter["fiyat"]
+    unit_mid = mid / row["orta"]
     row["tutar"] = {"alt": mid * boiler["alt_oran"], "orta": mid, "ust": mid * boiler["ust_oran"]}
-    row.update(birim_fiyat=mid / row["orta"], fiyat_kaynagi=boiler["kaynak"], fiyat_sinifi=boiler["sinif"],
+    row.update(birim_fiyat=unit_mid, fiyat_kaynagi=boiler["kaynak"], fiyat_sinifi=boiler["sinif"],
                fiyat_yolu="poz paketi", fiyat_politikasi="ÇŞB poz: merkezi kazan + ısı sayacı",
+               csb_referans={"fiyat": unit_mid, "kapsam": "tam", "pozlar": [poz, HEAT_METER_POZ],
+                             "oran": 1.0, "kullanildi": True},
                merkezi_isitma={"kazan_poz": poz, "kazan_kw": kw, "kazan_adet_blok": count, "gereken_kw_blok": need,
                                "kazan_birim": boiler["fiyat"], "sayac_poz": HEAT_METER_POZ, "sayac_birim": meter["fiyat"]})  # fmt: skip
     for band in BANDS:
@@ -155,8 +175,9 @@ def _central_heating(rows, derived, quality, prices, price_month, own_prices, di
 
 
 def _remove_fire_overlap(rows: list[dict], direct: dict, warnings: list[str]) -> None:
-    """T20 ortak mekanik zarfı yangın kalemlerini (T09, T10) içerir; toplam = max(zarf, T09 + T10). Her bant kendi
-    içinde düşülür."""
+    """T20 ortak mekanik zarfı yangın dolabı / tesisatını (T09) içerir; toplam = max(zarf, T09). T10 (sprinkler,
+    4 ödenek sınıfı) düşülmez: Türkel 65 binada 51,5 m geçişinde mek_ortak farkı ≈ +12 TL/m² olduğundan birebir
+    düşüm kulelerde T20'yi %93 siliyor ve kapalı otopark sprinkler'ını sıfırlıyordu. Her bant kendi içinde düşülür."""
     envelope = next((r for r in rows if r["kalem_id"] == "T20" and r["birim_fiyat"] is not None), None)
     if not envelope:
         return
@@ -184,14 +205,20 @@ def _warnings(
     missing = [r["kalem_id"] for r in rows if r["aktif"] and r["birim_fiyat"] is None]
     if missing:
         warnings.append(f"fiyatı olmayan {len(missing)} kalem toplama girmedi: {', '.join(missing)}")
-    allowance = [r for r in rows if (r["fiyat_sinifi"] or "").startswith("4") and (r["tutar"]["orta"] or 0) > 0]
+    allowance = [
+        r for r in rows if (r["fiyat_sinifi"] or "").startswith("4") and (r["tutar"]["orta"] or 0) > 0
+    ]
     if allowance:
         share = 100 * sum(r["tutar"]["orta"] for r in allowance) / direct["orta"]
         warnings.append(
             f"{len(allowance)} kalem ödenekle toplamda (fiyatı doğrulanamadı; −%50 / +%100 bantlı; toplamdaki payı %{share:.0f}): "
             + ", ".join(r["kalem_id"] for r in allowance)
         )
-    priced = {r["kalem_id"] for r in rows if r["aktif"] and r["birim_fiyat"] is not None and (r["tutar"]["orta"] or 0) > 0}
+    priced = {
+        r["kalem_id"]
+        for r in rows
+        if r["aktif"] and r["birim_fiyat"] is not None and (r["tutar"]["orta"] or 0) > 0
+    }
     if "O05" in priced:
         warnings.append("kapalı otopark (O05) ödenek fiyatıyla (yapı fiyatı düzeyinde) toplamda; otopark alanı kapalı alana da dahilse çift sayım olabilir")  # fmt: skip
     horizon = month_index(price_month) - month_index(cost_index().index[-1])
@@ -244,8 +271,10 @@ def _escalation(price_month: str, construction: tuple[str, int], split: dict, wa
         factors[sc] = float(sum(ratios) / len(ratios))
     horizon = last - month_index(cost_index().index[-1])
     if horizon > MAX_HORIZON:
-        warnings.append(f"yapım dönemi {horizon} ay ileri; orta yol TCMB Enflasyon Raporu, bant alt TÜİK projeksiyonu – üst "
-                        "Piyasa Katılımcıları Anketi")
+        warnings.append(
+            f"yapım dönemi {horizon} ay ileri; orta yol TCMB Enflasyon Raporu, bant alt TÜİK projeksiyonu – üst "
+            "Piyasa Katılımcıları Anketi"
+        )
     return {"baslangic": start, "bitis": month_name(last), "ay": last - first + 1, "katsayi": factors["orta"],
             "katsayi_alt": factors["alt"], "katsayi_ust": factors["ust"],
             "orta_ay": month_name((first + last) // 2), "iscilik_payi": float(shares[0]),
@@ -295,8 +324,13 @@ def _group_totals(rows: list[dict]) -> dict:
 
 @lru_cache
 def load_band() -> LogLinearModel | None:
-    path = get_settings().models_dir / BAND_FILE
-    return LogLinearModel.load(path) if path.exists() else None
+    """Bant modeli ürün paketinden (`products.latest`); paket ya da görev yoksa None."""
+    from esticrete_ai import (
+        products,
+    )  # paket tamamlama modelini de yükler; maliyet modülü yalınken yüklenmesin
+
+    path = products.latest(get_settings().models_dir)
+    return products.load_band(path) if path else None
 
 
 def _with_admin(band: dict | None, extra: float) -> dict | None:
@@ -329,7 +363,12 @@ def band_for(direct_mid: float, project: dict, factor: float = 1.0) -> dict | No
 
 PHASES = ("Temel ve altyapı", "Kaba yapı", "İnce işler", "Tesisat", "Özellik")
 FOUNDATION_ITEMS = ("G02", "K05", "K06")  # hafriyat, grobeton, temel ve bodrum su yalıtımı
-GROUP_PHASE = {"Kaba yapı": "Kaba yapı", "İnce işler": "İnce işler", "Tesisat": "Tesisat", "Özellik": "Özellik"}
+GROUP_PHASE = {
+    "Kaba yapı": "Kaba yapı",
+    "İnce işler": "İnce işler",
+    "Tesisat": "Tesisat",
+    "Özellik": "Özellik",
+}
 
 
 def _foundation_shares(rows: list[dict], derived: dict) -> dict[str, float]:
@@ -360,7 +399,10 @@ def _estimated_split(rows: list[dict], groups: dict) -> dict:
             row["kirilim_tahmini"] = None
             continue
         r = ratio.get(row["grup"], 0.0)
-        est = {"malzeme": part["malzeme"] + part["birlesik"] * (1 - r), "iscilik": part["iscilik"] + part["birlesik"] * r}
+        est = {
+            "malzeme": part["malzeme"] + part["birlesik"] * (1 - r),
+            "iscilik": part["iscilik"] + part["birlesik"] * r,
+        }
         row["kirilim_tahmini"] = est
         for k in total:
             total[k] += est[k]
@@ -393,8 +435,17 @@ def _phases(rows: list[dict], derived: dict) -> dict:
     return out
 
 
-def _ladder(direct: float, area: float, market: float, overhead: float, contingency: float, vat: float,
-            escalation: float = 1.0, admin: float = 0.0) -> list[dict]:
+def _ladder(
+    direct: float,
+    area: float,
+    market: float,
+    overhead: float,
+    contingency: float,
+    vat: float,
+    escalation: float = 1.0,
+    admin: float = 0.0,
+    calibration: float = 1.0,
+) -> list[dict]:
     """Maliyet merdiveni (orta tutar): her basamak bir öncekinin üstüne eklenen katman ve birikimli toplam."""
     steps, running = [], 0.0
 
@@ -405,10 +456,22 @@ def _ladder(direct: float, area: float, market: float, overhead: float, continge
                       "toplam_tl_m2": running / area})  # fmt: skip
 
     add("dogrudan", "Doğrudan yapım (malzeme + işçilik + makine)", direct)
+    if calibration != 1.0:
+        add(
+            "piyasa_kalibrasyonu",
+            "Piyasa kalibrasyonu (kaliteye göre)",
+            direct * (calibration - 1),
+            calibration,
+        )
     if market != 1.0:
-        add("piyasa", "Kullanıcı piyasa katsayısı", direct * (market - 1), market)
+        add("piyasa", "Kullanıcı piyasa katsayısı", direct * calibration * (market - 1), market)
     if escalation != 1.0:
-        add("yapim_donemi", "Yapım dönemi fiyat artışı (TCMB beklentisi)", running * (escalation - 1), escalation)
+        add(
+            "yapim_donemi",
+            "Yapım dönemi fiyat artışı (TCMB beklentisi)",
+            running * (escalation - 1),
+            escalation,
+        )
     add("genel_gider_kar", "Genel gider + yüklenici kârı", running * overhead, overhead)
     if contingency:
         add("beklenmedik", "Beklenmedik gider", running * contingency, contingency)
@@ -419,7 +482,9 @@ def _ladder(direct: float, area: float, market: float, overhead: float, continge
     return steps
 
 
-def _usd(direct: dict, total: dict, vat: float, ladder: list[dict], rows: list[dict], area: float, rate) -> dict:
+def _usd(
+    direct: dict, total: dict, vat: float, ladder: list[dict], rows: list[dict], area: float, rate
+) -> dict:
     """TL tutarların fiyat ayının TCMB kuruyla USD karşılığı (kalem tutarları satıra `tutar_usd` olarak yazılır)."""
     k = rate.value
     for row in rows:
@@ -452,6 +517,9 @@ def estimate(
     admin: bool = False,
     municipal_tl_m2: float | None = None,
     project_rate: float | None = None,
+    project_fee_tl: float | None = None,
+    municipal_fee_tl: float | None = None,
+    market_calibration: bool | str = False,
 ) -> dict:
     catalog = catalog or load_catalog()
     project, warnings = validate_project(project)
@@ -471,16 +539,40 @@ def estimate(
 
     escalation = _escalation(price_month, construction, split, warnings) if construction else None
     esc = escalation["katsayi"] if escalation else 1.0
-    factor = market_factor * esc * (1 + overhead_profit) * (1 + contingency)
-    build_total = {b: v * factor for b, v in direct.items()}
     area = float(project["kapali_alan_m2"])
     idari = admin_costs(area, float(project["kat_sayisi"]), construction[1] if construction else None, catalog,
-                        municipal_tl_m2, project_rate) if admin else None  # fmt: skip
+                        municipal_tl_m2, project_rate, project_fee_tl, municipal_fee_tl) if admin else None  # fmt: skip
     extra = idari["toplam"] if idari else 0.0
+    if market_calibration not in (False, True, "v1"):
+        raise InputError("market_calibration: False, True veya v1")
+    band_factor = market_factor * esc * (1 + overhead_profit) * (1 + contingency)
+    calibration = factor_for(project["kalite"]) if market_calibration else None
+    if market_calibration and calibration is None:
+        warnings.append(
+            "piyasa kalibrasyonu istendi ama market_v1 dosyası yok; resmî ÇŞB fiyat düzeyi kullanıldı"
+        )
+    cal = calibration["katsayi"] if calibration else 1.0
+    factor = cal * band_factor
+    build_total = {b: v * factor for b, v in direct.items()}
     total = {b: v + extra for b, v in build_total.items()}
+    if calibration:
+        calibration["proje_tl_m2_brut"] = total["orta"] / area  # KDV hariç, idari dahil
+        calibration["proje_tl_m2_net"] = calibration["proje_tl_m2_brut"] * (
+            calibration.get("brut_net") or 1.0
+        )
+        if calibration.get("bant_katsayi"):  # piyasa bandı: yayınların %25–%75 dilimi, nokta tahmini üzerinde
+            lo, hi = calibration["bant_katsayi"]
+            calibration["bant_tl"] = [direct["orta"] * k * band_factor + extra for k in (lo, hi)]
+        warnings.append(
+            f"piyasa kalibrasyonu ({calibration['surum']}) uygulandı: {project['kalite']} × {cal:.3f}, hedef "
+            f"{calibration['hedef_tl_m2']:,.0f} TL/m² KDV dahil ({calibration['kaynak']}); referans bandı kalibre "
+            "edilmemiş motor düzeyindedir"
+        )
     if market_factor != 1.0:
-        warnings.append(f"kullanıcı piyasa katsayısı {market_factor:g} uygulandı (resmî ÇŞB fiyat düzeyinin üstüne / altına)")
-    ladder = _ladder(direct["orta"], area, market_factor, overhead_profit, contingency, vat, esc, extra)
+        warnings.append(
+            f"kullanıcı piyasa katsayısı {market_factor:g} uygulandı (resmî ÇŞB fiyat düzeyinin üstüne / altına)"
+        )
+    ladder = _ladder(direct["orta"], area, market_factor, overhead_profit, contingency, vat, esc, extra, cal)
     rate = month_rate(price_month)
     if rate.stale:
         warnings.append(f"{price_month} için TCMB kuru yok; {rate.date} bülteni kullanıldı")
@@ -496,22 +588,28 @@ def estimate(
             "dogrudan_tl_m2": direct["orta"] / area,
             "kdv_dahil": {b: v * (1 + vat) for b, v in total.items()},
             "merdiven": ladder,
-            "turk_bandi": _with_admin(band_for(direct["orta"], project, factor), extra) if reference_band else None,
+            "turk_bandi": _with_admin(band_for(direct["orta"], project, band_factor), extra)
+            if reference_band
+            else None,
             "yapim_toplam": build_total,
             "idari": idari,
             "kapsam_orani": (len(priced) - len(allowance)) / len(active) if active else 0.0,
             "odenek_orani": len(allowance) / len(active) if active else 0.0,
             "fiyat_ayi": price_month,
             "yapim_donemi": escalation,
+            "piyasa": calibration,
             "kirilim": split,
             "kirilim_tahmini": estimated,
             "gruplar": groups,
             "asamalar": phases,
             "kapsam": "KDV hariç yapım maliyeti: doğrudan (malzeme + işçilik + makine) + genel gider ve yüklenici kârı"
+            + (" + piyasa kalibrasyonu" if calibration else "")
             + (" + yapım dönemi fiyat artışı" if escalation else "")
             + (" + proje, ruhsat ve yapı denetim" if idari else "")
             + (" + beklenmedik gider" if contingency else "")
-            + "; arsa, " + ("" if idari else "proje / ruhsat / harç, ") + "finansman, çevre düzenlemesi ve bina dışı altyapı hariç (tebliğ kapsamı)",
+            + "; arsa, "
+            + ("" if idari else "proje / ruhsat / harç, ")
+            + "finansman, çevre düzenlemesi ve bina dışı altyapı hariç (tebliğ kapsamı)",
             "usd": _usd(direct, total, vat, ladder, rows, area, rate),
         },
         "uyarilar": warnings,

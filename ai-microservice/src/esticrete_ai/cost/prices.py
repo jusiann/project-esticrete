@@ -166,6 +166,7 @@ def _package(pozlar: list[dict], prices: PriceList, quality: str) -> dict | None
         "ust_oran": max(s["ust_oran"] for _, s in found),
         "kaynak": " + ".join(sorted({s["kaynak"] for _, s in found})),
         "yol": "poz paketi",
+        "olcek": next((s["olcek"] for _, s in found if s.get("olcek")), None),
         "sinif": sorted({s["sinif"] or "" for _, s in found})[0] or None,
         "kapsam": "tam" if all(p["coverage"] == "tam" for p in package) else "eksik",
     }
@@ -173,24 +174,34 @@ def _package(pozlar: list[dict], prices: PriceList, quality: str) -> dict | None
 
 POLICY_CSB = "ÇŞB poz paketi (kaliteden bağımsız kalem)"
 POLICY_CSB_ALLOWANCE = "ÇŞB poz paketi (kaliteye bağlı kalem; piyasa fiyatı ödenek sınıfında, doğrulanmamış)"
+POLICY_CSB_FLOOR = "ÇŞB poz paketi (kaliteye bağlı kalem; piyasa fiyatı ÇŞB'nin %70 altında)"
 POLICY_MARKET = "sistem fiyat modeli: kaliteye bağlı kalem, piyasa / tez"
 POLICY_FALLBACK = "sistem fiyat modeli: ÇŞB paketi yok ya da eksik kapsamlı"
 POLICY_USER = "kullanıcı fiyatı"
+CSB_FLOOR_RATIO = 0.70  # kaliteye bağlı kalemde piyasa / ÇŞB < 0,70 ve paket tam kapsamlıysa ÇŞB seçilir
 
 
-def csb_reference(item_id: str, prices: PriceList, quality: str = "", catalog: Catalog | None = None) -> dict | None:
+def csb_reference(
+    item_id: str, prices: PriceList, quality: str = "", catalog: Catalog | None = None
+) -> dict | None:
     """Kalemin ÇŞB poz paketi (fiyat seçiminde kullanılsın ya da kullanılmasın): fiyat, baz ay, kapsam, pozlar."""
     catalog = catalog or load_catalog()
     pozlar = catalog.mapping.get(item_id, [])
     package = _package(pozlar, prices, quality)
     if not package:
         return None
-    own = [p for p in pozlar if quality and p["quality"] == quality] or [p for p in pozlar if not p["quality"]]
+    own = [p for p in pozlar if quality and p["quality"] == quality] or [
+        p for p in pozlar if not p["quality"]
+    ]
     return dict(package, pozlar=[p["poz_no"] for p in own if p["role"] == "paket"])
 
 
-def price_policy(item_id: str, path: str | None, catalog: Catalog | None = None) -> str:
+def price_policy(
+    item_id: str, path: str | None, catalog: Catalog | None = None, policy: str | None = None
+) -> str:
     """Kalemin fiyatının hangi gerekçeyle hangi katmandan geldiği (fiyat politikası B)."""
+    if policy:
+        return policy
     catalog = catalog or load_catalog()
     if path == "ozel":
         return POLICY_USER
@@ -212,10 +223,17 @@ def unit_price(
     catalog = catalog or load_catalog()
     package = _package(catalog.mapping.get(item_id, []), prices, quality)
     direct = _find(prices, item_id, quality)
-    # 2026-12-05: kaliteye bağlı kalemde piyasa fiyatı ödenek sınıfındaysa (doğrulanmamış) tam kapsamlı ÇŞB paketi tercih edilir
-    allowance = bool(direct) and str(direct.get("sinif") or "").startswith("4")
-    if package and package["kapsam"] == "tam" and (catalog.item(item_id).quality_independent or allowance):
-        return package
+    if package and package["kapsam"] == "tam":
+        if catalog.item(item_id).quality_independent:
+            return package
+        # 2026-12-05: kaliteye bağlı kalemde piyasa ödenek sınıfındaysa (doğrulanmamış) tam kapsamlı ÇŞB paketi
+        if direct and str(direct.get("sinif") or "").startswith("4"):
+            return dict(package, politika=POLICY_CSB_ALLOWANCE)
+        # 2026-12-09: kaliteye bağlı kalemde piyasa fiyatı ÇŞB'nin %70 altındaysa tam kapsamlı ÇŞB paketi (A)
+        if direct and package["fiyat"] > 0:
+            comparable = move_price(direct["fiyat"], direct["baz_ay"], package["baz_ay"])
+            if comparable / package["fiyat"] < CSB_FLOOR_RATIO:
+                return dict(package, politika=POLICY_CSB_FLOOR)
     return dict(direct, yol="kalem") if direct else None
 
 
@@ -258,7 +276,9 @@ def _projection(column: str) -> tuple[float, float | None]:
     return rest, jump
 
 
-def index_value(month: str, monthly_growth: float | None = None, column: str = "konut_toplam") -> tuple[float, bool]:
+def index_value(
+    month: str, monthly_growth: float | None = None, column: str = "konut_toplam"
+) -> tuple[float, bool]:
     """Ayın endeks değeri; endeksin sonundan sonrası sönümlü projeksiyon (ikinci değer: projeksiyon mu)."""
     s = cost_index(column)
     if month in s.index:
@@ -346,12 +366,15 @@ def check_price_month(month: str, horizon: int = MAX_HORIZON) -> None:
     if month_index(month) < month_index(s.index[0]):
         raise InputError(f"fiyat ayı {month}: TÜİK endeksi {s.index[0]} ayında başlıyor")
     if month_index(month) - month_index(s.index[-1]) > horizon:
-        raise InputError(f"ay {month}: son TÜİK verisinden ({s.index[-1]}) en çok {horizon} ay ileri olabilir")
+        raise InputError(
+            f"ay {month}: son TÜİK verisinden ({s.index[-1]}) en çok {horizon} ay ileri olabilir"
+        )
 
 
 def index_ratio(base_month: str, target_month: str, shares: tuple[float, float] | None = None) -> float:
     """Hedef ay / taban ay endeks oranı. shares = (işçilik payı, birleşik payı) verilirse malzeme ve işçilik kendi
     endeksleriyle, birleşik pay toplam endeksle taşınır; verilmezse toplam endeks."""
+
     def ratio(key: str) -> float:
         c = INDEX_COLUMNS[key]
         return index_value(target_month, column=c)[0] / index_value(base_month, column=c)[0]
@@ -362,7 +385,9 @@ def index_ratio(base_month: str, target_month: str, shares: tuple[float, float] 
     return labor * ratio("iscilik") + combined * ratio("toplam") + (1 - labor - combined) * ratio("malzeme")
 
 
-def move_price(price: float, base_month: str | None, target_month: str, shares: tuple[float, float] | None = None) -> float:
+def move_price(
+    price: float, base_month: str | None, target_month: str, shares: tuple[float, float] | None = None
+) -> float:
     """Fiyatı endeksle hedef aya taşır; kullanıcı fiyatında (taban ay yok) ya da aynı ayda değişmez."""
     if base_month is None or base_month == target_month:
         return price

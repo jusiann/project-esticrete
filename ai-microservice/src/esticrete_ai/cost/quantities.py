@@ -1,4 +1,4 @@
-"""Miktar motoru: proje girdisinden türetilen değişkenlerle 61 katalog kaleminin miktarı (alt / orta / üst).
+"""Miktar motoru: proje girdisinden türetilen değişkenlerle 65 katalog kaleminin miktarı (alt / orta / üst).
 
 Kullanıcı girdisi (API): kapali_alan_m2, kat_sayisi, daire_sayisi (zorunlu); blok_sayisi, bodrum_kat, kalite,
 ozellikler. Tahmin ya da ölçü: arsa_m2 (parsel / tamamlama), daire_tipi, bina_yuksekligi_m, taban_alani_m2,
@@ -96,8 +96,14 @@ def _warnings(project: dict) -> list[str]:
             f"bina yüksekliği {height:g} m ile {project['kat_sayisi']} kat uyuşmuyor (kat başına 2,4–5,0 m beklenir); yükseklik kullanılmadı"
         )
     features = {FEATURE_ALIASES.get(f, f) for f in project.get("ozellikler") or []}
-    if "Kapalı Otopark" in features and not project.get("kapali_otopark_m2") and project.get("bodrum_kat", 1) == 0:
-        warnings.append("kapalı otopark seçildi ama bodrum kat yok: otopark alanı bodrumda sayıldığı için alanı 0 alındı")
+    if (
+        "Kapalı Otopark" in features
+        and not project.get("kapali_otopark_m2")
+        and project.get("bodrum_kat", 1) == 0
+    ):
+        warnings.append(
+            "kapalı otopark seçildi ama bodrum kat yok: otopark alanı bodrumda sayıldığı için alanı 0 alındı"
+        )
     land = project.get("arsa_m2")
     if land and footprint * blocks > land:
         warnings.append("toplam taban alanı arsadan büyük (TAKS > 1): arsa, alan ya da kat sayısı tutarsız")
@@ -220,6 +226,7 @@ def derive(project: dict, catalog: Catalog | None = None) -> dict:
     return {
         "A": area, "kat": floors, "blok": blocks, "daire": units, "bodrum": basement,
         "taban": footprint_total, "cevre": blocks * perimeter_block, "cephe": facade,
+        "perde_yuzey": (blocks * perimeter_block * basement * assumed("kat_yuksekligi_m")) / area,
         "ic_siva": area * assumed("ic_siva_m2_per_m2"), "tavan_m2": area * assumed("ic_tavan_m2_per_m2"),
         "fayans_m2": area * assumed("duvar_fayans_m2_per_m2"), "pencere_orani": assumed("pencere_orani"),
         "derinlik": basement * assumed("kat_yuksekligi_m") + _raft(floors + basement, assumptions) if basement > 0 else assumed("kazi_derinligi_bodrumsuz_m"),

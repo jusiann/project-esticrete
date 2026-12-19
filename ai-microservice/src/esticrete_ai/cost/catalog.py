@@ -62,9 +62,14 @@ class Catalog:
 
     @property
     def slopes(self) -> dict[str, float]:
-        """Beton (m³/m²/kat) ve demir (ton/m²/kat) yükseklik eğimi; parametre tablosundan (Türkel 2016, 65 bina)."""
+        """Beton ve demir kat + bodrum perde eğimleri; parametre tablosundan (`quantity_v2`: Türkel 2016 + Ayyarkın 2023)."""
         a = self.group("varsayim")
-        return {"beton_egim": a["beton_kat_egimi"], "demir_egim": a["demir_kat_egimi"] / 1000}
+        return {
+            "beton_egim": a["beton_kat_egimi"],
+            "demir_egim": a["demir_kat_egimi"] / 1000,
+            "beton_perde": a.get("beton_perde_egimi", 0.0),
+            "demir_perde": a.get("demir_perde_egimi", 0.0) / 1000,
+        }
 
     def item(self, item_id: str) -> Item:
         return next(i for i in self.items if i.id == item_id)

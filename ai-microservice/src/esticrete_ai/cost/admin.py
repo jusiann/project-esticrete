@@ -29,12 +29,21 @@ def building_class(floors_total: float, catalog: Catalog) -> str:
 
 
 def supervision_rate(area: float, years: int, p: dict) -> float:
-    base = p["denetim_oran_kucuk"] if area <= 1000 else p["denetim_oran_orta"] if area <= 50000 else p["denetim_oran_buyuk"]
+    base = (
+        p["denetim_oran_kucuk"]
+        if area <= 1000
+        else p["denetim_oran_orta"]
+        if area <= 50000
+        else p["denetim_oran_buyuk"]
+    )
     return round(base * (1 + p["denetim_yil_artis"]) ** (max(1, years) - 1), 4)
 
 
 def admin_costs(area: float, floors: float, months: int | None, catalog: Catalog, municipal_tl_m2: float | None = None,
-                project_rate: float | None = None) -> dict:  # fmt: skip
+                project_rate: float | None = None, project_fee_tl: float | None = None,
+                municipal_fee_tl: float | None = None) -> dict:  # fmt: skip
+    """Yapı denetim yönetmelik formülüyle hesaplanır. Proje bedeli ve belediye harcı kullanıcı tutarı girerse o tutar
+    kullanılır (mimar / mühendis teklifi, belediye tarifesi); girmezse formülle tahmin edilir ve "tahmini" işaretlenir."""
     p = catalog.group("idari")
     cls = building_class(floors, catalog)
     yym = area * catalog.group("teblig_tl")[cls]
@@ -44,14 +53,25 @@ def admin_costs(area: float, floors: float, months: int | None, catalog: Catalog
     supervision = area * p[group] * rate
     project = yym * (p["proje_orani"] if project_rate is None else project_rate)
     municipal = area * (p["belediye_harc_tl_m2"] if municipal_tl_m2 is None else municipal_tl_m2)
+    project_user = project_fee_tl is not None
+    municipal_user = municipal_fee_tl is not None or municipal_tl_m2 is not None
+    if project_user:
+        project = float(project_fee_tl)
+    if municipal_fee_tl is not None:
+        municipal = float(municipal_fee_tl)
     items = [
         {"anahtar": "yapi_denetim", "ad": "Yapı denetim hizmet bedeli", "tutar": supervision, "guven": "yüksek",
          "kaynak": f"Yapı Denetimi Uygulama Yönetmeliği m.26: {area:,.0f} m² × {p[group]:,.0f} TL/m² × %{100 * rate:.2f} "
                    f"({years} yıl)"},
-        {"anahtar": "proje", "ad": "Proje bedelleri (mimari, statik, mekanik, elektrik)", "tutar": project, "guven": "düşük",
-         "kaynak": f"yapı yaklaşık maliyeti ({cls}) × %{100 * (p['proje_orani'] if project_rate is None else project_rate):.1f}"
+        {"anahtar": "proje", "ad": "Proje bedelleri (mimari, statik, mekanik, elektrik)", "tutar": project,
+         "guven": "kullanıcı" if project_user else "düşük (tahmini; kullanıcı girmeli)",
+         "kaynak": "kullanıcı girdisi (mimar ve mühendis teklifleri)" if project_user else
+                   f"yapı yaklaşık maliyeti ({cls}) × %{100 * (p['proje_orani'] if project_rate is None else project_rate):.1f}"
                    " (oda en az ücret tarifelerinden kaba oran)"},
-        {"anahtar": "belediye", "ad": "Belediye ruhsat harç ve ücretleri", "tutar": municipal, "guven": "düşük",
-         "kaynak": "ödenek TL/m² × alan (belediyeye göre değişir)"},
+        {"anahtar": "belediye", "ad": "Belediye ruhsat harç ve ücretleri", "tutar": municipal,
+         "guven": "kullanıcı" if municipal_user else "düşük (tahmini; kullanıcı girmeli)",
+         "kaynak": "kullanıcı girdisi (belediye tarifesi)" if municipal_fee_tl is not None else
+                   f"kullanıcı girdisi {municipal_tl_m2:,.0f} TL/m² × alan" if municipal_tl_m2 is not None else
+                   "ödenek 100 TL/m² × alan (belediyeye göre değişir)"},
     ]  # fmt: skip
     return {"sinif": cls, "yym": yym, "kalemler": items, "toplam": sum(i["tutar"] for i in items)}
