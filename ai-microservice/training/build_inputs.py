@@ -13,27 +13,23 @@ yapiradar_projeler.csv: ham projelerin bütün sütunları (Türkçe adlarıyla;
   supheli_neden       veri girişi hatası şüphesi (`suspicious_reason`; boşsa sorunsuz)
   kohort_626          süre modelinin ve maliyet bandının eğitim kohortu (kesilmesiz gözlem, şüpheliler çıkarılmış)
   baslangic_ayi, usd_kuru, tuik_carpani, referans_tl
-                      kohort projelerinde bedelin TL'ye ve 2026-10 fiyatına çevrimi (÷ 1,25; `cost_band_data.py`)
+                      kohort projelerinde bedelin TL'ye ve 2026-10 fiyatına çevrimi (÷ 1,25; `esticrete_ai.cost.reference`)
   bant_kat, bant_daire, motor_dogrudan_tl, oran
                       maliyet bandının eğitim sütunları; `train_cost_band.py` doldurur
 """
 
 import argparse
 import shutil
-import sys
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cost_band_data import reference_parts  # noqa: E402
-from train_duration import select  # noqa: E402
-
-from esticrete_ai.data.loader import load_projects, suspicious_reason  # noqa: E402
-from esticrete_ai.settings import SERVICE_ROOT, get_settings  # noqa: E402
+from esticrete_ai.cost.reference import PRICE_MONTH, reference_parts
+from esticrete_ai.data.loader import load_projects, suspicious_reason
+from esticrete_ai.datasets import duration_cohort
+from esticrete_ai.settings import SERVICE_ROOT, get_settings
 
 SOURCE = SERVICE_ROOT.parent / "documents" / "data" / "input"
-PRICE_MONTH = "2026-10"
 
 
 def main() -> None:
@@ -43,7 +39,9 @@ def main() -> None:
     s = get_settings()
     s.inputs_dir.mkdir(parents=True, exist_ok=True)
 
-    raw = pd.read_csv(src / "yapiradar" / "projeler.csv", sep=";", encoding="utf-8-sig", dtype=str, keep_default_na=False)
+    raw = pd.read_csv(
+        src / "yapiradar" / "projeler.csv", sep=";", encoding="utf-8-sig", dtype=str, keep_default_na=False
+    )
     raw.columns = raw.columns.str.strip()
     feats = pd.read_csv(src / "yapiradar" / "ozellikler.csv", sep=";", encoding="utf-8-sig", dtype=str)
     feats = feats.dropna().drop_duplicates()
@@ -57,7 +55,7 @@ def main() -> None:
 
     projects = load_projects(src / "yapiradar" / "projeler.csv")  # konut, temizlenmiş
     reason = suspicious_reason(projects).set_axis(projects["project_id"])
-    cohort = select(projects)
+    cohort = duration_cohort(projects)
     pid = raw["proje_id"].astype(int)
     raw["supheli_neden"] = pid.map(reason).fillna("")
     raw["kohort_626"] = pid.isin(cohort["project_id"]).map({True: "1", False: "0"})
@@ -70,8 +68,10 @@ def main() -> None:
     for col in ("bant_kat", "bant_daire", "motor_dogrudan_tl", "oran"):
         raw[col] = ""
     raw.to_csv(s.projects_csv, sep=";", index=False, encoding="utf-8")
-    print(f"yazıldı: {s.projects_csv} ({len(raw)} proje, kohort {int((raw.kohort_626 == '1').sum())}, "
-          f"şüpheli {int((raw.supheli_neden != '').sum())})")
+    print(
+        f"yazıldı: {s.projects_csv} ({len(raw)} proje, kohort {int((raw.kohort_626 == '1').sum())}, "
+        f"şüpheli {int((raw.supheli_neden != '').sum())})"
+    )
 
     turkel = src / "literature" / "turkel2016_binalar.csv"
     if turkel.exists() and not s.turkel_csv.exists():

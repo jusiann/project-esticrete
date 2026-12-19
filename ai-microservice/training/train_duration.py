@@ -9,28 +9,17 @@ import argparse
 import warnings
 from datetime import date
 
-import pandas as pd
-
-from esticrete_ai.data import load_features, load_projects, suspicious_reason
-from esticrete_ai.duration.features import GROUP, TARGET, ObservationWindow, build_features, unbiased_cohort
+from esticrete_ai.data import load_features, load_projects
+from esticrete_ai.datasets import duration_cohort
+from esticrete_ai.duration.features import GROUP, TARGET, build_features
 from esticrete_ai.duration.model import train_duration_model
-from esticrete_ai.duration.score import (
-    area_bin_predictor,
-    coverage_by_province,
-    cross_validate,
-    median_predictor,
-)
-from esticrete_ai.loglinear import lasso_pipeline, rounded_predictor
+from esticrete_ai.duration.score import area_bin_predictor, median_predictor
+from esticrete_ai.loglinear import lasso_pipeline
 from esticrete_ai.settings import get_settings
+from esticrete_ai.tasks import DURATION
+from esticrete_ai.validation import coverage_by_province, cross_validate, rounded_predictor
 
-VERSION = "duration_v4"
-MAX_DURATION = 20
-
-
-def select(projects: pd.DataFrame, cohort: str = "unbiased") -> pd.DataFrame:
-    """Kesilmesiz kohort (kısa ve 20 çeyreğe kadar uzun süreler gözlenebilen projeler) ve şüpheli satırlar çıkarılmış."""
-    mask = unbiased_cohort(projects, ObservationWindow.from_projects(projects), MAX_DURATION)
-    return projects[mask & (suspicious_reason(projects) == "")].reset_index(drop=True)
+VERSION = DURATION.version
 
 
 def main():
@@ -40,13 +29,13 @@ def main():
     warnings.filterwarnings("ignore")
 
     amenities = load_features()
-    train = select(load_projects())
+    train = duration_cohort(load_projects())
     x, y = build_features(train, amenities), train[TARGET]
     groups = train[GROUP]
     model = train_duration_model(
         train, amenities, args.alpha, {"version": VERSION, "trained_on": date.today().isoformat()}
     )
-    model.save(get_settings().models_dir / f"{VERSION}.json")
+    model.save(get_settings().models_dir / DURATION.file)
 
     scores = {
         "Genel medyan": cross_validate(median_predictor, x, y, groups),
@@ -91,7 +80,7 @@ def main():
         f"- Eğitimde {public} kamu projesi var ({public / len(train):.1%}); `is_public` katsayısı bu sayıya dayanır.",
         "- Gözlem penceresi dışı kalan projeler bu modelde kullanılmadı (çift taraflı kesilme).",
     ]
-    (get_settings().models_dir / f"{VERSION}.md").write_text("\n".join(card) + "\n", encoding="utf-8")
+    (get_settings().models_dir / DURATION.card).write_text("\n".join(card) + "\n", encoding="utf-8")
     print("\n".join(card))
 
 
