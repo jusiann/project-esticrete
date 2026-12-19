@@ -1,0 +1,5035 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Esticrete AI",
+    "description": "Esticrete yapay zekâ servisi. `server` (ASP.NET Core) tarafından çağrılır.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "sistem"
+        ],
+        "summary": "Health",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/duration/model": {
+      "get": {
+        "tags": [
+          "süre"
+        ],
+        "summary": "Duration Model Info",
+        "operationId": "durationModelInfo",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model yüklü değil (models/ altında yok)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/duration/predict": {
+      "post": {
+        "tags": [
+          "süre"
+        ],
+        "summary": "Predict Duration",
+        "operationId": "predictDuration",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DurationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DurationResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model yüklü değil (models/ altında yok)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailable"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/completion/model": {
+      "get": {
+        "tags": [
+          "tamamlama"
+        ],
+        "summary": "Completion Model Info",
+        "operationId": "completionModelInfo",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompletionModelInfo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model yüklü değil (models/ altında yok)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/completion/project": {
+      "post": {
+        "tags": [
+          "tamamlama"
+        ],
+        "summary": "Complete Project",
+        "description": "Boş bırakılan kat, daire, arsa ve blok sayısını tahmin eder; her tahmin yalnız kullanıcının yazdığı alanları kullanır.",
+        "operationId": "completeProject",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompletionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompletionResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model yüklü değil (models/ altında yok)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailable"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/parcel/limits": {
+      "post": {
+        "tags": [
+          "parsel"
+        ],
+        "summary": "Parcel Limits",
+        "description": "İmar değerlerinden yapının üst sınırları (Planlı Alanlar İmar Yönetmeliği); proje verilirse tutarlılık denetimi.",
+        "operationId": "parcelLimits",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParcelRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParcelResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/nlp/parse": {
+      "post": {
+        "tags": [
+          "nlp"
+        ],
+        "summary": "Parse Text",
+        "operationId": "parseText",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cost/estimate": {
+      "post": {
+        "tags": [
+          "maliyet"
+        ],
+        "summary": "Cost Estimate",
+        "description": "Miktar × birim fiyat. Tutarlar yuvarlanır. Maliyet ulusaldır: il ya da bölge girdisi yoktur.",
+        "operationId": "costEstimate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cost/explain": {
+      "post": {
+        "tags": [
+          "maliyet"
+        ],
+        "summary": "Cost Explain",
+        "description": "Tek kalemin miktar izi: açılma koşulu, formül, kullandığı değişkenler ve sonuç.",
+        "operationId": "costExplain",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExplainRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplainResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/estimate": {
+      "post": {
+        "tags": [
+          "tahmin"
+        ],
+        "summary": "Estimate Project",
+        "description": "Tek istekte üç adım: boş alanları tamamla → süre → maliyet. Tamamlanan değerler süreye ve maliyete aynen girer.",
+        "operationId": "estimateProject",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model yüklü değil (models/ altında yok)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailable"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/drawing/read": {
+      "post": {
+        "tags": [
+          "çizim"
+        ],
+        "summary": "Drawing Read",
+        "description": "DXF kat planlarını (ve vaziyeti) okur: mahal, daire, pencere, kapı, alanlar; metraj, mevzuat ön kontrolü, ölçüden maliyet.",
+        "operationId": "drawingRead",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrawingReadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawingReadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/drawing/alternatives": {
+      "post": {
+        "tags": [
+          "çizim"
+        ],
+        "summary": "Drawing Alternatives",
+        "description": "Kural tabanlı plan alternatifleri: çiz → oku → imar denetimi → aynı ölçülerle süre ve maliyet (tek blok çizilir).",
+        "operationId": "drawingAlternatives",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlternativesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdminCosts": {
+        "properties": {
+          "buildingClass": {
+            "type": "string",
+            "title": "Buildingclass",
+            "description": "Tebliğ sınıfı (teblig2026)"
+          },
+          "officialCostTl": {
+            "type": "number",
+            "title": "Officialcosttl",
+            "description": "Resmî yapı yaklaşık maliyeti: alan × sınıf birim maliyeti"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "totalTl": {
+            "type": "number",
+            "title": "Totaltl"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "buildingClass",
+          "officialCostTl",
+          "items",
+          "totalTl"
+        ],
+        "title": "AdminCosts"
+      },
+      "AdminItem": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "amountTl": {
+            "type": "number",
+            "title": "Amounttl"
+          },
+          "confidence": {
+            "type": "string",
+            "title": "Confidence"
+          },
+          "basis": {
+            "type": "string",
+            "title": "Basis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "amountTl",
+          "confidence",
+          "basis"
+        ],
+        "title": "AdminItem"
+      },
+      "Alternative": {
+        "properties": {
+          "letter": {
+            "type": "string",
+            "title": "Letter"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "perFloor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perfloor"
+          },
+          "measured": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrawingMeasured"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrawingCost"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AlternativeDuration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zoningFits": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zoningfits",
+            "description": "İmar verildiyse: uyarı yoksa true"
+          },
+          "zoningWarnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Zoningwarnings"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          },
+          "plans": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/PlanGeometry"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plans"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteGeometry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "typical": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typical"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Düzen çizilemediyse nedeni"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "letter",
+          "name"
+        ],
+        "title": "Alternative"
+      },
+      "AlternativeDuration": {
+        "properties": {
+          "quarters": {
+            "type": "integer",
+            "title": "Quarters"
+          },
+          "interval50": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Interval50"
+          },
+          "interval80": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Interval80"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quarters",
+          "interval50",
+          "interval80"
+        ],
+        "title": "AlternativeDuration"
+      },
+      "AlternativesRequest": {
+        "properties": {
+          "floorCount": {
+            "type": "integer",
+            "maximum": 40.0,
+            "minimum": 1.0,
+            "title": "Floorcount",
+            "description": "Zemin üstü kat"
+          },
+          "basementFloors": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Basementfloors",
+            "default": 1
+          },
+          "blockCount": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Blockcount",
+            "default": 1
+          },
+          "unitCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5000.0,
+                "minimum": 2.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unitcount",
+            "description": "Verilirse katta daireye uyan düzenler; yoksa hepsi"
+          },
+          "landAreaM2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landaream2",
+            "description": "Arsa (blok başına bölünür); vaziyet ve otopark"
+          },
+          "region": {
+            "$ref": "#/components/schemas/Region"
+          },
+          "province": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Province",
+            "description": "Pafta yazısı için il adı"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality",
+            "default": "standart"
+          },
+          "zoning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ZoningInput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verilirse her alternatif imar sınırıyla denetlenir"
+          },
+          "letters": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-I]$"
+                },
+                "type": "array",
+                "maxItems": 9
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Letters"
+          },
+          "floorHeightM": {
+            "type": "number",
+            "maximum": 4.5,
+            "minimum": 2.6,
+            "title": "Floorheightm",
+            "default": 3.0
+          },
+          "ownership": {
+            "$ref": "#/components/schemas/Ownership",
+            "default": "private"
+          },
+          "amenities": {
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Amenities"
+          },
+          "priceMonth": {
+            "type": "string",
+            "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$",
+            "title": "Pricemonth",
+            "default": "2026-10"
+          },
+          "includePlans": {
+            "type": "boolean",
+            "title": "Includeplans",
+            "description": "Kat planı ve vaziyet geometrisi (çizim için)",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "floorCount",
+          "region"
+        ],
+        "title": "AlternativesRequest"
+      },
+      "AlternativesResponse": {
+        "properties": {
+          "perFloor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perfloor",
+            "description": "Katta daire (daire ÷ kat ÷ blok, 2–4)"
+          },
+          "perFloorRaw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perfloorraw"
+          },
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/Alternative"
+            },
+            "type": "array",
+            "title": "Alternatives"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "perFloor",
+          "perFloorRaw",
+          "alternatives"
+        ],
+        "title": "AlternativesResponse"
+      },
+      "BuildingLimits": {
+        "properties": {
+          "maxFloors": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxfloors",
+            "description": "İmarın izin verdiği en çok kat (plan kat adedi ya da Hmax); yasal sınır yoksa boş"
+          },
+          "floorLimitKind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floorlimitkind",
+            "description": "'yasal' (plan kat adedi ya da Hmax); yasal sınır yoksa boş"
+          },
+          "floorsFullFootprint": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floorsfullfootprint",
+            "description": "KAKS / TAKS: her kat tabanı tam kullanırsa kat sayısı (yasal sınır değil)"
+          },
+          "taksUpperBound": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taksupperbound",
+            "description": "TAKS verilmediyse yönetmeliğin üst sınırı (m.5/6)"
+          },
+          "maxFootprintM2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxfootprintm2",
+            "description": "TAKS × parsel"
+          },
+          "maxFootprintPerBlockM2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxfootprintperblockm2"
+          },
+          "floorAreaM2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flooraream2",
+            "description": "Emsale esas alan: KAKS × parsel (ya da TAKS × kat × parsel)"
+          },
+          "maxExtraAreaM2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxextraaream2",
+            "description": "Emsal dışı alanların üst sınırı: emsale esas alanın %30'u"
+          },
+          "approxMaxTotalAreaM2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approxmaxtotalaream2",
+            "description": "Emsale esas + %30 emsal dışı (istisnalar hariç, yaklaşık)"
+          },
+          "basis": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Basis",
+            "description": "Alan adı (maxFloors, floorAreaM2 …) → dayanağı (yönetmelik maddesi ya da hesap)"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "maxFloors",
+          "floorLimitKind",
+          "floorsFullFootprint",
+          "taksUpperBound",
+          "maxFootprintM2",
+          "maxFootprintPerBlockM2",
+          "floorAreaM2",
+          "maxExtraAreaM2",
+          "approxMaxTotalAreaM2",
+          "basis",
+          "assumptions"
+        ],
+        "title": "BuildingLimits"
+      },
+      "CompletionModelInfo": {
+        "properties": {
+          "modelVersion": {
+            "type": "string",
+            "title": "Modelversion"
+          },
+          "trainedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trainedon"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/CompletionTargetInfo"
+            },
+            "type": "array",
+            "title": "Models"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "modelVersion",
+          "trainedOn",
+          "method",
+          "models"
+        ],
+        "title": "CompletionModelInfo"
+      },
+      "CompletionRequest": {
+        "properties": {
+          "grossAreaM2": {
+            "type": "number",
+            "maximum": 5000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Grossaream2",
+            "description": "Toplam kapalı (inşaat) alanı, m² (zorunlu)"
+          },
+          "region": {
+            "$ref": "#/components/schemas/Region",
+            "description": "Coğrafi bölge"
+          },
+          "unitCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unitcount"
+          },
+          "landAreaM2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landaream2"
+          },
+          "blockCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blockcount"
+          },
+          "floorCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floorcount"
+          },
+          "zoning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ZoningInput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verilirse kat tahmini imarın en çok katını aşamaz"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "grossAreaM2",
+          "region"
+        ],
+        "title": "CompletionRequest"
+      },
+      "CompletionResponse": {
+        "properties": {
+          "completions": {
+            "items": {
+              "$ref": "#/components/schemas/FieldCompletion"
+            },
+            "type": "array",
+            "title": "Completions",
+            "description": "Yalnız istekte boş bırakılan alanlar; her biri yalnız verilen alanlarla tahmin edilir"
+          },
+          "modelVersion": {
+            "type": "string",
+            "title": "Modelversion"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "completions",
+          "modelVersion"
+        ],
+        "title": "CompletionResponse"
+      },
+      "CompletionTargetInfo": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field",
+            "description": "floorCount, unitCount, landAreaM2 ya da blockCount"
+          },
+          "scenario": {
+            "type": "string",
+            "title": "Scenario",
+            "description": "full: yazılan alanlarla; areaOnly: yalnız kapalı alan ve bölge"
+          },
+          "trainingRows": {
+            "type": "integer",
+            "title": "Trainingrows"
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/ModelEffect"
+            },
+            "type": "array",
+            "title": "Effects",
+            "description": "Ölçekli katsayılar, büyükten küçüğe"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "scenario",
+          "trainingRows",
+          "effects"
+        ],
+        "title": "CompletionTargetInfo"
+      },
+      "CostItem": {
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "title": "Itemid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "heading": {
+            "type": "string",
+            "title": "Heading"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "unitPriceTl": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unitpricetl"
+          },
+          "amountTl": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "priceSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pricesource"
+          },
+          "priceClass": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priceclass"
+          },
+          "confidence": {
+            "type": "string",
+            "title": "Confidence"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group",
+            "description": "Kaba yapı, İnce işler, Tesisat ya da Özellik"
+          },
+          "laborShare": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Laborshare",
+            "description": "Orta tutarda işçilik payı (0–1)"
+          },
+          "combinedShare": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combinedshare",
+            "description": "Malzeme / işçilik diye ayrılamayan (anahtar teslim) pay"
+          },
+          "splitSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Splitsource",
+            "description": "Payın kaynağı: csb2026, turkel2016 + tuik2026, piyasa2026 …"
+          },
+          "amountUsd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amountusd",
+            "description": "Orta tutarın USD karşılığı (fiyat ayının TCMB kuru)"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase",
+            "description": "Ana aşama: Temel ve altyapı, Kaba yapı, İnce işler, Tesisat, Özellik"
+          },
+          "pricePolicy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pricepolicy",
+            "description": "Fiyatın hangi katmandan, hangi gerekçeyle geldiği"
+          },
+          "csbReferencePriceTl": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Csbreferencepricetl",
+            "description": "Kalemin ÇŞB poz paketi fiyatı (fiyat ayına taşınmış); kullanılmasa da gösterilir"
+          },
+          "csbRatio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Csbratio",
+            "description": "ÇŞB paketi / kullanılan birim fiyat"
+          },
+          "csbCoverage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Csbcoverage",
+            "description": "ÇŞB paketinin kapsamı: tam ya da eksik"
+          },
+          "csbPoz": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Csbpoz",
+            "description": "Paketteki ÇŞB poz numaraları"
+          },
+          "phaseShares": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phaseshares",
+            "description": "Tutarın aşamalara dağılımı (beton, demir, kalıp temel ile kaba arasında bölünür)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "itemId",
+          "name",
+          "heading",
+          "unit",
+          "active",
+          "quantity",
+          "unitPriceTl",
+          "amountTl",
+          "priceSource",
+          "priceClass",
+          "confidence",
+          "group",
+          "laborShare",
+          "combinedShare",
+          "splitSource"
+        ],
+        "title": "CostItem"
+      },
+      "CostProject": {
+        "properties": {
+          "grossAreaM2": {
+            "type": "number",
+            "maximum": 5000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Grossaream2",
+            "description": "Toplam kapalı (inşaat) alanı, bodrum dahil, m²"
+          },
+          "floorCount": {
+            "type": "integer",
+            "maximum": 80.0,
+            "minimum": 1.0,
+            "title": "Floorcount",
+            "description": "Zemin üstü kat sayısı"
+          },
+          "unitCount": {
+            "type": "integer",
+            "maximum": 20000.0,
+            "minimum": 1.0,
+            "title": "Unitcount",
+            "description": "Daire sayısı"
+          },
+          "blockCount": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Blockcount",
+            "default": 1
+          },
+          "basementFloors": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 0.0,
+            "title": "Basementfloors",
+            "description": "Bodrum kat sayısı",
+            "default": 1
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality",
+            "default": "standart"
+          },
+          "features": {
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Features",
+            "description": "Proje özellikleri (Yüzme Havuzu, Kapalı Otopark …)"
+          },
+          "landAreaM2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landaream2",
+            "description": "Arsa (parsel) alanı; kullanıcı girdisi değil: parsel sorgusundan, çizimden ya da tamamlama modelinden gelir. Yalnız peyzaj ve yağmur suyu deposu kalemlerinde kullanılır"
+          },
+          "measured": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrawingMeasures"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Çizimden ölçülen değerler (kullanıcı girmez)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "grossAreaM2",
+          "floorCount",
+          "unitCount"
+        ],
+        "title": "CostProject",
+        "description": "Maliyetin proje girdileri: kullanıcının yazdığı yedi alan (il yalnız süre ve tamamlama için /v1/estimate'te),\ntahmin edilen arsa ve isteğe bağlı çizim ölçüleri. Isıtma tipi, ısı dağıtımı ve kalıp sistemi girdi değildir:\nısıtma yönetmelik eşiğinden (2.000 m² ve üstü merkezi), dağıtım kaliteden (lüks yerden), kalıp klasik (karkas)."
+      },
+      "CostRequest": {
+        "properties": {
+          "priceMonth": {
+            "type": "string",
+            "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$",
+            "title": "Pricemonth",
+            "description": "Fiyatların taşınacağı ay",
+            "default": "2026-10"
+          },
+          "userPrices": {
+            "additionalProperties": {
+              "type": "number",
+              "maximum": 1000000000.0,
+              "exclusiveMinimum": 0.0
+            },
+            "propertyNames": {
+              "maxLength": 10
+            },
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Userprices",
+            "description": "Kalem kodu → kullanıcının birim fiyatı (TL, > 0)"
+          },
+          "overheadProfit": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Overheadprofit",
+            "description": "Genel gider + yüklenici kârı oranı; varsayılan 0,25 (tebliğdeki %15 + %10)",
+            "default": 0.25
+          },
+          "contingency": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Contingency",
+            "description": "Beklenmedik giderler oranı",
+            "default": 0.0
+          },
+          "vatRate": {
+            "type": "number",
+            "maximum": 0.5,
+            "minimum": 0.0,
+            "title": "Vatrate",
+            "description": "KDV oranı (varsayılan %20); 0 ise KDV satırı yok. Ana rakam KDV hariç",
+            "default": 0.2
+          },
+          "marketFactor": {
+            "type": "number",
+            "maximum": 3.0,
+            "minimum": 0.5,
+            "title": "Marketfactor",
+            "description": "Kullanıcı piyasa katsayısı: resmî ÇŞB fiyat düzeyinden firmanın piyasa düzeyine çarpan (1,0 = resmî)",
+            "default": 1.0
+          },
+          "marketCalibration": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string",
+                "const": "v1"
+              }
+            ],
+            "title": "Marketcalibration",
+            "description": "Kapalı (false); piyasa kaynakları katsayısı ve bandı (true veya v1: 16 internet yayınının m² ortancası). Tarihsel bant değişmez.",
+            "default": false
+          },
+          "includeItems": {
+            "type": "boolean",
+            "title": "Includeitems",
+            "description": "Kalem kalem ayrıntıyı döndür",
+            "default": true
+          },
+          "includeAdmin": {
+            "type": "boolean",
+            "title": "Includeadmin",
+            "description": "Proje, ruhsat ve yapı denetim giderlerini (resmî yapı yaklaşık maliyetinden) toplama ekle",
+            "default": true
+          },
+          "municipalFeeTlM2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipalfeetlm2",
+            "description": "Belediye harç ve ücretleri TL/m² (boşsa katalog ödeneği)"
+          },
+          "municipalFeeTl": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipalfeetl",
+            "description": "Belediye harç ve ücretleri toplam TL (belediye tarifesinden); verilirse municipalFeeTlM2'nin yerine geçer"
+          },
+          "projectFeeTl": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Projectfeetl",
+            "description": "Proje bedelleri toplam TL (mimari, statik, mekanik, elektrik teklifleri); boşsa YYM × oran ile tahmin"
+          },
+          "grossAreaM2": {
+            "type": "number",
+            "maximum": 5000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Grossaream2",
+            "description": "Toplam kapalı (inşaat) alanı, bodrum dahil, m²"
+          },
+          "floorCount": {
+            "type": "integer",
+            "maximum": 80.0,
+            "minimum": 1.0,
+            "title": "Floorcount",
+            "description": "Zemin üstü kat sayısı"
+          },
+          "unitCount": {
+            "type": "integer",
+            "maximum": 20000.0,
+            "minimum": 1.0,
+            "title": "Unitcount",
+            "description": "Daire sayısı"
+          },
+          "blockCount": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Blockcount",
+            "default": 1
+          },
+          "basementFloors": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 0.0,
+            "title": "Basementfloors",
+            "description": "Bodrum kat sayısı",
+            "default": 1
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality",
+            "default": "standart"
+          },
+          "features": {
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Features",
+            "description": "Proje özellikleri (Yüzme Havuzu, Kapalı Otopark …)"
+          },
+          "landAreaM2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landaream2",
+            "description": "Arsa (parsel) alanı; kullanıcı girdisi değil: parsel sorgusundan, çizimden ya da tamamlama modelinden gelir. Yalnız peyzaj ve yağmur suyu deposu kalemlerinde kullanılır"
+          },
+          "measured": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrawingMeasures"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Çizimden ölçülen değerler (kullanıcı girmez)"
+          },
+          "constructionStart": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Constructionstart",
+            "description": "Yapım dönemi fiyat artışı için başlangıç ayı (YYYY-AA); constructionMonths ile birlikte"
+          },
+          "constructionMonths": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 120.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Constructionmonths",
+            "description": "Yapım süresi (ay)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "grossAreaM2",
+          "floorCount",
+          "unitCount"
+        ],
+        "title": "CostRequest"
+      },
+      "CostResponse": {
+        "properties": {
+          "directCostTl": {
+            "$ref": "#/components/schemas/Range",
+            "description": "Doğrudan maliyet (KDV, kâr ve genel gider hariç). mid: nokta tahmin. low / high: kalem sınırlarının toplamı, yani bütün kalemlerin aynı anda en düşük / en yüksek olduğu uç durum; olasılık aralığı DEĞİLDİR. referenceBand tarihsel dağılımdır."
+          },
+          "totalCostTl": {
+            "$ref": "#/components/schemas/Range",
+            "description": "Ek katmanlarla (genel gider + kâr, beklenmedik) toplam; low / high yine uç durum (directCostTl gibi)"
+          },
+          "referenceBand": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceBand"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tarihsel referans (2019–21), %10–%90. Bant dosyası yoksa boş"
+          },
+          "tlPerM2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tlperm2",
+            "description": "KDV hariç toplam (genel gider + kâr dahil) TL/m²"
+          },
+          "priceMonth": {
+            "type": "string",
+            "title": "Pricemonth"
+          },
+          "pricedShare": {
+            "type": "number",
+            "title": "Pricedshare",
+            "description": "Aktif kalemlerden doğrulanmış fiyatlı olanların payı"
+          },
+          "allowanceShare": {
+            "type": "number",
+            "title": "Allowanceshare",
+            "description": "Ödenekle (doğrulanmamış fiyat) toplama giren kalemlerin payı"
+          },
+          "headings": {
+            "items": {
+              "$ref": "#/components/schemas/HeadingTotal"
+            },
+            "type": "array",
+            "title": "Headings"
+          },
+          "split": {
+            "$ref": "#/components/schemas/CostSplit",
+            "description": "Doğrudan maliyetin (orta) malzeme / işçilik / birleşik kırılımı"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupTotal"
+            },
+            "type": "array",
+            "title": "Groups",
+            "description": "Kaba yapı, İnce işler, Tesisat, Özellik toplamları ve kırılımları"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope",
+            "description": "Tutarın kapsamı (KDV, kâr / genel gider dahil mi)"
+          },
+          "escalation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Escalation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Yapım dönemi fiyat artışı (istenmişse)"
+          },
+          "market": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketCalibration"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Piyasa kalibrasyonu (istenmiş ve dosyası varsa)"
+          },
+          "admin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminCosts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Proje, ruhsat ve yapı denetim giderleri (istenmişse)"
+          },
+          "usd": {
+            "$ref": "#/components/schemas/UsdView",
+            "description": "Bütün tutarların USD karşılığı ve maliyet merdiveni (ekranın ana para birimi)"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CostItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "directCostTl",
+          "totalCostTl",
+          "referenceBand",
+          "tlPerM2",
+          "priceMonth",
+          "pricedShare",
+          "allowanceShare",
+          "headings",
+          "split",
+          "groups",
+          "scope",
+          "usd",
+          "items",
+          "warnings"
+        ],
+        "title": "CostResponse"
+      },
+      "CostSplit": {
+        "properties": {
+          "materialTl": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Materialtl"
+          },
+          "laborTl": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labortl"
+          },
+          "combinedTl": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combinedtl",
+            "description": "Kaynağı malzeme / işçilik ayırmayan fiyatlarla gelen tutar"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "materialTl",
+          "laborTl",
+          "combinedTl"
+        ],
+        "title": "CostSplit"
+      },
+      "DrawingCost": {
+        "properties": {
+          "directMidTl": {
+            "type": "number",
+            "title": "Directmidtl",
+            "description": "Doğrudan maliyet nokta tahmini (ölçülen geometri ve şekil katsayısıyla)"
+          },
+          "tlPerM2": {
+            "type": "number",
+            "title": "Tlperm2"
+          },
+          "bandLowTl": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bandlowtl"
+          },
+          "bandHighTl": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bandhightl"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "directMidTl",
+          "tlPerM2",
+          "bandLowTl",
+          "bandHighTl"
+        ],
+        "title": "DrawingCost"
+      },
+      "DrawingMeasured": {
+        "properties": {
+          "grossAreaM2": {
+            "type": "number",
+            "title": "Grossaream2"
+          },
+          "unitCount": {
+            "type": "integer",
+            "title": "Unitcount"
+          },
+          "floorCount": {
+            "type": "integer",
+            "title": "Floorcount"
+          },
+          "basementFloors": {
+            "type": "integer",
+            "title": "Basementfloors"
+          },
+          "blockCount": {
+            "type": "integer",
+            "title": "Blockcount"
+          },
+          "footprintM2": {
+            "type": "number",
+            "title": "Footprintm2",
+            "description": "Blok başına taban alanı (bodrum ya da zemin kontur)"
+          },
+          "facadeM2": {
+            "type": "number",
+            "title": "Facadem2"
+          },
+          "windowM2": {
+            "type": "number",
+            "title": "Windowm2"
+          },
+          "windowCount": {
+            "type": "integer",
+            "title": "Windowcount"
+          },
+          "innerWallM": {
+            "type": "number",
+            "title": "Innerwallm"
+          },
+          "screedM2": {
+            "type": "number",
+            "title": "Screedm2"
+          },
+          "ceramicM2": {
+            "type": "number",
+            "title": "Ceramicm2"
+          },
+          "parquetM2": {
+            "type": "number",
+            "title": "Parquetm2"
+          },
+          "plasterM2": {
+            "type": "number",
+            "title": "Plasterm2"
+          },
+          "bathrooms": {
+            "type": "integer",
+            "title": "Bathrooms"
+          },
+          "toilets": {
+            "type": "integer",
+            "title": "Toilets"
+          },
+          "rooms": {
+            "type": "integer",
+            "title": "Rooms"
+          },
+          "doors": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Doors"
+          },
+          "elevators": {
+            "type": "integer",
+            "title": "Elevators"
+          },
+          "stairs": {
+            "type": "integer",
+            "title": "Stairs"
+          },
+          "shelterM2": {
+            "type": "number",
+            "title": "Shelterm2"
+          },
+          "balconyM2": {
+            "type": "number",
+            "title": "Balconym2"
+          },
+          "closedParkingM2": {
+            "type": "number",
+            "title": "Closedparkingm2"
+          },
+          "openParking": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Openparking"
+          },
+          "landAreaM2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landaream2"
+          },
+          "floorHeightM": {
+            "type": "number",
+            "title": "Floorheightm"
+          },
+          "unitType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unittype"
+          },
+          "unitTypes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Unittypes"
+          },
+          "netUnitM2": {
+            "type": "number",
+            "title": "Netunitm2"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "grossAreaM2",
+          "unitCount",
+          "floorCount",
+          "basementFloors",
+          "blockCount",
+          "footprintM2",
+          "facadeM2",
+          "windowM2",
+          "windowCount",
+          "innerWallM",
+          "screedM2",
+          "ceramicM2",
+          "parquetM2",
+          "plasterM2",
+          "bathrooms",
+          "toilets",
+          "rooms",
+          "doors",
+          "elevators",
+          "stairs",
+          "shelterM2",
+          "balconyM2",
+          "closedParkingM2",
+          "openParking",
+          "landAreaM2",
+          "floorHeightM",
+          "unitType",
+          "unitTypes",
+          "netUnitM2"
+        ],
+        "title": "DrawingMeasured"
+      },
+      "DrawingMeasures": {
+        "properties": {
+          "unitType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d\\+[01]$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unittype",
+            "description": "Baskın daire tipi, örn. 3+1"
+          },
+          "buildingHeightM": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 400.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buildingheightm"
+          },
+          "footprintPerBlockM2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Footprintperblockm2"
+          },
+          "closedParkingM2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closedparkingm2",
+            "description": "Kapalı otopark alanı (kapalı alanın içinde)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DrawingMeasures",
+        "description": "Çizim okuyucunun ölçtüğü değerler. Kullanıcıdan istenmez; yalnız /v1/drawing/read yanıtındaki costRequest'te\ndolar. Boşsa motor kuralla türetir (daire tipi alandan, yükseklik kat × 3,0 m, taban alan ÷ kat, kapalı otopark\nbodrum tabanından)."
+      },
+      "DrawingReadRequest": {
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/DxfFile"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Files",
+            "description": "Kat planları ve vaziyet (aynı proje)"
+          },
+          "layerRoles": {
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "propertyNames": {
+              "maxLength": 100
+            },
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Layerroles",
+            "description": "Tanınmayan katman → rol (ör. D-01 → DUVAR, R → MAHAL)"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality",
+            "default": "standart"
+          },
+          "priceMonth": {
+            "type": "string",
+            "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$",
+            "title": "Pricemonth",
+            "default": "2026-10"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "title": "DrawingReadRequest"
+      },
+      "DrawingReadResponse": {
+        "properties": {
+          "measured": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrawingMeasured"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ölçülebilen kat planı yoksa boş"
+          },
+          "plans": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PlanGeometry"
+            },
+            "type": "object",
+            "title": "Plans"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteGeometry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array",
+            "title": "Findings",
+            "description": "Mevzuat ön kontrolü (resmî denetim değil)"
+          },
+          "costRequest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CostProject"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ölçüden /v1/cost/estimate isteği (şekil katsayısı hariç)"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrawingCost"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "measured",
+          "plans",
+          "site",
+          "findings",
+          "costRequest",
+          "cost",
+          "warnings"
+        ],
+        "title": "DrawingReadResponse"
+      },
+      "DurationRequest": {
+        "properties": {
+          "grossAreaM2": {
+            "type": "number",
+            "maximum": 5000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Grossaream2",
+            "description": "Toplam kapalı (inşaat) alanı, m²"
+          },
+          "region": {
+            "$ref": "#/components/schemas/Region",
+            "description": "Coğrafi bölge"
+          },
+          "startQuarter": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startquarter",
+            "description": "İnşaatın başlayacağı çeyrek (1–4); yalnız bitiş çeyreği için"
+          },
+          "startYear": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2100.0,
+                "minimum": 2000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startyear",
+            "description": "Verilirse (startQuarter ile) bitiş çeyreği hesaplanır"
+          },
+          "unitCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unitcount",
+            "description": "Daire sayısı; boşsa tamamlama modelinden doldurulur"
+          },
+          "blockCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blockcount",
+            "description": "Blok sayısı; boşsa tamamlama modelinden doldurulur"
+          },
+          "ownership": {
+            "$ref": "#/components/schemas/Ownership",
+            "default": "private"
+          },
+          "amenities": {
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Amenities",
+            "description": "Proje özellikleri (serbest liste); modele yalnız farklı özelliklerin sayısı girer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "grossAreaM2",
+          "region"
+        ],
+        "title": "DurationRequest"
+      },
+      "DurationResponse": {
+        "properties": {
+          "durationQuarters": {
+            "type": "integer",
+            "title": "Durationquarters",
+            "description": "Tahmini inşaat süresi (çeyrek)"
+          },
+          "durationMonths": {
+            "type": "integer",
+            "title": "Durationmonths"
+          },
+          "interval50": {
+            "$ref": "#/components/schemas/Interval",
+            "description": "%50 tahmin aralığı (çeyrek)"
+          },
+          "interval80": {
+            "$ref": "#/components/schemas/Interval",
+            "description": "%80 tahmin aralığı (çeyrek)"
+          },
+          "estimatedEnd": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuarterDate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "startYear verildiyse tahmini bitiş"
+          },
+          "estimatedEnd80": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuarterRange"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "%80 aralığın bitiş çeyrekleri"
+          },
+          "assumedFields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumedfields",
+            "description": "Boş bırakıldığı için tipik değerle doldurulan girdiler"
+          },
+          "modelVersion": {
+            "type": "string",
+            "title": "Modelversion"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "durationQuarters",
+          "durationMonths",
+          "interval50",
+          "interval80",
+          "assumedFields",
+          "modelVersion"
+        ],
+        "title": "DurationResponse"
+      },
+      "DxfFile": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Name",
+            "description": "Dosya adı (pafta türü addan da okunur)"
+          },
+          "contentBase64": {
+            "type": "string",
+            "maxLength": 40000000,
+            "title": "Contentbase64",
+            "description": "DXF içeriği, base64 (DWG okunmaz)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "contentBase64"
+        ],
+        "title": "DxfFile"
+      },
+      "Escalation": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "title": "End"
+          },
+          "months": {
+            "type": "integer",
+            "title": "Months"
+          },
+          "factor": {
+            "type": "number",
+            "title": "Factor",
+            "description": "Orta yol (TCMB Enflasyon Raporu): yapım ayları endeks ortalaması / fiyat ayı endeksi"
+          },
+          "factorLow": {
+            "type": "number",
+            "title": "Factorlow",
+            "description": "Alt yol: TÜİK İME sönümlü projeksiyon"
+          },
+          "factorHigh": {
+            "type": "number",
+            "title": "Factorhigh",
+            "description": "Üst yol: TCMB Piyasa Katılımcıları Anketi"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "midMonth": {
+            "type": "string",
+            "title": "Midmonth"
+          },
+          "laborShare": {
+            "type": "number",
+            "title": "Laborshare"
+          },
+          "combinedShare": {
+            "type": "number",
+            "title": "Combinedshare"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "months",
+          "factor",
+          "factorLow",
+          "factorHigh",
+          "source",
+          "midMonth",
+          "laborShare",
+          "combinedShare"
+        ],
+        "title": "Escalation"
+      },
+      "EstimateRequest": {
+        "properties": {
+          "priceMonth": {
+            "type": "string",
+            "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$",
+            "title": "Pricemonth",
+            "description": "Fiyatların taşınacağı ay",
+            "default": "2026-10"
+          },
+          "userPrices": {
+            "additionalProperties": {
+              "type": "number",
+              "maximum": 1000000000.0,
+              "exclusiveMinimum": 0.0
+            },
+            "propertyNames": {
+              "maxLength": 10
+            },
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Userprices",
+            "description": "Kalem kodu → kullanıcının birim fiyatı (TL, > 0)"
+          },
+          "overheadProfit": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Overheadprofit",
+            "description": "Genel gider + yüklenici kârı oranı; varsayılan 0,25 (tebliğdeki %15 + %10)",
+            "default": 0.25
+          },
+          "contingency": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Contingency",
+            "description": "Beklenmedik giderler oranı",
+            "default": 0.0
+          },
+          "vatRate": {
+            "type": "number",
+            "maximum": 0.5,
+            "minimum": 0.0,
+            "title": "Vatrate",
+            "description": "KDV oranı (varsayılan %20); 0 ise KDV satırı yok. Ana rakam KDV hariç",
+            "default": 0.2
+          },
+          "marketFactor": {
+            "type": "number",
+            "maximum": 3.0,
+            "minimum": 0.5,
+            "title": "Marketfactor",
+            "description": "Kullanıcı piyasa katsayısı: resmî ÇŞB fiyat düzeyinden firmanın piyasa düzeyine çarpan (1,0 = resmî)",
+            "default": 1.0
+          },
+          "marketCalibration": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string",
+                "const": "v1"
+              }
+            ],
+            "title": "Marketcalibration",
+            "description": "Kapalı (false); piyasa kaynakları katsayısı ve bandı (true veya v1: 16 internet yayınının m² ortancası). Tarihsel bant değişmez.",
+            "default": false
+          },
+          "includeItems": {
+            "type": "boolean",
+            "title": "Includeitems",
+            "description": "Kalem kalem ayrıntıyı döndür",
+            "default": true
+          },
+          "includeAdmin": {
+            "type": "boolean",
+            "title": "Includeadmin",
+            "description": "Proje, ruhsat ve yapı denetim giderlerini (resmî yapı yaklaşık maliyetinden) toplama ekle",
+            "default": true
+          },
+          "municipalFeeTlM2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipalfeetlm2",
+            "description": "Belediye harç ve ücretleri TL/m² (boşsa katalog ödeneği)"
+          },
+          "municipalFeeTl": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipalfeetl",
+            "description": "Belediye harç ve ücretleri toplam TL (belediye tarifesinden); verilirse municipalFeeTlM2'nin yerine geçer"
+          },
+          "projectFeeTl": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Projectfeetl",
+            "description": "Proje bedelleri toplam TL (mimari, statik, mekanik, elektrik teklifleri); boşsa YYM × oran ile tahmin"
+          },
+          "grossAreaM2": {
+            "type": "number",
+            "maximum": 5000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Grossaream2",
+            "description": "Toplam kapalı (inşaat) alanı, bodrum dahil, m²"
+          },
+          "province": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 2,
+            "title": "Province",
+            "description": "İl; bölgeye çevrilir (tamamlama ve süre için). Maliyet ulusaldır"
+          },
+          "floorCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 80.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floorcount",
+            "description": "Zemin üstü kat; boşsa tamamlanır"
+          },
+          "unitCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unitcount",
+            "description": "Daire sayısı; boşsa tamamlanır"
+          },
+          "blockCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blockcount",
+            "description": "Blok sayısı; boşsa tamamlanır"
+          },
+          "basementFloors": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 0.0,
+            "title": "Basementfloors",
+            "description": "Bodrum kat sayısı",
+            "default": 1
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality",
+            "default": "standart"
+          },
+          "features": {
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Features",
+            "description": "Proje özellikleri: maliyette kalem açar, süre modeline farklı özelliklerin sayısı girer"
+          },
+          "startYear": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2100.0,
+                "minimum": 2000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startyear"
+          },
+          "startQuarter": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startquarter"
+          },
+          "escalate": {
+            "type": "boolean",
+            "title": "Escalate",
+            "description": "startYear verildiyse yapım dönemi fiyat artışını (süre tahminiyle, TCMB beklentisi) merdivene ekle",
+            "default": true
+          },
+          "zoning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ZoningInput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verilirse kat tahmini imarın en çok katını aşamaz; parsel alanı arsa olarak kullanılır"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "grossAreaM2",
+          "province"
+        ],
+        "title": "EstimateRequest",
+        "description": "Uygulamanın ana isteği: kullanıcının sekiz girdisi (kapalı alan, il, kat, daire, blok, bodrum, kalite, özellikler)\nve hesap ayarları. Boş kat, daire ve blok ile arsa tamamlama modeliyle dolar (imar verildiyse arsa parselden);\naynı değerler süreye ve maliyete girer. Mülkiyet sorulmaz, özel kabul edilir."
+      },
+      "EstimateResponse": {
+        "properties": {
+          "completions": {
+            "items": {
+              "$ref": "#/components/schemas/FieldCompletion"
+            },
+            "type": "array",
+            "title": "Completions",
+            "description": "Boş bırakılıp tamamlanan alanlar (süre ve maliyete bu değerler girdi)"
+          },
+          "duration": {
+            "$ref": "#/components/schemas/DurationResponse"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/CostResponse"
+          },
+          "modelVersions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Modelversions",
+            "description": "Kullanılan model sürümleri"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "completions",
+          "duration",
+          "cost",
+          "modelVersions"
+        ],
+        "title": "EstimateResponse"
+      },
+      "ExplainRequest": {
+        "properties": {
+          "grossAreaM2": {
+            "type": "number",
+            "maximum": 5000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Grossaream2",
+            "description": "Toplam kapalı (inşaat) alanı, bodrum dahil, m²"
+          },
+          "floorCount": {
+            "type": "integer",
+            "maximum": 80.0,
+            "minimum": 1.0,
+            "title": "Floorcount",
+            "description": "Zemin üstü kat sayısı"
+          },
+          "unitCount": {
+            "type": "integer",
+            "maximum": 20000.0,
+            "minimum": 1.0,
+            "title": "Unitcount",
+            "description": "Daire sayısı"
+          },
+          "blockCount": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Blockcount",
+            "default": 1
+          },
+          "basementFloors": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 0.0,
+            "title": "Basementfloors",
+            "description": "Bodrum kat sayısı",
+            "default": 1
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality",
+            "default": "standart"
+          },
+          "features": {
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Features",
+            "description": "Proje özellikleri (Yüzme Havuzu, Kapalı Otopark …)"
+          },
+          "landAreaM2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landaream2",
+            "description": "Arsa (parsel) alanı; kullanıcı girdisi değil: parsel sorgusundan, çizimden ya da tamamlama modelinden gelir. Yalnız peyzaj ve yağmur suyu deposu kalemlerinde kullanılır"
+          },
+          "measured": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrawingMeasures"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Çizimden ölçülen değerler (kullanıcı girmez)"
+          },
+          "itemId": {
+            "type": "string",
+            "title": "Itemid",
+            "description": "Kalem kodu, örn. K01"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "grossAreaM2",
+          "floorCount",
+          "unitCount",
+          "itemId"
+        ],
+        "title": "ExplainRequest"
+      },
+      "ExplainResponse": {
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "title": "Itemid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          },
+          "conditionMet": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conditionmet"
+          },
+          "qualityLevels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Qualitylevels"
+          },
+          "formula": {
+            "type": "string",
+            "title": "Formula"
+          },
+          "variables": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Variables"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "rangeRule": {
+            "type": "string",
+            "title": "Rangerule"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "confidence": {
+            "type": "string",
+            "title": "Confidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "itemId",
+          "name",
+          "unit",
+          "active",
+          "condition",
+          "conditionMet",
+          "qualityLevels",
+          "formula",
+          "variables",
+          "quantity",
+          "rangeRule",
+          "source",
+          "confidence"
+        ],
+        "title": "ExplainResponse"
+      },
+      "FieldCompletion": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field",
+            "description": "unitCount, landAreaM2, blockCount ya da floorCount"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value",
+            "description": "Tahmin; kullanıcıya onay sorusu olarak sunulmalı"
+          },
+          "interval50": {
+            "$ref": "#/components/schemas/ValueInterval"
+          },
+          "interval80": {
+            "$ref": "#/components/schemas/ValueInterval"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "Kullanılan model: yazılan alanlarla ya da yalnız kapalı alan ve bölge"
+          },
+          "cappedByZoning": {
+            "type": "boolean",
+            "title": "Cappedbyzoning",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value",
+          "interval50",
+          "interval80",
+          "method"
+        ],
+        "title": "FieldCompletion"
+      },
+      "Finding": {
+        "properties": {
+          "item": {
+            "type": "string",
+            "title": "Item",
+            "description": "Kalem kodu (I12, T05, K07, O07) ya da —"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "drawn": {
+            "type": "number",
+            "title": "Drawn"
+          },
+          "required": {
+            "type": "number",
+            "title": "Required"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item",
+          "name",
+          "drawn",
+          "required",
+          "unit",
+          "note"
+        ],
+        "title": "Finding"
+      },
+      "GroupTotal": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "amountTl": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amounttl"
+          },
+          "split": {
+            "$ref": "#/components/schemas/CostSplit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group",
+          "amountTl",
+          "split"
+        ],
+        "title": "GroupTotal"
+      },
+      "GroupUsd": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "amountUsd": {
+            "type": "number",
+            "title": "Amountusd"
+          },
+          "materialUsd": {
+            "type": "number",
+            "title": "Materialusd"
+          },
+          "laborUsd": {
+            "type": "number",
+            "title": "Laborusd"
+          },
+          "combinedUsd": {
+            "type": "number",
+            "title": "Combinedusd"
+          },
+          "usdPerM2": {
+            "type": "number",
+            "title": "Usdperm2"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group",
+          "amountUsd",
+          "materialUsd",
+          "laborUsd",
+          "combinedUsd",
+          "usdPerM2"
+        ],
+        "title": "GroupUsd"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HeadingTotal": {
+        "properties": {
+          "heading": {
+            "type": "string",
+            "title": "Heading"
+          },
+          "amountTl": {
+            "type": "number",
+            "title": "Amounttl"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "heading",
+          "amountTl"
+        ],
+        "title": "HeadingTotal"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "serviceVersion": {
+            "type": "string",
+            "title": "Serviceversion"
+          },
+          "durationModelLoaded": {
+            "type": "boolean",
+            "title": "Durationmodelloaded"
+          },
+          "completionModelLoaded": {
+            "type": "boolean",
+            "title": "Completionmodelloaded"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "serviceVersion",
+          "durationModelLoaded",
+          "completionModelLoaded"
+        ],
+        "title": "Health"
+      },
+      "Interval": {
+        "properties": {
+          "low": {
+            "type": "integer",
+            "title": "Low"
+          },
+          "high": {
+            "type": "integer",
+            "title": "High"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "low",
+          "high"
+        ],
+        "title": "Interval"
+      },
+      "LadderStep": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "dogrudan, piyasa, genel_gider_kar, beklenmedik, kdv"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate",
+            "description": "Katmanın oranı (doğrudanda boş)"
+          },
+          "addedUsd": {
+            "type": "number",
+            "title": "Addedusd"
+          },
+          "totalUsd": {
+            "type": "number",
+            "title": "Totalusd"
+          },
+          "totalUsdPerM2": {
+            "type": "number",
+            "title": "Totalusdperm2"
+          },
+          "addedTl": {
+            "type": "number",
+            "title": "Addedtl"
+          },
+          "totalTl": {
+            "type": "number",
+            "title": "Totaltl"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "rate",
+          "addedUsd",
+          "totalUsd",
+          "totalUsdPerM2",
+          "addedTl",
+          "totalTl"
+        ],
+        "title": "LadderStep"
+      },
+      "Layout": {
+        "type": "string",
+        "enum": [
+          "ayrik",
+          "blok",
+          "bitisik",
+          "ikiz"
+        ],
+        "title": "Layout"
+      },
+      "MarketCalibration": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "quality": {
+            "type": "string",
+            "title": "Quality"
+          },
+          "factor": {
+            "type": "number",
+            "title": "Factor",
+            "description": "Doğrudan maliyete uygulanan katsayı"
+          },
+          "targetTlM2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targettlm2",
+            "description": "Kalitenin piyasa hedefi (KDV dahil TL/m², brüt kapalı alan)"
+          },
+          "engineMedianTlM2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enginemediantlm2",
+            "description": "Kalibrasyon kümesinde motorun katsayısız medyanı (aynı kapsam)"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "projects": {
+            "type": "integer",
+            "title": "Projects"
+          },
+          "sourceMedianTlM2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcemediantlm2",
+            "description": "Yayın değerlerinin ortancası (KDV hariç, brüt TL/m²)"
+          },
+          "sourceRangeTlM2": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcerangetlm2",
+            "description": "Yayın değerlerinin en düşüğü ve en yükseği (kaynak aralığı, istatistiksel aralık değil)"
+          },
+          "grossToNet": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grosstonet",
+            "description": "Brüt / satılabilir net alan oranı (gösterim)"
+          },
+          "sourceQuartilesTlM2": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcequartilestlm2",
+            "description": "Yayın değerlerinin %25 ve %75 dilimi (KDV hariç, brüt TL/m²)"
+          },
+          "bandFactors": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bandfactors",
+            "description": "Piyasa bandının alt ve üst katsayısı (katsayı × çeyrek / ortanca)"
+          },
+          "bandTl": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bandtl",
+            "description": "Piyasa bandı: KDV hariç, idari dahil toplamın alt ve üst ucu (yayınlar arası dağılım, güven aralığı değil)"
+          },
+          "projectTlM2Gross": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Projecttlm2Gross",
+            "description": "Bu projenin kalibre toplamı / brüt alan (KDV hariç, idari dahil)"
+          },
+          "projectTlM2Net": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Projecttlm2Net",
+            "description": "Aynı tutar satılabilir net m² başına (brüt × oran)"
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/MarketSource"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sources",
+            "description": "Kaliteye değer veren yayınlar"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "quality",
+          "factor",
+          "scope",
+          "source",
+          "projects"
+        ],
+        "title": "MarketCalibration"
+      },
+      "MarketSource": {
+        "properties": {
+          "publisher": {
+            "type": "string",
+            "title": "Publisher"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "valueTlM2": {
+            "type": "number",
+            "title": "Valuetlm2",
+            "description": "Yayının bu kalite için verdiği aralığın orta noktası (KDV hariç, brüt)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "publisher",
+          "url",
+          "valueTlM2"
+        ],
+        "title": "MarketSource"
+      },
+      "ModelEffect": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "coefficient": {
+            "type": "number",
+            "title": "Coefficient"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "feature",
+          "coefficient"
+        ],
+        "title": "ModelEffect"
+      },
+      "ModelInfo": {
+        "properties": {
+          "modelVersion": {
+            "type": "string",
+            "title": "Modelversion"
+          },
+          "trainedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trainedon"
+          },
+          "trainingRows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trainingrows"
+          },
+          "cohort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cohort"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/ModelEffect"
+            },
+            "type": "array",
+            "title": "Effects",
+            "description": "Ölçekli katsayılar, büyükten küçüğe"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "modelVersion",
+          "trainedOn",
+          "trainingRows",
+          "method",
+          "effects"
+        ],
+        "title": "ModelInfo"
+      },
+      "OpeningGeometry": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          },
+          "width": {
+            "type": "number",
+            "title": "Width"
+          },
+          "angle": {
+            "type": "integer",
+            "title": "Angle"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "width",
+          "angle"
+        ],
+        "title": "OpeningGeometry"
+      },
+      "Ownership": {
+        "type": "string",
+        "enum": [
+          "private",
+          "public"
+        ],
+        "title": "Ownership"
+      },
+      "ParcelRequest": {
+        "properties": {
+          "parcelAreaM2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parcelaream2",
+            "description": "Net imar parseli alanı, m²"
+          },
+          "taks": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taks",
+            "description": "Taban alanı katsayısı (0,40 = %40)"
+          },
+          "kaks": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 25.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kaks",
+            "description": "Kat alanları katsayısı (emsal)"
+          },
+          "hmaxM": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 400.0,
+                "minimum": 2.5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hmaxm",
+            "description": "Planın izin verdiği bina yüksekliği, m"
+          },
+          "maxFloors": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxfloors",
+            "description": "Planın kat adedi (yençok)"
+          },
+          "layout": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Layout"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Yapı nizamı"
+          },
+          "blockCount": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Blockcount",
+            "default": 1
+          },
+          "floorCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floorcount",
+            "description": "Projenin kat sayısı (denetim için)"
+          },
+          "grossAreaM2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 5000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grossaream2",
+            "description": "Projenin kapalı alanı (denetim için)"
+          },
+          "footprintPerBlockM2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Footprintperblockm2"
+          },
+          "buildingHeightM": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 400.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buildingheightm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ParcelRequest"
+      },
+      "ParcelResponse": {
+        "properties": {
+          "limits": {
+            "$ref": "#/components/schemas/BuildingLimits"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "description": "Proje değerleri imar sınırını aşıyorsa (ret değil; imar durumu belgesi esastır)"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            },
+            "type": "array",
+            "title": "Suggestions",
+            "description": "Yazılmayan proje alanları için imardan çıkan değerler (onay sorusu)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "limits",
+          "warnings",
+          "suggestions"
+        ],
+        "title": "ParcelResponse"
+      },
+      "ParseRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Text",
+            "description": "Kullanıcının serbest metni"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "ParseRequest"
+      },
+      "ParseResponse": {
+        "properties": {
+          "slots": {
+            "$ref": "#/components/schemas/ParsedProject",
+            "description": "Bulunan proje alanları"
+          },
+          "questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Questions",
+            "description": "Metinde belirsiz ya da çelişkili geçen, kullanıcıya sorulacak alanlar (ParsedProject alan adları)"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing",
+            "description": "Tahmin için gereken ama metinde bulunmayan temel alanlar (ParsedProject alan adları)"
+          },
+          "formalText": {
+            "type": "boolean",
+            "title": "Formaltext",
+            "description": "Metin resmî ilan / ihale biçiminde; yalnız açık ifadeler alındı"
+          },
+          "zoning": {
+            "$ref": "#/components/schemas/ParsedZoning",
+            "description": "Metindeki parsel ve imar bilgisi"
+          },
+          "buildingLimits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BuildingLimits"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "İmar bilgisi varsa yapı sınırları"
+          },
+          "zoningWarnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Zoningwarnings",
+            "description": "Metindeki proje değerleri imar sınırını aşıyorsa"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            },
+            "type": "array",
+            "title": "Suggestions",
+            "description": "Metinde yazılmayan alanlar için imardan çıkan değerler"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "slots",
+          "questions",
+          "missing",
+          "formalText"
+        ],
+        "title": "ParseResponse"
+      },
+      "ParsedProject": {
+        "properties": {
+          "province": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Province"
+          },
+          "unitCount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unitcount"
+          },
+          "grossAreaM2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grossaream2"
+          },
+          "floorCount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floorcount"
+          },
+          "blockCount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blockcount"
+          },
+          "landAreaM2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landaream2"
+          },
+          "startYear": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startyear"
+          },
+          "ownership": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ownership",
+            "description": "Kamu ya da Özel"
+          },
+          "unitType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unittype",
+            "description": "Örn. 3+1"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality",
+            "description": "ekonomik, standart, lüks"
+          },
+          "heatingType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heatingtype"
+          },
+          "heatingDistribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heatingdistribution"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Features"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ParsedProject",
+        "description": "Metinden bulunan proje alanları; bulunmayan alan boş (null)."
+      },
+      "ParsedZoning": {
+        "properties": {
+          "taks": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taks"
+          },
+          "kaks": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kaks"
+          },
+          "hmaxM": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hmaxm"
+          },
+          "maxFloors": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxfloors",
+            "description": "Planın kat adedi (yençok); proje katı değildir"
+          },
+          "layout": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layout",
+            "description": "ayrik, blok, bitisik, ikiz"
+          },
+          "ada": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ada",
+            "description": "Ada numarası"
+          },
+          "parsel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parsel",
+            "description": "Parsel numarası"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ParsedZoning",
+        "description": "Metinden bulunan imar bilgisi (alan adları ZoningInput ile aynı; parsel alanı ParsedProject.landAreaM2)."
+      },
+      "PhaseUsd": {
+        "properties": {
+          "phase": {
+            "type": "string",
+            "title": "Phase"
+          },
+          "amountUsd": {
+            "type": "number",
+            "title": "Amountusd"
+          },
+          "usdPerM2": {
+            "type": "number",
+            "title": "Usdperm2"
+          },
+          "share": {
+            "type": "number",
+            "title": "Share",
+            "description": "Doğrudan maliyetteki payı (0–1)"
+          },
+          "materialUsd": {
+            "type": "number",
+            "title": "Materialusd",
+            "description": "Kesin malzeme (kaynağı ayıran fiyatlardan)"
+          },
+          "laborUsd": {
+            "type": "number",
+            "title": "Laborusd",
+            "description": "Kesin işçilik"
+          },
+          "combinedUsd": {
+            "type": "number",
+            "title": "Combinedusd",
+            "description": "Malzeme / işçilik diye ayrılamayan anahtar teslim tutar"
+          },
+          "estimatedLaborShare": {
+            "type": "number",
+            "title": "Estimatedlaborshare",
+            "description": "Tahmini işçilik payı: birleşik tutar aynı grubun ayrılmış kalemlerindeki oranla dağıtılır"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "phase",
+          "amountUsd",
+          "usdPerM2",
+          "share",
+          "materialUsd",
+          "laborUsd",
+          "combinedUsd",
+          "estimatedLaborShare"
+        ],
+        "title": "PhaseUsd"
+      },
+      "PlanGeometry": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "zemin, normal, bodrum"
+          },
+          "areaM2": {
+            "type": "number",
+            "title": "Aream2"
+          },
+          "perimeterM": {
+            "type": "number",
+            "title": "Perimeterm"
+          },
+          "outline": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Outline"
+          },
+          "rooms": {
+            "items": {
+              "$ref": "#/components/schemas/RoomGeometry"
+            },
+            "type": "array",
+            "title": "Rooms"
+          },
+          "units": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Units"
+          },
+          "unitInfo": {
+            "items": {
+              "$ref": "#/components/schemas/UnitInfo"
+            },
+            "type": "array",
+            "title": "Unitinfo"
+          },
+          "windows": {
+            "items": {
+              "$ref": "#/components/schemas/OpeningGeometry"
+            },
+            "type": "array",
+            "title": "Windows"
+          },
+          "doors": {
+            "items": {
+              "$ref": "#/components/schemas/OpeningGeometry"
+            },
+            "type": "array",
+            "title": "Doors"
+          },
+          "windowM2": {
+            "type": "number",
+            "title": "Windowm2"
+          },
+          "doorCounts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Doorcounts"
+          },
+          "classes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Classes"
+          },
+          "stairs": {
+            "type": "integer",
+            "title": "Stairs"
+          },
+          "elevators": {
+            "type": "integer",
+            "title": "Elevators"
+          },
+          "columns": {
+            "type": "integer",
+            "title": "Columns"
+          },
+          "innerWallM": {
+            "type": "number",
+            "title": "Innerwallm"
+          },
+          "repeat": {
+            "type": "integer",
+            "title": "Repeat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "areaM2",
+          "perimeterM",
+          "outline",
+          "rooms",
+          "units",
+          "unitInfo",
+          "windows",
+          "doors",
+          "windowM2",
+          "doorCounts",
+          "classes",
+          "stairs",
+          "elevators",
+          "columns",
+          "innerWallM",
+          "repeat"
+        ],
+        "title": "PlanGeometry"
+      },
+      "Quality": {
+        "type": "string",
+        "enum": [
+          "ekonomik",
+          "standart",
+          "lüks"
+        ],
+        "title": "Quality"
+      },
+      "QuarterDate": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "quarter": {
+            "type": "integer",
+            "title": "Quarter"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "year",
+          "quarter"
+        ],
+        "title": "QuarterDate"
+      },
+      "QuarterRange": {
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/QuarterDate"
+          },
+          "end": {
+            "$ref": "#/components/schemas/QuarterDate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "QuarterRange"
+      },
+      "Range": {
+        "properties": {
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "mid": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mid"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "low",
+          "mid",
+          "high"
+        ],
+        "title": "Range"
+      },
+      "ReferenceBand": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "Bant sürümü (cost_band_v6: oranı projenin girdilerinden tahmin eden Lasso)"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "directCostTl": {
+            "$ref": "#/components/schemas/Range",
+            "description": "Doğrudan maliyet için Türk referans bandı (mid = nokta tahmin)"
+          },
+          "totalCostTl": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "ratioLow": {
+            "type": "number",
+            "title": "Ratiolow",
+            "description": "Bu projede bandın alt ucu / nokta tahmin (%10)"
+          },
+          "ratioMid": {
+            "type": "number",
+            "title": "Ratiomid",
+            "description": "Modelin bu proje için tahmin ettiği oran (YapıRadar referansı / nokta tahmin)"
+          },
+          "ratioHigh": {
+            "type": "number",
+            "title": "Ratiohigh",
+            "description": "Bu projede bandın üst ucu / nokta tahmin (%90)"
+          },
+          "coverageUnseenProvinces": {
+            "type": "number",
+            "title": "Coverageunseenprovinces",
+            "description": "Görülmemiş illerdeki projelerde bandın ölçülen kapsaması (hedef 0,80)"
+          },
+          "projects": {
+            "type": "integer",
+            "title": "Projects",
+            "description": "Kalibrasyon projesi sayısı"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "method",
+          "directCostTl",
+          "totalCostTl",
+          "ratioLow",
+          "ratioMid",
+          "ratioHigh",
+          "coverageUnseenProvinces",
+          "projects"
+        ],
+        "title": "ReferenceBand"
+      },
+      "Region": {
+        "type": "string",
+        "enum": [
+          "Marmara",
+          "Ege",
+          "Akdeniz",
+          "İç Anadolu",
+          "Karadeniz",
+          "Doğu Anadolu",
+          "Güneydoğu Anadolu"
+        ],
+        "title": "Region"
+      },
+      "RoomGeometry": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "cls": {
+            "type": "string",
+            "title": "Cls",
+            "description": "Mahal sınıfı (salon, yatak, banyo, ortak_hol, …; tanınmayan: diger)"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit",
+            "description": "Bağlı olduğu daire (0'dan); ortak alanda boş"
+          },
+          "areaM2": {
+            "type": "number",
+            "title": "Aream2"
+          },
+          "outline": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Outline",
+            "description": "Köşeler [x, y] (m); mahal yalnız yazıdan okunduysa boş"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "cls",
+          "unit",
+          "areaM2",
+          "outline"
+        ],
+        "title": "RoomGeometry"
+      },
+      "ServiceUnavailable": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ServiceUnavailable",
+        "description": "503: istenen model yüklü değil (models/ altında yok)."
+      },
+      "SiteGeometry": {
+        "properties": {
+          "parcel": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Parcel"
+          },
+          "parcelM2": {
+            "type": "number",
+            "title": "Parcelm2"
+          },
+          "footprints": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Footprints"
+          },
+          "parking": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Parking"
+          },
+          "parkingCount": {
+            "type": "integer",
+            "title": "Parkingcount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parcel",
+          "parcelM2",
+          "footprints",
+          "parking",
+          "parkingCount"
+        ],
+        "title": "SiteGeometry"
+      },
+      "Suggestion": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field",
+            "description": "Önerilen alan: floorCount, grossAreaM2, footprintPerBlockM2"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value",
+          "reason"
+        ],
+        "title": "Suggestion"
+      },
+      "UnitInfo": {
+        "properties": {
+          "no": {
+            "type": "integer",
+            "title": "No"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "Örn. 3+1 (yatak odası sayısı + 1)"
+          },
+          "netM2": {
+            "type": "number",
+            "title": "Netm2"
+          },
+          "grossM2": {
+            "type": "number",
+            "title": "Grossm2"
+          },
+          "balconyM2": {
+            "type": "number",
+            "title": "Balconym2"
+          },
+          "at": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "no",
+          "type",
+          "netM2",
+          "grossM2",
+          "balconyM2",
+          "at"
+        ],
+        "title": "UnitInfo"
+      },
+      "UsdView": {
+        "properties": {
+          "exchangeRate": {
+            "type": "number",
+            "title": "Exchangerate",
+            "description": "TL / USD, TCMB döviz satış (fiyat ayının son bülteni)"
+          },
+          "rateDate": {
+            "type": "string",
+            "title": "Ratedate"
+          },
+          "rateSource": {
+            "type": "string",
+            "title": "Ratesource"
+          },
+          "usdPerM2": {
+            "type": "number",
+            "title": "Usdperm2",
+            "description": "KDV hariç toplam (genel gider + kâr dahil) USD/m²: ana gösterge"
+          },
+          "directUsdPerM2": {
+            "type": "number",
+            "title": "Directusdperm2",
+            "description": "Doğrudan yapım maliyeti USD/m²"
+          },
+          "directCostUsd": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "totalCostUsd": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "totalWithVatUsd": {
+            "$ref": "#/components/schemas/Range",
+            "description": "KDV oranı 0 ise total_cost_usd ile aynı"
+          },
+          "ladder": {
+            "items": {
+              "$ref": "#/components/schemas/LadderStep"
+            },
+            "type": "array",
+            "title": "Ladder",
+            "description": "Maliyet merdiveni: doğrudan → katmanlar → toplam"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupUsd"
+            },
+            "type": "array",
+            "title": "Groups",
+            "description": "Kaba yapı, İnce işler, Tesisat, Özellik (doğrudan, USD)"
+          },
+          "phases": {
+            "items": {
+              "$ref": "#/components/schemas/PhaseUsd"
+            },
+            "type": "array",
+            "title": "Phases",
+            "description": "Aşamalar: Temel ve altyapı, Kaba yapı, İnce işler, Tesisat, Özellik (doğrudan, USD)"
+          },
+          "estimatedLaborShare": {
+            "type": "number",
+            "title": "Estimatedlaborshare",
+            "description": "Doğrudan maliyette tahmini işçilik payı (birleşik dağıtılmış)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "exchangeRate",
+          "rateDate",
+          "rateSource",
+          "usdPerM2",
+          "directUsdPerM2",
+          "directCostUsd",
+          "totalCostUsd",
+          "totalWithVatUsd",
+          "ladder",
+          "groups",
+          "phases",
+          "estimatedLaborShare"
+        ],
+        "title": "UsdView"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ValueInterval": {
+        "properties": {
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "low",
+          "high"
+        ],
+        "title": "ValueInterval"
+      },
+      "ZoningInput": {
+        "properties": {
+          "parcelAreaM2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parcelaream2",
+            "description": "Net imar parseli alanı, m²"
+          },
+          "taks": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taks",
+            "description": "Taban alanı katsayısı (0,40 = %40)"
+          },
+          "kaks": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 25.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kaks",
+            "description": "Kat alanları katsayısı (emsal)"
+          },
+          "hmaxM": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 400.0,
+                "minimum": 2.5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hmaxm",
+            "description": "Planın izin verdiği bina yüksekliği, m"
+          },
+          "maxFloors": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxfloors",
+            "description": "Planın kat adedi (yençok)"
+          },
+          "layout": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Layout"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Yapı nizamı"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ZoningInput",
+        "description": "İmar durumu belgesindeki değerler (TKGM / belediye sorgusu C# API'de yapılır; burada yalnız değerler)."
+      }
+    }
+  }
+}
