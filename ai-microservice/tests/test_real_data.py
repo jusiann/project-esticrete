@@ -1,8 +1,9 @@
 """Yerel gerçek veriyle sınama; veri yoksa atlanır. Yalnız toplu sayılar kontrol edilir."""
 
 import pytest
+from duration_ladder import training_window  # experiments/ (eski karar, kıyas satırı)
 
-from esticrete_ai.data import load_features, load_projects, training_window
+from esticrete_ai.data import load_features, load_projects
 from esticrete_ai.settings import get_settings
 
 settings = get_settings()

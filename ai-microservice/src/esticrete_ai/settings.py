@@ -9,6 +9,8 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from esticrete_ai import tasks
+
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -17,13 +19,26 @@ class Settings:
     data_dir: Path
     models_dir: Path
 
+    # --- models: ürün model dosyaları (sürüm adları tek yerde: tasks.py) ---
     @property
     def duration_model(self) -> Path:
-        return self.models_dir / "duration_v4.json"
+        return self.models_dir / tasks.DURATION.file
 
     @property
     def completion_model(self) -> Path:
-        return self.models_dir / "completion_v2.json"
+        return self.models_dir / tasks.COMPLETION.file
+
+    @property
+    def cost_band_model(self) -> Path:
+        return self.models_dir / tasks.COST_BAND.file
+
+    @property
+    def quantity_model(self) -> Path:
+        return self.models_dir / tasks.QUANTITY.file
+
+    @property
+    def market_model(self) -> Path:
+        return self.models_dir / tasks.MARKET.file
 
     # --- data/inputs: sistemin okuduğu her şey; önce eğitim verisi (modeller buradan öğrenir) ---
     @property

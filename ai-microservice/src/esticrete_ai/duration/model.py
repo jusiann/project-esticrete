@@ -1,4 +1,5 @@
-"""Süre modeli: log(süre, çeyrek) üzerinde Lasso (ortak ürün modeli `loglinear.py`), tahmin tam çeyrek."""
+"""Süre modeli: log(süre, çeyrek) üzerinde Lasso; eğitim ortak regresörden (`regressor.train_loglinear`, sabit
+tarif), tahmin tam çeyrek."""
 
 from dataclasses import dataclass
 
@@ -50,6 +51,9 @@ class DurationModel(LogLinearModel):
 def train_duration_model(
     projects: pd.DataFrame, amenities: pd.DataFrame, alpha: float = 0.01, metadata: dict | None = None
 ) -> DurationModel:
-    """Aralık: il gruplu kat dışı artıkların kantilleri (model görmediği ilde ne kadar şaşıyorsa)."""
+    """Ortak regresörle sabit tarif. Aralık: il gruplu kat dışı artıkların kantilleri (model görmediği ilde ne
+    kadar şaşıyorsa)."""
+    from esticrete_ai.regressor import train_loglinear  # servis yolunda yüklenmesin
+
     x = build_features(projects, amenities)
-    return DurationModel.fit(x, projects[TARGET], projects[GROUP], alpha, metadata)
+    return train_loglinear(x, projects[TARGET], projects[GROUP], alpha, metadata, cls=DurationModel)

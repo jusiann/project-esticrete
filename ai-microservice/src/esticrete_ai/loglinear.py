@@ -21,12 +21,20 @@ def lasso_pipeline(alpha: float):
 
 
 def residual_quantiles(
-    model, x, y, groups, levels=LEVELS, n_splits: int = 5, hidden: list[str] | None = None
+    model,
+    x,
+    y,
+    groups,
+    levels=LEVELS,
+    n_splits: int = 5,
+    hidden: list[str] | None = None,
+    log_target: bool = True,
 ) -> dict[float, tuple]:
     """Her güven düzeyi için (alt, üst) log artık kantili; artıklar modelin görmediği gruplu katlardan.
 
-    hidden: test satırlarında gizlenen sütunlar (kullanıcı bunları boş bıraktığında geçerli aralık)."""
-    log_y = np.log(np.asarray(y, dtype=float))
+    hidden: test satırlarında gizlenen sütunlar (kullanıcı bunları boş bıraktığında geçerli aralık).
+    log_target=False: hedef zaten dönüştürülmüş (genel regresörün ölçeklenmiş ham hedefi); log alınmaz."""
+    log_y = np.log(np.asarray(y, dtype=float)) if log_target else np.asarray(y, dtype=float)
     if hidden:
         oof = np.empty(len(log_y))
         for train, test in GroupKFold(n_splits=n_splits).split(x, log_y, groups):
@@ -43,14 +51,30 @@ def residual_quantiles(
     }
 
 
-def rounded_predictor(alpha: float):
-    """Çapraz doğrulama için: log hedefte eğit, tam sayıya yuvarlanmış tahmin ver."""
+def rounded_point(center: np.ndarray) -> np.ndarray:
+    """Log merkezden tam sayı tahmin, en az 1."""
+    return np.maximum(1, np.round(np.exp(center)))
 
-    def run(x_train, y_train, x_test):
-        fitted = lasso_pipeline(alpha).fit(x_train, np.log(y_train))
-        return np.maximum(1, np.round(np.exp(fitted.predict(x_test))))
 
-    return run
+def interval_bounds(center: np.ndarray, low: float, high: float, integer: bool = True) -> tuple:
+    """Aralık sınırları: log merkez + artık kantili. Yuvarlama kuralı tek yerde (servis ve doğrulama aynı):
+    tam sayı hedefte alt en az 1, alt ≤ tahmin ≤ üst; sürekli hedefte (bant oranı) yuvarlama yok."""
+    if not integer:
+        return np.exp(center + low), np.exp(center + high)
+    point = rounded_point(center)
+    lower = np.minimum(np.maximum(1, np.round(np.exp(center + low))), point)
+    return lower, np.maximum(np.round(np.exp(center + high)), point)
+
+
+def rounded_rows(center: np.ndarray, quantiles: dict) -> list[tuple[int, tuple[int, int], tuple[int, int]]]:
+    """Log merkezden satır başına (tahmin, %50 aralık, %80 aralık); hepsi tam sayı, en az 1; alt ≤ tahmin
+    ≤ üst. Log-doğrusal model ve .ckpt görevleri (orman, topluluk) aynı kuralı kullanır."""
+    point = rounded_point(center)
+    bounds = []
+    for level in LEVELS:
+        bounds += interval_bounds(center, *quantiles[str(level)])
+    rows = zip(point, *bounds, strict=True)
+    return [(int(p), (int(a), int(b)), (int(c), int(d))) for p, a, b, c, d in rows]
 
 
 @dataclass(frozen=True)
@@ -65,10 +89,20 @@ class LogLinearModel:
     metadata: dict = field(default_factory=dict)
 
     @classmethod
-    def fit(cls, x: pd.DataFrame, y, groups, alpha: float = 0.01, metadata: dict | None = None):
-        pipeline = lasso_pipeline(alpha).fit(x, np.log(y))
+    def fit(
+        cls,
+        x: pd.DataFrame,
+        y,
+        groups,
+        alpha: float = 0.01,
+        metadata: dict | None = None,
+        log_target: bool = True,
+    ):
+        """log_target=False yalnız genel regresör için (hedef önceden dönüştürülmüş); ürün modelleri log
+        hedefte."""
+        pipeline = lasso_pipeline(alpha).fit(x, np.log(y) if log_target else np.asarray(y, dtype=float))
         imputer, scaler, lasso = (step for _, step in pipeline.steps)
-        quantiles = residual_quantiles(lasso_pipeline(alpha), x, y, groups, LEVELS)
+        quantiles = residual_quantiles(lasso_pipeline(alpha), x, y, groups, LEVELS, log_target=log_target)
         return cls(
             features=tuple(x.columns),
             fill_values=tuple(float(v) for v in imputer.statistics_),
@@ -90,16 +124,7 @@ class LogLinearModel:
         self, x: pd.DataFrame, quantiles: dict | None = None
     ) -> list[tuple[int, tuple[int, int], tuple[int, int]]]:
         """Satır başına (tahmin, %50 aralık, %80 aralık); hepsi tam sayı, en az 1; alt ≤ tahmin ≤ üst."""
-        quantiles = quantiles or self.residual_quantiles
-        center = self.predict_log(x)
-        point = np.maximum(1, np.round(np.exp(center)))
-        bounds = []
-        for level in LEVELS:
-            low, high = quantiles[str(level)]
-            lower = np.minimum(np.maximum(1, np.round(np.exp(center + low))), point)
-            bounds += [lower, np.maximum(np.round(np.exp(center + high)), point)]
-        rows = zip(point, *bounds, strict=True)
-        return [(int(p), (int(a), int(b)), (int(c), int(d))) for p, a, b, c, d in rows]
+        return rounded_rows(self.predict_log(x), quantiles or self.residual_quantiles)
 
     def effects(self) -> dict[str, float]:
         """Sıfırlanmamış özelliklerin ölçekli katsayıları, büyükten küçüğe."""

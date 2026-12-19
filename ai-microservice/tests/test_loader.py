@@ -1,7 +1,8 @@
 import pandas as pd
 import pytest
+from duration_ladder import training_window  # experiments/ (eski karar, kıyas satırı)
 
-from esticrete_ai.data import SchemaError, load_features, load_projects, training_window
+from esticrete_ai.data import SchemaError, load_features, load_projects
 from tests.conftest import HEADER, ROWS, write_csv
 
 

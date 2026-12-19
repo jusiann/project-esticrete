@@ -52,6 +52,3 @@ REQUIRED_VALUES = (
 )
 
 FEATURE_COLUMNS: dict[str, str] = {"proje_id": "project_id", "ozellik_adi": "feature"}
-
-# Sağdan kesilmeye karşı: uzun sürelerin de gözlenebildiği başlangıç yılları
-TRAINING_WINDOW = (2018, 2021)

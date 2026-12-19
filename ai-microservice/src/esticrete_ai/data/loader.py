@@ -117,9 +117,3 @@ def load_features(path: Path | None = None) -> pd.DataFrame:
         df = _read_csv(path, schema.FEATURE_COLUMNS).dropna()
     df["project_id"] = _to_number(df["project_id"]).astype("int64")
     return df.drop_duplicates().reset_index(drop=True)
-
-
-def training_window(df: pd.DataFrame, years: tuple[int, int] = schema.TRAINING_WINDOW) -> pd.DataFrame:
-    """Sağdan kesilmeye karşı eğitim penceresi: başlangıç yılı `years` aralığında olan projeler."""
-    first, last = years
-    return df[df["start_year"].between(first, last)].reset_index(drop=True)
