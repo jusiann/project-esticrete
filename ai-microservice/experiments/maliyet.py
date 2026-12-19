@@ -38,7 +38,9 @@ def main() -> None:
     a.add_argument("--ay", default="2026-10", help="fiyat ayı YYYY-AA")
     a.add_argument("--kdv", type=float, default=0.20)
     a.add_argument("--kalemler", type=int, default=10, help="en büyük kaç kalem yazılsın (0: hiç)")
-    a.add_argument("--kaydet", action="store_true", help="tam sonucu data/outputs/tahminler/ altına JSON olarak yaz")
+    a.add_argument(
+        "--kaydet", action="store_true", help="tam sonucu data/outputs/tahminler/ altına JSON olarak yaz"
+    )
     x = a.parse_args()
 
     project = {"il": x.il, "ilce": x.ilce, "kapali_alan_m2": x.alan, "kat_sayisi": x.kat, "daire_sayisi": x.daire,
@@ -52,7 +54,9 @@ def main() -> None:
     print("MALİYET MERDİVENİ                                      ek TL             toplam TL     TL/m²")
     for s in m["merdiven"]:
         rate = f" (%{100 * s['oran']:.0f})" if s["oran"] else ""
-        print(f"  {(s['ad'] + rate)[:46]:46} {tl(s['ek_tl']):>16} {tl(s['toplam_tl']):>21} {tl(s['toplam_tl_m2']):>9}")
+        print(
+            f"  {(s['ad'] + rate)[:46]:46} {tl(s['ek_tl']):>16} {tl(s['toplam_tl']):>21} {tl(s['toplam_tl_m2']):>9}"
+        )
     print(f"\n  ANA RAKAM (KDV hariç): {tl(m['toplam']['orta'])} TL  ({tl(m['tl_m2'])} TL/m²)")
     print(f"  KDV dahil:             {tl(m['kdv_dahil']['orta'])} TL")
     print(f"  Kalem aralığı (KDV hariç, uç durum): {tl(m['toplam']['alt'])} – {tl(m['toplam']['ust'])} TL")
@@ -62,7 +66,9 @@ def main() -> None:
         print(f"  Referans bandı (cost_band_v4, %80): {tl(b['toplam']['alt'])} – {tl(b['toplam']['ust'])} TL "
               f"(oran {q['q10']:.2f} / {q['q50']:.2f} / {q['q90']:.2f}; görülmemiş illerde kapsama "
               f"%{100 * b['kapsama_gorulmemis_il']:.0f})")  # fmt: skip
-    print(f"  Fiyatlanan kalem: %{100 * m['kapsam_orani']:.0f} ölçülü, %{100 * m['odenek_orani']:.0f} ödenek\n")
+    print(
+        f"  Fiyatlanan kalem: %{100 * m['kapsam_orani']:.0f} ölçülü, %{100 * m['odenek_orani']:.0f} ödenek\n"
+    )
 
     direct = m["dogrudan"]["orta"]
     print("AŞAMALAR (doğrudan)                 TL      pay")
@@ -70,7 +76,9 @@ def main() -> None:
         if v["orta"]:
             print(f"  {name:24} {tl(v['orta']):>16} {100 * v['orta'] / direct:6.1f}%")
     if x.kalemler:
-        print(f"\nEN BÜYÜK {x.kalemler} KALEM (doğrudan)               miktar   birim          TL      pay  fiyat")
+        print(
+            f"\nEN BÜYÜK {x.kalemler} KALEM (doğrudan)               miktar   birim          TL      pay  fiyat"
+        )
         priced = [k for k in r["kalemler"] if (k.get("tutar") or {}).get("orta")]
         for k in sorted(priced, key=lambda k: -k["tutar"]["orta"])[: x.kalemler]:
             print(f"  {k['kalem_id']:5} {k['ad'][:30]:30} {k['orta']:10,.0f} {k['birim']:6} {tl(k['tutar']['orta']):>14} "

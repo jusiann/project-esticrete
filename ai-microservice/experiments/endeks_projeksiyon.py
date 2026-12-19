@@ -50,12 +50,22 @@ def main() -> None:
     r = pd.DataFrame(rows)
     r["mutlak"] = r["hata"].abs()
     print("Ortalama mutlak yüzde hata (MAPE, %) — başlangıç ayları 2017-01 … son veri:\n")
-    print((100 * r.pivot_table(index="seri", columns="h", values="mutlak", aggfunc="mean")).round(1).to_string())
+    print(
+        (100 * r.pivot_table(index="seri", columns="h", values="mutlak", aggfunc="mean")).round(1).to_string()
+    )
     print("\nSon 3 yıl (2023+ başlangıç):\n")
     recent = r[r["yil"] >= "2023"]
-    print((100 * recent.pivot_table(index="seri", columns="h", values="mutlak", aggfunc="mean")).round(1).to_string())
+    print(
+        (100 * recent.pivot_table(index="seri", columns="h", values="mutlak", aggfunc="mean"))
+        .round(1)
+        .to_string()
+    )
     print("\nOrtalama işaretli hata (+ = fazla tahmin), son 3 yıl:\n")
-    print((100 * recent.pivot_table(index="seri", columns="h", values="hata", aggfunc="mean")).round(1).to_string())
+    print(
+        (100 * recent.pivot_table(index="seri", columns="h", values="hata", aggfunc="mean"))
+        .round(1)
+        .to_string()
+    )
 
 
 if __name__ == "__main__":
@@ -92,7 +102,11 @@ def variants() -> None:
     r = pd.DataFrame(out).drop_duplicates()
     for label, part in (("tümü", r), ("2023+", r[r["yil"] >= "2023"])):
         print(f"\nMAPE % ({label})")
-        print((100 * part.pivot_table(index=["seri", "w", "phi"], columns="h", values="e", aggfunc="mean")).round(1).to_string())
+        print(
+            (100 * part.pivot_table(index=["seri", "w", "phi"], columns="h", values="e", aggfunc="mean"))
+            .round(1)
+            .to_string()
+        )
 
 
 if __name__ == "__main__" and __import__("sys").argv[-1] == "--varyant":

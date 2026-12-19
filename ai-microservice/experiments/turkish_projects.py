@@ -19,12 +19,12 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "training"))  # kalibrasyon verisi yardımcıları
-
-from cost_band_data import OVERHEAD, engine_input, reference_projects, reference_tl, usd_rate  # noqa: E402
 
 from esticrete_ai.cost.catalog import load_catalog  # noqa: E402
+from esticrete_ai.cost.currency import usd_rate  # noqa: E402
 from esticrete_ai.cost.estimate import estimate, load_band  # noqa: E402
+from esticrete_ai.cost.reference import OVERHEAD, engine_input, reference_tl  # noqa: E402
+from esticrete_ai.datasets import band_projects  # noqa: E402
 
 PUBLISHED = [
     (
@@ -94,7 +94,7 @@ def main() -> None:
     tl, by_floor = catalog.group("teblig_tl"), catalog.group("teblig_kat")
 
     rows = []
-    for r in reference_projects().itertuples():
+    for r in band_projects().itertuples():
         p = engine_input(r)
         out = run_both(p, legacy)
         cls = next(name for name in tl if p["kat_sayisi"] <= by_floor[name])

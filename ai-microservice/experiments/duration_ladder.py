@@ -18,7 +18,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVR
 from sklearn.tree import DecisionTreeRegressor
 
-from esticrete_ai.data import load_features, load_projects, training_window
+from esticrete_ai.data import load_features, load_projects
 from esticrete_ai.duration.features import GROUP, TARGET, build_features
 from esticrete_ai.duration.score import (
     area_bin_predictor,
@@ -28,6 +28,16 @@ from esticrete_ai.duration.score import (
 )
 
 REFERENCE = "Alan dilimi medyanı"
+
+# Eski karar (ürünü artık kesilmesiz kohort besliyor, sure-modeli-sonuclari.md §7.7); merdivende kıyas satırı olarak
+# kalır. Sağdan kesilmeye karşı: uzun sürelerin de gözlenebildiği başlangıç yılları.
+TRAINING_WINDOW = (2018, 2021)
+
+
+def training_window(df, years: tuple[int, int] = TRAINING_WINDOW):
+    """Başlangıç yılı `years` aralığında olan projeler."""
+    first, last = years
+    return df[df["start_year"].between(first, last)].reset_index(drop=True)
 
 
 def scaled(model):

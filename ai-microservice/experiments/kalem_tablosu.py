@@ -10,12 +10,24 @@ import sys
 from esticrete_ai.cost.estimate import estimate
 from esticrete_ai.settings import get_settings
 
-PROJECT = {"kapali_alan_m2": 10500, "kat_sayisi": 10, "daire_sayisi": 80, "blok_sayisi": 2, "bodrum_kat": 1, "kalite": "standart"}
+PROJECT = {
+    "kapali_alan_m2": 10500,
+    "kat_sayisi": 10,
+    "daire_sayisi": 80,
+    "blok_sayisi": 2,
+    "bodrum_kat": 1,
+    "kalite": "standart",
+}
 
 
 def rows(project=PROJECT, month="2026-10"):
     r = estimate(project, price_month=month)
-    liste = {x["kalem_id"]: x for x in csv.DictReader(open(get_settings().catalog_dir / "kalem_liste.csv", encoding="utf-8"), delimiter=";")}
+    liste = {
+        x["kalem_id"]: x
+        for x in csv.DictReader(
+            open(get_settings().catalog_dir / "kalem_liste.csv", encoding="utf-8"), delimiter=";"
+        )
+    }
     active = [k for k in r["kalemler"] if k["aktif"]]
     total = sum(k["tutar"]["orta"] or 0 for k in active)
     for k in r["kalemler"]:
@@ -38,7 +50,9 @@ def main():
             w.writeheader()
             w.writerows(data)
     for d in sorted(data, key=lambda d: -d["pay_yuzde"]):
-        print(f"{d['kod']:5} {d['kalem'][:28]:28} {d['asama'][:12]:12} {d['miktar']:>11,.1f} {d['birim']:5} %{d['pay_yuzde']:5.2f} {d['kaynak']:9} {d['guven']}")
+        print(
+            f"{d['kod']:5} {d['kalem'][:28]:28} {d['asama'][:12]:12} {d['miktar']:>11,.1f} {d['birim']:5} %{d['pay_yuzde']:5.2f} {d['kaynak']:9} {d['guven']}"
+        )
 
 
 if __name__ == "__main__":

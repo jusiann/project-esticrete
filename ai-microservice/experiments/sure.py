@@ -42,10 +42,14 @@ def main() -> None:
     a.add_argument("--daire", type=int, required=True)
     a.add_argument("--blok", type=int, default=1)
     a.add_argument("--bodrum", type=int, default=0, help="süre modeline girmez")
-    a.add_argument("--kalite", default="standart", choices=("ekonomik", "standart", "lüks"), help="süre modeline girmez")
+    a.add_argument(
+        "--kalite", default="standart", choices=("ekonomik", "standart", "lüks"), help="süre modeline girmez"
+    )
     a.add_argument("--ozellik", action="append", default=[], choices=FEATURES, help="tekrarlanabilir")
     a.add_argument("--baslangic", help="başlangıç çeyreği YYYY-Ç, örnek 2027-1")
-    a.add_argument("--kaydet", action="store_true", help="sonucu data/outputs/tahminler/ altına JSON olarak yaz")
+    a.add_argument(
+        "--kaydet", action="store_true", help="sonucu data/outputs/tahminler/ altına JSON olarak yaz"
+    )
     x = a.parse_args()
 
     region = region_of(x.il)
@@ -70,15 +74,21 @@ def main() -> None:
     print(f"Modele girmeyenler: kat {x.kat if x.kat is not None else '—'}, bodrum {x.bodrum}, kalite {x.kalite} "
           "(duration_v4: kat kohortta %71 boş, bodrum ve kalite veride yok)\n")  # fmt: skip
     print("HESAP: log(süre) = sabit + Σ ölçekli değer × katsayı")
-    print(f"  {'sabit (ortalama proje)':32} {model.intercept:+.3f}   (e^ = {np.exp(model.intercept):.1f} çeyrek)")
-    for f, v, z, c in sorted(zip(model.features, values, scaled, contrib, strict=True), key=lambda r: -abs(r[3])):
+    print(
+        f"  {'sabit (ortalama proje)':32} {model.intercept:+.3f}   (e^ = {np.exp(model.intercept):.1f} çeyrek)"
+    )
+    for f, v, z, c in sorted(
+        zip(model.features, values, scaled, contrib, strict=True), key=lambda r: -abs(r[3])
+    ):
         if abs(c) >= 0.0005:
             label = NAMES.get(f, f.replace("region_", "bölge: ") + (" (1)" if v else " (0)"))
             print(f"  {label:32} {c:+.3f}   değer {v:.3f}, ölçekli {z:+.2f}")
     print(f"  {'toplam log(süre)':32} {log_pred:+.3f}   → e^ = {np.exp(log_pred):.2f} → yuvarla\n")
 
     print(f"  SÜRE: {est.quarters} çeyrek (yaklaşık {est.quarters * 3} ay)")
-    print(f"  %50 aralık: {est.interval_50[0]}–{est.interval_50[1]} çeyrek · %80 aralık: {est.interval_80[0]}–{est.interval_80[1]} çeyrek")
+    print(
+        f"  %50 aralık: {est.interval_50[0]}–{est.interval_50[1]} çeyrek · %80 aralık: {est.interval_80[0]}–{est.interval_80[1]} çeyrek"
+    )
     end = None
     if x.baslangic:
         year, q = (int(t) for t in x.baslangic.split("-"))

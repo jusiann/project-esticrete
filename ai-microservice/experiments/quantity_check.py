@@ -59,14 +59,16 @@ def main() -> None:
                     excess[keep] ** 2
                 )  # kesişim sabit, yalnız eğim
                 loo.append(area[i] * (base + slope * excess[i]))
-        elif ids[0] in ("G01", "I16", "K03a"):  # oran: kalıp, şap, tünelde kâgir duvar (duvar_m2_per_m2_tunel)
+        elif ids[0] in (
+            "G01",
+            "I16",
+            "K03a",
+        ):  # oran: kalıp, şap, tünelde kâgir duvar (duvar_m2_per_m2_tunel)
             ratio = true / area
             loo = [area[i] * np.median(np.delete(ratio, i)) for i in range(len(d))]
         else:
             loo = None
-        loo_text = (
-            f"%{100 * mape(np.array(loo), true):.1f}" if loo is not None else "—"
-        )
+        loo_text = f"%{100 * mape(np.array(loo), true):.1f}" if loo is not None else "—"
         print(f"| {name} | %{100 * mape(pred, true):.1f} | {np.median(pred / true):.2f} | {loo_text} |")
 
 
