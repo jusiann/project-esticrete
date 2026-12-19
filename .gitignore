@@ -4,6 +4,8 @@
 /documents/
 
 # Yerel asistan talimatları ve ayarları (kişisel yollar ve veri kuralları içerir)
+/AGENTS.md
+/gpt.md
 /CLAUDE.md
 /.claude/
 
