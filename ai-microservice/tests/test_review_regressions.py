@@ -8,9 +8,10 @@ from fastapi.testclient import TestClient
 from esticrete_ai.api.app import app
 from esticrete_ai.nlp.parser import parse
 from tests.test_api import BODY, COMPLETION_BODY, client  # noqa: F401 (fikstür)
-from tests.test_cost import needs_catalog
+from tests.test_cost import needs_catalog, needs_provinces
 
 
+@needs_provinces
 def test_unit_sum_regex_is_not_exponential():
     start = time.perf_counter()
     parse("12 + " * 400)
@@ -28,6 +29,7 @@ def test_unit_sum_regex_is_not_exponential():
         ("yençok: 8 kat, emsal 1,5", {}, {"imar_kat": 8, "kaks": 1.5}),
     ],
 )
+@needs_provinces
 def test_zoning_and_project_floors_are_not_swapped(text, slots, zoning):
     r = parse(text)
     for k, v in slots.items():
@@ -43,10 +45,12 @@ def test_zoning_and_project_floors_are_not_swapped(text, slots, zoning):
     "text", ["Marmara bölgesinde 40 daire", "Akdeniz bölgesinde 40 daire", "güney cephe 30 daire",
              "körfez manzaralı 30 daire", "burda 20 daire", "denizi gören 30 daire"]
 )  # fmt: skip
+@needs_provinces
 def test_common_words_are_not_provinces(text):
     assert "il" not in parse(text).slots
 
 
+@needs_provinces
 def test_english_thousands_and_negation():
     r = parse("10,000 m2 inşaat alanı, 1,500 m2 arsa, havuz ve otopark yok")
     assert r.slots["kapali_alan_m2"] == 10000 and r.slots["arsa_m2"] == 1500 and "ozellikler" not in r.slots

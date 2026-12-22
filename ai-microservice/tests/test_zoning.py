@@ -6,6 +6,7 @@ from esticrete_ai.nlp.normalize import normalize
 from esticrete_ai.nlp.parser import parse
 from esticrete_ai.nlp.zoning import extract
 from esticrete_ai.zoning import Zoning, ZoningError, check, limits, suggestions
+from tests.test_cost import needs_provinces
 
 
 def test_limits_follow_regulation():
@@ -83,12 +84,14 @@ def test_extract_zoning(text, expected):
     assert extract(normalize(text))[0] == expected
 
 
+@needs_provinces
 def test_zoning_floor_limit_is_not_project_floor():
     r = parse("Aksaray 1610 ada 8 parsel 668 m2 arsa, TAKS: 0.40, KAKS: 1,40 ve Ayrık Nizam 3 Kat izne sahip")
     assert "kat" not in r.slots and r.zoning["imar_kat"] == 3 and r.slots["arsa_m2"] == 668
     assert parse("5 blok B+Z+5, 119 konut, Emsal 1,5, Yençok: 8 kat").slots["kat"] == 6
 
 
+@needs_provinces
 def test_parcel_and_parse_endpoints():
     with TestClient(app) as c:
         body = {"parcelAreaM2": 2000, "taks": 0.35, "kaks": 1.2, "hmaxM": 15.5, "floorCount": 7}

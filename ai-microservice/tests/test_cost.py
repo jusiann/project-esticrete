@@ -10,6 +10,9 @@ from esticrete_ai.settings import get_settings
 LEGACY = Path(__file__).resolve().parents[2] / "documents" / "ml" / "core"
 has_catalog = (get_settings().catalog_dir / "kalem_liste.csv").exists()
 needs_catalog = pytest.mark.skipif(not has_catalog, reason="katalog yerel veride (repo dışı)")
+needs_provinces = pytest.mark.skipif(
+    not (get_settings().inputs_dir / "il_ilce.csv").exists(), reason="il-ilçe tablosu yerel veride (repo dışı)"
+)
 PROJECT = {
     "il": "Ankara", "kapali_alan_m2": 5600, "daire_sayisi": 40, "blok_sayisi": 2, "kat_sayisi": 7, "bodrum_kat": 1,
     "arsa_m2": 3000, "ozellikler": ["Sosyal tesis", "Güvenlik", "Doğalgaz", "Peyzaj"],
@@ -350,6 +353,7 @@ def test_market_calibration_reports_gross_and_net(tmp_path, monkeypatch):
     assert p["kaynak_aralik_tl_m2"] == [21000.0, 40000.0] and p["kaynaklar"][0]["yayinci"] == "A"
 
 
+@needs_catalog
 def test_market_band_brackets_calibrated_point(tmp_path, monkeypatch):
     """Piyasa bandı nokta tahminini çevreler: alt = doğrudan × bant altı, üst = doğrudan × bant üstü (idari aynı)."""
     import json

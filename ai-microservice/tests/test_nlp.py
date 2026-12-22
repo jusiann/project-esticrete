@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from esticrete_ai.api.app import app
 from esticrete_ai.nlp.normalize import normalize
 from esticrete_ai.nlp.parser import find_province, parse
+from tests.test_cost import needs_provinces
 
 CASES = [
     (
@@ -39,28 +40,33 @@ CASES = [
 
 
 @pytest.mark.parametrize(("text", "expected"), CASES)
+@needs_provinces
 def test_scenarios(text, expected):
     slots = parse(text).slots
     assert {k: slots.get(k) for k in expected} == expected
 
 
+@needs_provinces
 def test_features_and_negation():
     slots = parse("Bartın'da 60 daire, havuz yok, otopark ve jeneratör var, fitness salonu").slots
     assert set(slots["ozellikler"]) == {"Açık / Kapalı Otopark", "Jeneratör", "Fitness"}
 
 
+@needs_provinces
 def test_uncertain_values_become_questions():
     result = parse("Kırşehir'de 3 ya da 4 blok, 200 civarı daire")
     assert "blok_sayisi" not in result.slots and "daire_sayisi" not in result.slots
     assert set(result.questions) >= {"blok_sayisi", "daire_sayisi"}
 
 
+@needs_provinces
 def test_two_types_or_qualities_ask():
     result = parse("Amasya'da 2+1 ve 3+1 daireler, lüks mü standart mı karar vermedik, 40 daire")
     assert {"daire_tipi", "kalite"} <= set(result.questions)
     assert "kalite" not in result.slots
 
 
+@needs_provinces
 def test_numbers_that_are_not_project_values_are_ignored():
     slots = parse(
         "Ben Ali, tel 0532 111 22 33. Bütçe 80 milyon TL. Burdur'da 24 daire, denize 300 metre"
@@ -68,10 +74,12 @@ def test_numbers_that_are_not_project_values_are_ignored():
     assert slots == {"il": "Burdur", "daire_sayisi": 24}
 
 
+@needs_provinces
 def test_per_unit_area_is_not_total_area():
     assert "kapali_alan_m2" not in parse("Muş'ta 10 villa, her biri 220 m²").slots
 
 
+@needs_provinces
 def test_formal_text_is_conservative():
     text = "KAT KARŞILIĞI İNŞAAT İHALE EDİLECEKTİR Tunceli ili, Merkez ilçesi 12 ada 4 parsel 850,50 m² yüzölçümlü taşınmaz, 16 adet konut, bedel 12.500.000,00 TL"
     result = parse(text)
@@ -79,6 +87,7 @@ def test_formal_text_is_conservative():
     assert result.slots == {"il": "Tunceli", "daire_sayisi": 16, "arsa_m2": 850.5}
 
 
+@needs_provinces
 def test_province_matching():
     assert find_province(normalize("kat karşılığı 20 daire")) is None  # "karşılığı" Kars değildir
     assert find_province(normalize("Çankaya'da 20 daire")) == "Ankara"
@@ -92,6 +101,7 @@ def test_normalize():
     assert "bir bina" in normalize("Güzel bir bina")
 
 
+@needs_provinces
 def test_api_parse():
     with TestClient(app) as client:
         body = client.post("/v1/nlp/parse", json={"text": "Düzce'de 4 kat 16 daire kombili"}).json()
@@ -101,6 +111,7 @@ def test_api_parse():
         assert client.post("/v1/nlp/parse", json={"text": ""}).status_code == 422
 
 
+@needs_provinces
 def test_zoning_floor_count_phrase_is_not_project_floor():
     r = parse("Ankara 5600 m2 konut projesi, imar kat adedi 4")
     assert r.zoning["imar_kat"] == 4 and "kat" not in r.slots
@@ -108,6 +119,7 @@ def test_zoning_floor_count_phrase_is_not_project_floor():
     assert r.zoning["imar_kat"] == 5 and r.slots["kat"] == 6
 
 
+@needs_provinces
 def test_footprint_times_floors_only_in_user_text():
     assert parse("Trabzon'da 1.200 m² taban alanı, 6 kat").slots["kapali_alan_m2"] == 7200
     ilan = parse("Belediyemize ait 1250 ada 4 parsel, 800 m2 taban alanı, 5 kat, ihale edilecektir")
