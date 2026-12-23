@@ -6,10 +6,10 @@ yöntem listeleri `yontemler.py`'de.
 
     uv run python experiments/kiyas.py urun {sure|bant|tamamlama|miktar}
         → data/outputs/raporlar/16-model-kiyas-<bölüm>.txt
-    uv run python experiments/kiyas.py kendi {kayip|ayarli|sentetik} [sure bant tamamlama]
+    uv run python experiments/kiyas.py kendi {kayip|ayarli|sentetik|boosting} [sure bant tamamlama]
         → data/outputs/raporlar/kendi-model-deneyleri/<kısım>-<bölüm>.md
         Hesap (yöntem × tekrar) parçalara bölünür (_parcalar/); süre bütçesi (BUDGET sn, varsayılan 150) dolunca
-        durur, aynı komut kaldığı yerden sürer.
+        durur, aynı komut kaldığı yerden sürer. boosting için: uv run --with catboost --with xgboost python ...
     uv run --with tabpfn --with tabicl python experiments/kiyas.py hazir {calistir [--butce SN] [--yalniz METİN]|birlestir}
         → data/outputs/raporlar/hazir-model-kiyasi/ozet.md (ayrıntı: kiyas_hazir.py)
     uv run python experiments/kiyas.py doldurma {olc|tabloya}

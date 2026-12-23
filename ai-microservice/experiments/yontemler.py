@@ -3,7 +3,9 @@
 Hepsi log hedefte eğitilir ve log tahmin verir (`esticrete_ai.validation.run_methods`). Ürünü değiştirmez.
   MODELS                 ürün kıyası (`kiyas.py urun`): dokuz klasik regresyon yöntemi
   LOSS, TUNED, SYNTH     kendi modelimizi iyileştirme denemeleri (`kiyas.py kendi kayip|ayarli|sentetik`)
+  BOOSTING               CatBoost ve XGBoost, sabit ve iç doğrulamayla ayarlı (`kiyas.py kendi boosting`)
   HAZIR, HAZIR_MIKTAR    hazır modeller (TabPFN-2, TabICL v2) ve klasik referanslar (`kiyas.py hazir`)
+catboost ve xgboost ürün bağımlılığı değildir; yalnız `uv run --with catboost --with xgboost` ile yüklenir.
 torch, tabpfn, tabicl ürün bağımlılığı değildir; hazır modeller yalnız `uv run --with tabpfn --with tabicl` ile
 ve yerel ağırlıktan (models/experiment/, repo dışı) yüklenir.
 """
@@ -226,10 +228,41 @@ SYNTH = {
     "Gradient boosting + Gauss kopulası (1×)": aug(gbm, copula),
 }
 
+# --- (e) CatBoost ve XGBoost (danışman önerisi, 22 Aralık 2026) ------------------------------------------------
 
-KENDI = {"kayip": LOSS, "ayarli": TUNED, "sentetik": SYNTH}
+# İki kütüphanede aynı arama uzayı: ağaç sayısı, öğrenme hızı, derinlik
+BOOST_GRID = {"n_estimators": [100, 300], "learning_rate": [0.03, 0.1], "max_depth": [2, 4, 6]}
+
+
+def catboost(**kw):
+    from catboost import CatBoostRegressor
+
+    return CatBoostRegressor(random_seed=0, verbose=0, allow_writing_files=False, thread_count=1, **kw)
+
+
+def xgboost(**kw):
+    from xgboost import XGBRegressor
+
+    return XGBRegressor(random_state=0, n_jobs=1, **kw)
+
+
+FIXED_BOOST = {"n_estimators": 200, "learning_rate": 0.05}  # MODELS'taki Gradient boosting ile aynı
+BOOSTING = {
+    "Genel medyan": None,
+    "Lasso (ürün)": lasso,
+    "Gradient boosting (sabit ayar)": MODELS["Gradient boosting"],
+    "Gradient boosting (iç doğrulamayla ayarlı)": gbm_tuned,
+    "XGBoost (sabit ayar)": lambda: pipe(xgboost(**FIXED_BOOST)),
+    "XGBoost (iç doğrulamayla ayarlı)": lambda: tuned(xgboost(), BOOST_GRID)(),
+    "CatBoost (sabit ayar)": lambda: pipe(catboost(**FIXED_BOOST)),
+    "CatBoost (iç doğrulamayla ayarlı)": lambda: tuned(catboost(), BOOST_GRID)(),
+}
+
+
+KENDI = {"kayip": LOSS, "ayarli": TUNED, "sentetik": SYNTH, "boosting": BOOSTING}
 KENDI_BASLIK = {"kayip": "(a) Kayıp fonksiyonu", "ayarli": "(b) Ayarlı doğrusal olmayan modeller ve topluluk",
-                "sentetik": "(d) Eğitim katında sentetik büyütme"}  # fmt: skip
+                "sentetik": "(d) Eğitim katında sentetik büyütme",
+                "boosting": "(e) CatBoost ve XGBoost"}  # fmt: skip
 
 
 # --- Hazır modeller ---------------------------------------------------------------------------------------------

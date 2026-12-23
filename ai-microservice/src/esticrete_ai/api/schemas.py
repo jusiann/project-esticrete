@@ -68,6 +68,21 @@ class QuarterDate(ApiModel):
     quarter: int
 
 
+class EffectItem(ApiModel):
+    key: str = Field(description="area, units, blocks, region, ownership ya da amenities")
+    label: str = Field(description="Kullanıcıya gösterilecek ad")
+    quarters: float = Field(
+        description="Referans süreden çeyrek farkı; kalemlerin toplamı tahmin − referansa eşit"
+    )
+    factor: float = Field(description="Süreyi kaç kat değiştirdiği (modelin log ölçekteki kesin katkısından)")
+
+
+class DurationExplanation(ApiModel):
+    base_quarters: float = Field(description="Referans süre: bütün girdileri eğitim ortalamasında olan proje")
+    unrounded_quarters: float = Field(description="Yuvarlanmamış tahmin; referans + kalemlerin toplamı")
+    effects: list[EffectItem] = Field(description="Girdilerin süreye etkisi, |etki| büyükten küçüğe")
+
+
 class DurationResponse(ApiModel):
     duration_quarters: int = Field(description="Tahmini inşaat süresi (çeyrek)")
     duration_months: int
@@ -76,6 +91,9 @@ class DurationResponse(ApiModel):
     estimated_end: QuarterDate | None = Field(default=None, description="startYear verildiyse tahmini bitiş")
     estimated_end_80: "QuarterRange | None" = Field(default=None, description="%80 aralığın bitiş çeyrekleri")
     assumed_fields: list[str] = Field(description="Boş bırakıldığı için tipik değerle doldurulan girdiler")
+    explanation: DurationExplanation | None = Field(
+        default=None, description="Tahminin girdi bazında dökümü (doğrusal modelde analitik)"
+    )
     model_version: str
 
 

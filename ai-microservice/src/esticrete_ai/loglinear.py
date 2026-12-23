@@ -120,6 +120,13 @@ class LogLinearModel:
         scaled = (values - np.array(self.means)) / np.array(self.scales)
         return scaled @ np.array(self.coefficients) + self.intercept
 
+    def log_contributions(self, x: pd.DataFrame) -> np.ndarray:
+        """Satır × özellik log katkısı: ölçekli değer × katsayı. Satır toplamı + intercept = `predict_log`
+        (tam analitik; yaklaşım yok). Eksik değer eğitim medyanıyla dolar, yani katkısı sıfır olmaz."""
+        values = x[list(self.features)].to_numpy(dtype=float)
+        values = np.where(np.isnan(values), np.array(self.fill_values), values)
+        return (values - np.array(self.means)) / np.array(self.scales) * np.array(self.coefficients)
+
     def predict_rounded(
         self, x: pd.DataFrame, quantiles: dict | None = None
     ) -> list[tuple[int, tuple[int, int], tuple[int, int]]]:

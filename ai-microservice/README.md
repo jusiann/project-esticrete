@@ -79,6 +79,7 @@ uv run python experiments/zoning_measure.py       # imar alanlarının çıkarı
 uv run python experiments/duration_ladder.py      # referanslar ve modellerin karşılaştırma tablosu
 uv run python experiments/kiyas.py urun sure      # ürün yöntem kıyası (sure | bant | tamamlama | miktar), il gruplu 5 × 3
 uv run python experiments/kiyas.py kendi ayarli   # kendi modelimizin denemeleri (kayip | ayarli | sentetik); bütçe dolunca kaldığı yerden sürer
+uv run --with catboost --with xgboost python experiments/kiyas.py kendi boosting sure bant   # CatBoost ve XGBoost kıyası (ürün bağımlılığı değil)
 uv run --with tabpfn --with tabicl python experiments/kiyas.py hazir calistir   # hazır modeller (TabPFN, TabICL); sonra: hazir birlestir
 uv run python experiments/kiyas.py doldurma olc   # doldurma deneyi; tabloya: deney_* sütunları
 uv run python experiments/kiyas.py genel [--kural 1se] tamamlama # genel tablo regresörü ürünle aynı doğrulamada (sure | bant | tamamlama | tamamlama-alan | miktar)
@@ -99,7 +100,7 @@ uv run uvicorn esticrete_ai.api.app:app --port 8000
 | Uç | Ne yapar |
 |---|---|
 | `GET /health` | Servis ayakta mı, model yüklü mü |
-| `POST /v1/duration/predict` | Süre tahmini (çeyrek), %50 ve %80 aralık; `startYear` ve `startQuarter` verilirse bitiş çeyreği |
+| `POST /v1/duration/predict` | Süre tahmini (çeyrek), %50 ve %80 aralık; `startYear` ve `startQuarter` verilirse bitiş çeyreği; `explanation`: girdilerin süreye etkisi (tam Shapley değeri, çeyrek) |
 | `GET /v1/duration/model` | Süre modelinin sürümü, eğitim bilgisi, katsayıları |
 | `POST /v1/estimate` | Uygulamanın ana ucu. Kullanıcı girdisi sekiz alan: `grossAreaM2`, `province` (il → bölge), `floorCount`, `unitCount`, `blockCount`, `basementFloors`, `quality`, `features`; isteğe bağlı `startYear` + `startQuarter`, `zoning` ve hesap ayarları. Boş kat / daire / blok ve arsa tamamlanır (imar verildiyse arsa parselden), aynı değerlerle süre ve maliyet hesaplanır. Mülkiyet sorulmaz (özel) |
 | `POST /v1/completion/project` | Boş bırakılan kat, daire, arsa ve blok sayısının tahmini ve aralığı; imar verilirse kat sınırlanır |

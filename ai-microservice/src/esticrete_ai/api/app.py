@@ -53,8 +53,10 @@ from esticrete_ai.api.schemas import (
     CompletionRequest,
     CompletionResponse,
     CompletionTargetInfo,
+    DurationExplanation,
     DurationRequest,
     DurationResponse,
+    EffectItem,
     FieldCompletion,
     Health,
     Interval,
@@ -200,14 +202,10 @@ def predict_duration(body: DurationRequest, request: Request) -> DurationRespons
                                         "unit_count": units, "block_count": blocks})  # fmt: skip
         units = units or filled["unit_count"].value
         blocks = blocks or filled["block_count"].value
-    estimate = model.predict_one(
-        gross_area_m2=body.gross_area_m2,
-        unit_count=units,
-        block_count=blocks,
-        region=body.region.value,
-        ownership=body.ownership.value,
-        amenities=tuple(body.amenities),
-    )
+    inputs = {"gross_area_m2": body.gross_area_m2, "unit_count": units, "block_count": blocks,
+              "region": body.region.value, "ownership": body.ownership.value, "amenities": tuple(body.amenities)}  # fmt: skip
+    estimate = model.predict_one(**inputs)
+    why = model.explain_one(**inputs)
     end = end_80 = None
     if body.start_year is not None and body.start_quarter is not None:
         end = add_quarters(body.start_year, body.start_quarter, estimate.quarters)
@@ -222,6 +220,14 @@ def predict_duration(body: DurationRequest, request: Request) -> DurationRespons
         estimated_end=end,
         estimated_end_80=end_80,
         assumed_fields=assumed(body),
+        explanation=DurationExplanation(
+            base_quarters=why.base_quarters,
+            unrounded_quarters=why.unrounded_quarters,
+            effects=[
+                EffectItem(key=e.key, label=e.label, quarters=e.quarters, factor=e.factor)
+                for e in why.effects
+            ],
+        ),
         model_version=model.metadata.get("version", "bilinmiyor"),
     )
 

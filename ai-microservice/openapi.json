@@ -2407,6 +2407,36 @@
         ],
         "title": "DrawingReadResponse"
       },
+      "DurationExplanation": {
+        "properties": {
+          "baseQuarters": {
+            "type": "number",
+            "title": "Basequarters",
+            "description": "Referans süre: bütün girdileri eğitim ortalamasında olan proje"
+          },
+          "unroundedQuarters": {
+            "type": "number",
+            "title": "Unroundedquarters",
+            "description": "Yuvarlanmamış tahmin; referans + kalemlerin toplamı"
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/EffectItem"
+            },
+            "type": "array",
+            "title": "Effects",
+            "description": "Girdilerin süreye etkisi, |etki| büyükten küçüğe"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "baseQuarters",
+          "unroundedQuarters",
+          "effects"
+        ],
+        "title": "DurationExplanation"
+      },
       "DurationRequest": {
         "properties": {
           "grossAreaM2": {
@@ -2548,6 +2578,17 @@
             "title": "Assumedfields",
             "description": "Boş bırakıldığı için tipik değerle doldurulan girdiler"
           },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DurationExplanation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tahminin girdi bazında dökümü (doğrusal modelde analitik)"
+          },
           "modelVersion": {
             "type": "string",
             "title": "Modelversion"
@@ -2587,6 +2628,39 @@
           "contentBase64"
         ],
         "title": "DxfFile"
+      },
+      "EffectItem": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "area, units, blocks, region, ownership ya da amenities"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Kullanıcıya gösterilecek ad"
+          },
+          "quarters": {
+            "type": "number",
+            "title": "Quarters",
+            "description": "Referans süreden çeyrek farkı; kalemlerin toplamı tahmin − referansa eşit"
+          },
+          "factor": {
+            "type": "number",
+            "title": "Factor",
+            "description": "Süreyi kaç kat değiştirdiği (modelin log ölçekteki kesin katkısından)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "quarters",
+          "factor"
+        ],
+        "title": "EffectItem"
       },
       "Escalation": {
         "properties": {

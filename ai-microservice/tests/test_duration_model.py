@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from esticrete_ai.duration.features import build_features
-from esticrete_ai.duration.model import DurationModel, lasso_pipeline, train_duration_model
+from esticrete_ai.duration.model import DurationModel, lasso_pipeline, shapley_quarters, train_duration_model
 
 REGIONS = ["Marmara", "Ege", "Akdeniz", "Karadeniz"]
 
@@ -59,3 +59,19 @@ def test_predict_one_is_ordered_and_grows_with_area(synthetic):
         assert e.interval_80[0] <= e.interval_50[0] <= e.quarters <= e.interval_50[1] <= e.interval_80[1]
     assert large.quarters > small.quarters
     assert model.predict_one(2000, None, None, "Ege", 2).quarters >= 1  # eksik girdi doldurulur
+
+
+def test_shapley_quarters_split_the_difference_exactly():
+    logs = [0.3, -0.2, 0.0, 0.1]
+    shares = shapley_quarters(logs, ref=6.0)
+    assert sum(shares) == pytest.approx(6.0 * (np.exp(sum(logs)) - 1))
+    assert shares[0] > 0 > shares[1] and shares[2] == pytest.approx(0)
+    assert shapley_quarters([0.4], ref=5.0) == pytest.approx([5.0 * (np.exp(0.4) - 1)])
+
+
+def test_log_contributions_sum_to_the_prediction(synthetic):
+    projects, amenities = synthetic
+    model = train_duration_model(projects, amenities)
+    x = build_features(projects.head(20), amenities)
+    total = model.log_contributions(x).sum(axis=1) + model.intercept
+    np.testing.assert_allclose(total, model.predict_log(x))

@@ -80,6 +80,20 @@ def test_predict_returns_ordered_intervals(client):
     assert b["estimatedEnd"] is None and b["assumedFields"] == [] and b["modelVersion"] == "test_v0"
 
 
+def test_predict_explains_the_estimate(client):
+    """Katkı dökümü tahminle tutarlı: referans + kalemler = yuvarlanmamış tahmin; kalem işareti log etkisiyle aynı."""
+    b = client.post("/v1/duration/predict", json={**BODY, "amenities": ["Fitness", "Otopark"]}).json()
+    e = b["explanation"]
+    assert e["baseQuarters"] + sum(x["quarters"] for x in e["effects"]) == pytest.approx(
+        e["unroundedQuarters"]
+    )
+    assert b["durationQuarters"] == max(1, round(e["unroundedQuarters"]))
+    assert {x["key"] for x in e["effects"]} == {"area", "units", "blocks", "region", "ownership", "amenities"}
+    assert all((x["quarters"] > 0) == (x["factor"] > 1) for x in e["effects"] if abs(x["quarters"]) > 1e-9)
+    magnitudes = [abs(x["quarters"]) for x in e["effects"]]
+    assert magnitudes == sorted(magnitudes, reverse=True)
+
+
 def test_predict_with_start_year_gives_end_quarter(client):
     b = client.post("/v1/duration/predict", json={**BODY, "startYear": 2027, "startQuarter": 4}).json()
     index = 2027 * 4 + 3 + b["durationQuarters"]
@@ -186,6 +200,7 @@ def test_estimate_links_completion_duration_and_cost(client):
     alone = client.post("/v1/duration/predict", json={"grossAreaM2": 12000, "region": "Ege",
                                                       "unitCount": filled["unitCount"], "blockCount": filled["blockCount"]}).json()  # fmt: skip
     assert b["duration"]["durationQuarters"] == alone["durationQuarters"]
+    assert b["duration"]["explanation"] == alone["explanation"]  # tek istekte de aynı döküm
     assert (
         client.post(
             "/v1/estimate", json={"grossAreaM2": 12000, "province": "İzmir", "startYear": 2027}
