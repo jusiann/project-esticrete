@@ -135,7 +135,7 @@ def test_matches_legacy_engine():
         # 3 Aralık 2026: merkezi ısıtmada T01 kazan + ısı sayacı ÇŞB pozlarıyla; I11 bina giriş kapısına ödenek fiyatı
         changed |= {"T01", "I11"}
         # 9 Aralık 2026: tam kapsamlı kaliteye bağlı kalemde piyasa / ÇŞB < 0,70 ise ÇŞB paketi (T01 kombi, T04 eko,
-        # I17 eko, T17); quantity_v2 bodrum çevre perdesi (K01, K02 zaten değişenler içinde)
+        # I17 eko, T17); quantity_v3 bodrum çevre perdesi (K01, K02 zaten değişenler içinde)
         changed |= {"I17"}
         # 10 Aralık 2026 (E4): yüksek yapı kaynaklı kalemler (O01 yapi_h>51,5 + ses kabini, T06 durak ölçeği,
         # yeni kalemler T21 basınçlandırma, T22 yangın pompası, T23 adresli santral, G07 kule vinç)
@@ -199,7 +199,7 @@ def test_explain_shows_formula_and_variables():
         and e["degiskenler"]["perde_yuzey"] > 0
     )
     assert e["miktar"]["orta"] == pytest.approx(
-        5600 * (0.3150 + 0.00190 * 4 + 0.1961 * e["degiskenler"]["perde_yuzey"])
+        5600 * (0.3150 + 0.00190 * 4 + 0.1975 * e["degiskenler"]["perde_yuzey"])
     )
 
 
@@ -530,7 +530,7 @@ def test_closed_parking_counts_inside_gross_area():
 
 
 def test_catalog_matches_quantity_model():
-    """Katalogdaki beton / demir katsayıları quantity_v2 eğitiminin çıktısıyla aynı (model dosyası yerelde varsa)."""
+    """Katalogdaki beton / demir katsayıları quantity_v3 eğitiminin çıktısıyla aynı (model dosyası yerelde varsa)."""
     import json
 
     from esticrete_ai.cost.catalog import load_catalog
@@ -538,7 +538,7 @@ def test_catalog_matches_quantity_model():
 
     path = get_settings().quantity_model
     if not path.exists():
-        pytest.skip("models/quantity_v2.json yok (training/train_quantity.py)")
+        pytest.skip("models/quantity_v3.json yok (training/train_quantity.py)")
     m = json.loads(path.read_text(encoding="utf-8"))["targets"]
     a = load_catalog().group("varsayim")
     assert a["beton_m3_per_m2"] == pytest.approx(m["beton"]["at_4_floors"], abs=1e-4)
@@ -603,8 +603,8 @@ def test_central_heating_sets_csb_reference():
 
 
 @needs_catalog
-def test_quantity_v2_basement_wall_no_double_counting():
-    """quantity_v2: bodrumsuz çok katlı taban quantity_v1'in altındadır (v1'in gömülü ortalama bodrumu ayrışır),
+def test_quantity_v3_basement_wall_no_double_counting():
+    """quantity_v3: bodrumsuz çok katlı taban quantity_v1'in altındadır (v1'in gömülü ortalama bodrumu ayrışır),
     bodrum arttıkça beton/demir monoton artar ve Türkel 65 binada (temel + bodrum dahil) tahmin / gerçek ≈ 1,00."""
     import numpy as np
     import pandas as pd

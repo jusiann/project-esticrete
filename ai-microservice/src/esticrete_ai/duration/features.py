@@ -46,10 +46,10 @@ def build_features(projects: pd.DataFrame, amenities: pd.DataFrame | None = None
 
     Başlangıç yılı bilerek yoktur (sağdan kesilme). Arsa alanı yoktur: kazanç getirmedi, "arsa eksik" bilgisi
     kayıt biçiminin vekiliydi. Başlangıç çeyreği, il ve ilçe, özellik bayrakları da yoktur: 15 varyantlık ölçümde
-    MAE farkı %1,2 (duration_v4 kartı). İl yalnız gruplama için kullanılır.
+    MAE farkı %1,2 (duration_v5 kartı). Bölge v5'te çıktı: il gruplu MAE farkı sıfır (experiments/bolge_etkisi.py);
+    tamamlama modeli bölgeyi kullanmayı sürdürür. İl yalnız gruplama için kullanılır.
     """
     p = projects
-    check_regions(p["region"])
     x = pd.DataFrame(index=p.index)
     x["log_area"] = np.log(p["gross_area_m2"])
     x["log_area_sq"] = (
@@ -58,8 +58,6 @@ def build_features(projects: pd.DataFrame, amenities: pd.DataFrame | None = None
     x["log_units"] = np.log(p["unit_count"])
     x["log_blocks"] = np.log(p["block_count"])
     x["is_public"] = (p["ownership"] == "public").astype(float)
-    for region in REGIONS[1:]:
-        x[f"region_{region}"] = (p["region"] == region).astype(float)
 
     if amenities is not None:
         own = amenities[amenities["project_id"].isin(p["project_id"])]

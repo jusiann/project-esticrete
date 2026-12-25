@@ -54,6 +54,7 @@ def main():
         f"- Girdiler ({len(model.features)}): " + ", ".join(model.features),
         "- Kullanılmayanlar: başlangıç yılı ve çeyreği, arsa alanı, bedel, il ve ilçe, tek tek özellik bayrakları",
         "- v4 (2026-11-24): sadeleştirme. v3'teki il / ilçe kodlayıcısı, başlangıç çeyreği, blok başına daire ve 7 özellik bayrağı çıkarıldı; ilçe gruplu MAE %1,2 kötüleşti (v3 2,335 → 2,363).",
+        "- v5 (2026-12-24): bölge göstergeleri çıkarıldı (Adil). İl gruplu MAE farkı sıfır; ölçüm: experiments/bolge_etkisi.py. Bilinen bedel: Karadeniz projelerinde eksik tahmin artar.",
         "",
         "## Doğrulama (il gruplu 5 kat × 3 tekrar; test illeri eğitimde yok)",
         "",

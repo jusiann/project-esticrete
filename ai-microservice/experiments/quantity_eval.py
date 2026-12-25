@@ -1,4 +1,4 @@
-"""quantity_v2 doğruluğu: Türkel 2016 binalarında proje dışarıda (leave-one-project-out) sınama.
+"""quantity_v3 doğruluğu: Türkel 2016 binalarında proje dışarıda (leave-one-project-out) sınama.
 
 Her turda bir Türkel projesinin (A1, A2, ...) bütün blokları dışarıda kalır; sentetik veri kalan binalardan üretilir,
 doğru / düzlem kurulur ve dışarıdaki bloklar tahmin edilir. Karşılaştırma:
@@ -42,7 +42,7 @@ def synthetic_line(t):
 
 
 def synthetic_plane_v2(t):
-    """quantity_v2 yöntemi: Ayyarkın sabitli kat + perde_yuzey → {ad: (4 kat değeri, kat eğimi, perde eğimi)}."""
+    """quantity_v3 yöntemi: Ayyarkın sabitli kat + perde_yuzey → {ad: (4 kat değeri, kat eğimi, perde eğimi)}."""
     k, p, real = t.kat_toplam.to_numpy(float), q.turkel_perde_yuzey(t), targets(t)
     fits = {n: (q.AYY[n], *q.anchored_fit_v2(k, p, y, q.AYY[n])) for n, y in real.items()}
     coefs = {n: [] for n in real}

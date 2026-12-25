@@ -1,4 +1,4 @@
-"""Süreyi terminalde dene: uygulamanın sekiz girdisiyle tek proje (duration_v4), katkı dökümü ve aralıklar.
+"""Süreyi terminalde dene: uygulamanın sekiz girdisiyle tek proje (duration_v5), katkı dökümü ve aralıklar.
 
 Çalıştırma (ai-microservice klasöründe):
     uv run python experiments/sure.py --alan 12000 --il Antalya --kat 8 --daire 96 --blok 3 --bodrum 1
@@ -57,10 +57,10 @@ def main() -> None:
         a.error(f"bilinmeyen il: {x.il}")
     settings = get_settings()
     model = DurationModel.load(settings.duration_model)
-    est = model.predict_one(x.alan, x.daire, x.blok, region, "private", tuple(x.ozellik))
+    est = model.predict_one(x.alan, x.daire, x.blok, "private", tuple(x.ozellik))
 
     project = pd.DataFrame({"project_id": [0], "gross_area_m2": [x.alan], "unit_count": [x.daire], "block_count": [x.blok],
-                            "region": [region], "ownership": ["private"]})  # fmt: skip
+                            "ownership": ["private"]})  # fmt: skip
     names = canonical_amenities(x.ozellik)
     feats = build_features(project, pd.DataFrame({"project_id": [0] * len(names), "feature": names}))
     values = feats[list(model.features)].to_numpy(dtype=float)[0]
@@ -72,7 +72,7 @@ def main() -> None:
     print(f"\n{x.il}{' / ' + x.ilce if x.ilce else ''} ({region}): {area} m², {x.daire} daire, {x.blok} blok, "
           f"{len(names)} özellik")  # fmt: skip
     print(f"Modele girmeyenler: kat {x.kat if x.kat is not None else '—'}, bodrum {x.bodrum}, kalite {x.kalite} "
-          "(duration_v4: kat kohortta %71 boş, bodrum ve kalite veride yok)\n")  # fmt: skip
+          "(duration_v5: kat kohortta %71 boş, bodrum ve kalite veride yok)\n")  # fmt: skip
     print("HESAP: log(süre) = sabit + Σ ölçekli değer × katsayı")
     print(
         f"  {'sabit (ortalama proje)':32} {model.intercept:+.3f}   (e^ = {np.exp(model.intercept):.1f} çeyrek)"
@@ -97,7 +97,7 @@ def main() -> None:
                quarter_label(start + est.interval_80[1])]}  # fmt: skip
         print(f"  Bitiş: {end['tahmin']} (%80: {end['aralik_80'][0]} – {end['aralik_80'][1]})")
     meta = model.metadata
-    print(f"\n  Model: {meta.get('version', 'duration_v4')}, {meta.get('n_train')} projeyle; aralıklar görülmemiş illerdeki "
+    print(f"\n  Model: {meta.get('version', 'duration_v5')}, {meta.get('n_train')} projeyle; aralıklar görülmemiş illerdeki "
           "artıklardan (il gruplu doğrulama)")  # fmt: skip
 
     if x.kaydet:

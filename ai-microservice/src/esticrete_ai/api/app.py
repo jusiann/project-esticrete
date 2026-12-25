@@ -203,7 +203,7 @@ def predict_duration(body: DurationRequest, request: Request) -> DurationRespons
         units = units or filled["unit_count"].value
         blocks = blocks or filled["block_count"].value
     inputs = {"gross_area_m2": body.gross_area_m2, "unit_count": units, "block_count": blocks,
-              "region": body.region.value, "ownership": body.ownership.value, "amenities": tuple(body.amenities)}  # fmt: skip
+              "ownership": body.ownership.value, "amenities": tuple(body.amenities)}  # fmt: skip
     estimate = model.predict_one(**inputs)
     why = model.explain_one(**inputs)
     end = end_80 = None
@@ -423,7 +423,8 @@ def cost_estimate(body: CostRequest) -> CostResponse:
             )
             for r in rows
         ]  # fmt: skip
-    band = m["turk_bandi"]
+    # Piyasa bandı varsa tek bant odur; tarihsel referans bandı yalnız resmî fiyat düzeyinde döner.
+    band = None if (m.get("piyasa") or {}).get("bant_tl") else m["turk_bandi"]
     reference_band = None
     if band:
         historical_mid = m["toplam"]["orta"]
@@ -534,7 +535,7 @@ def estimate_project(body: EstimateRequest, request: Request) -> EstimateRespons
     duration.assumed_fields = [to_camel(t) for t in filled]
     versions = [model.version, duration.model_version] + (
         [cost.reference_band.version] if cost.reference_band else []
-    )
+    ) + ([cost.market.version] if cost.market else [])
     return EstimateResponse(completions=[field_completion(t, e) for t, e in filled.items()], duration=duration,
                             cost=cost, model_versions=versions)  # fmt: skip
 
@@ -588,7 +589,7 @@ def drawing_alternatives(body: AlternativesRequest, request: Request) -> Alterna
     zoning = body.zoning.zoning() if body.zoning else None
     try:
         r = plan_alternatives(body.floor_count, body.basement_floors, body.block_count, body.unit_count, body.land_area_m2,
-                              body.province or body.region.value, body.region.value, body.quality.value, zoning,
+                              body.province or body.region.value, body.quality.value, zoning,
                               request.app.state.duration_model, body.letters, body.floor_height_m, body.amenities,
                               body.ownership.value, body.price_month)  # fmt: skip
     except InputError as e:

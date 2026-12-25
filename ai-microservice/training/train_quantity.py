@@ -1,8 +1,8 @@
-"""Beton ve demir miktar modelini eğitir: models/quantity_v2.json ve model kartı (repo dışı).
+"""Beton ve demir miktar modelini eğitir: models/quantity_v3.json ve model kartı (repo dışı).
 
 uv run python training/train_quantity.py
 
-Model (quantity_v2, 2026-12-09): doğrusal regresyon (en küçük kareler), girdiler toplam kat adedi (bodrum dahil) ve
+Model (quantity_v3, 2026-12-24): doğrusal regresyon (en küçük kareler), girdiler toplam kat adedi (bodrum dahil) ve
 katalog geometrisinden türetilen bodrum çevre perde yüzeyi (`perde_yuzey = çevre × bodrum × kat_yüksekliği / alan`,
 m²/m²), hedef m² kapalı alan başına beton (m³) ve demir (kg). Eğitim verisi yalnız iki kaynaktan türetilmiş sentetik
 projelerdir:
@@ -11,7 +11,8 @@ projelerdir:
 Sentetik proje üretimi (100 proje, 50 tohum): yarısı 3–8 kat (bodrum ∈ {0, 1, 2}, taban 250–700 m²), yarısı Türkel'in
 (kat_toplam, perde_yuzey) dağılımından. Ortalama yüzey Ayyarkın (4 kat, bodrumsuz) sabitli Türkel uyumundan gelir:
 anchor + b_kat × max(0, kat − 4) + b_perde × perde_yuzey; aynı Türkel binasının göreli artıkları beton ve demir birlikte
-eklenir. Veri tek dosyaya yazılır (`data/inputs/sentetik_beton_demir.csv`, `split`: tohum 0–39 train, 40–49 test) ve
+eklenir; 3–8 katta sapma yarıya indirilir, projelerin onda biri tam sapmayla kalır (quantity_v3; gerekçe datasets.py
+LOW_SPREAD). Veri tek dosyaya yazılır (`data/inputs/sentetik_beton_demir.csv`, `split`: tohum 0–39 train, 40–49 test) ve
 eğitim o dosyadan okunur: her eğitim tohumunda `1 + max(0, kat − 4) + perde_yuzey` en küçük karelerle kestirilir, model
 40 eğitim tohumunun ortalama katsayısıdır.
 Katalog (`kalem_parametre.csv`) bu katsayıları kullanır: beton_m3_per_m2 / demir_kg_per_m2 = 4 kat bodrumsuz değer,
@@ -52,7 +53,7 @@ V1 = {"beton": (0.3118, 0.00263), "demir": (32.01, 0.578)}
 def _fit_v2_from_df(
     t: pd.DataFrame, shape: float, floor_h: float, seeds: int
 ) -> dict[str, tuple[float, float, float]]:
-    """Türkel alt kümesi üzerinde sentetik quantity_v2 eğitimi → {hedef: (at4, b_kat, b_perde)}."""
+    """Türkel alt kümesi üzerinde sentetik quantity_v3 eğitimi → {hedef: (at4, b_kat, b_perde)}."""
     k = t.kat_toplam.to_numpy(float)
     p = turkel_perde_yuzey(t, shape=shape, floor_h=floor_h)
     real = {
@@ -223,21 +224,23 @@ def main() -> None:
         "",
         "- **Çift sayım yok:** Türkel 65 binanın tamamında 1–5 bodrum vardır; `quantity_v1` ortalama bodrum etkisini "
         "kat eğimine gömdüğü için bodrumsuz çok katlı binaları yukarıda, çok bodrumlu binaları aşağıda tahmin ediyordu. "
-        "`quantity_v2` bodrum çevre perdesini ayırır; bodrumsuz çok katlı taban `quantity_v1`'in altındadır (ör. 10 kat "
+        "`quantity_v3` bodrum çevre perdesini ayırır; bodrumsuz çok katlı taban `quantity_v1`'in altındadır (ör. 10 kat "
         "bodrumsuz beton 0,326 vs v1 0,328; 20 kat bodrumsuz 0,345 vs v1 0,354) ve Türkel 65 binada tahmin / gerçek "
         "ortalaması ≈ 1,00 kalır.",
         "- **Radye dışarıda bırakıldı:** Katalog radye yoğunluğu (`taban × radye_kalınlığı / alan`) Türkel 65 binada "
         "`kat_toplam` ile `r = −0,925` eşdoğrusaldır. Sabitsiz modelde demir LOPO MAPE'sini bozar (%8,1 → %9,2) ve "
         "Ayyarkın'da +%53,8 sapma üretir; Ayyarkın sabitli modelde ise 4→10 kat arası beton monotonluğunu tersine çevirir "
-        "(0,320 → 0,279 m³/m²). Bu nedenle `quantity_v2` yalnız `kat_adedi + perde_yuzey` kullanır.",
+        "(0,320 → 0,279 m³/m²). Bu nedenle `quantity_v3` yalnız `kat_adedi + perde_yuzey` kullanır.",
         "",
         "## Sınırlar",
         "",
-        "- 4–9 kat arası gerçek ölçüm yalnız Ayyarkın'ın tek bodrumsuz binasıdır; o aralıktaki sentetik projelerin "
+        "- 9 katın altında gerçek ölçüm yalnız Ayyarkın'ın tek bodrumsuz binasıdır; o aralıktaki sentetik projelerin "
         "ortalaması Ayyarkın sabitli doğrusal yüzey varsayımıdır.",
         "- Türkel binaları tek firmanın tünel kalıp binalarıdır (İstanbul); sapmalar bu binalardan taşınır.",
         "- Perde yüzeyi katalog geometrisinden (`çevre × bodrum × 3,0 / alan`) türetilir; bodrum kat alanı üstyapı "
         "tabanından geniş (otopark yayılmış) projelerde perde yüzeyi alt sınır kalabilir.",
+        "- 3–8 katta sapma, 15 kat ve altındaki 9 gerçek binanın (3 proje) sapma oranına göre yarıya indirilmiştir; onda birlik "
+        "tam sapma payı varsayımdır. Sentetik MAPE'nin düşmesi doğruluk artışı değildir, ölçüt Türkel LOPO'dur.",
         "- Sentetik veri kaynaklardaki bilgiyi çoğaltmaz; 3–8 kat ve bodrumsuz–bodrumlu aralığı dengeli eğitmeyi sağlar.",
     ]
     out = s.models_dir

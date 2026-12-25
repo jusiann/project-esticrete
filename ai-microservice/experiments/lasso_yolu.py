@@ -64,7 +64,7 @@ def completion() -> dict:
 
 def main() -> None:
     warnings.filterwarnings("ignore")
-    result = {"sure_duration_v4": duration(), "bant_cost_band_v4": band()}
+    result = {"sure_duration_v5": duration(), "bant_cost_band_v4": band()}
     result.update({f"tamamlama_{t}": v for t, v in completion().items()})
     reports = get_settings().reports_dir
     (reports / "17-lasso-yolu.json").write_text(

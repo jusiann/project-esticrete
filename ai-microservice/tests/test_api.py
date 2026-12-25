@@ -44,7 +44,7 @@ def model_dir() -> Path:
         }
     )
     amenities = pd.DataFrame({"project_id": [0], "feature": ["Fitness"]})
-    train_duration_model(projects, amenities, metadata={"version": "test_v0"}).save(out / "duration_v4.json")
+    train_duration_model(projects, amenities, metadata={"version": "test_v0"}).save(out / "duration_v5.json")
     completion = train_completion_model(projects, metadata={"version": "completion_test"})
     completion.save(out / COMPLETION.file)
     products.pack(out)  # servis yalnız paketi okur
@@ -88,7 +88,7 @@ def test_predict_explains_the_estimate(client):
         e["unroundedQuarters"]
     )
     assert b["durationQuarters"] == max(1, round(e["unroundedQuarters"]))
-    assert {x["key"] for x in e["effects"]} == {"area", "units", "blocks", "region", "ownership", "amenities"}
+    assert {x["key"] for x in e["effects"]} == {"area", "units", "blocks", "ownership", "amenities"}
     assert all((x["quarters"] > 0) == (x["factor"] > 1) for x in e["effects"] if abs(x["quarters"]) > 1e-9)
     magnitudes = [abs(x["quarters"]) for x in e["effects"]]
     assert magnitudes == sorted(magnitudes, reverse=True)
@@ -231,7 +231,9 @@ def test_cost_api():
         r = client.post("/v1/cost/estimate", json=body).json()
         assert r["directCostTl"]["low"] <= r["directCostTl"]["mid"] <= r["directCostTl"]["high"]
         assert len(r["items"]) == 65 and r["headings"]
-        band = r["referenceBand"]
+        band = client.post(
+            "/v1/cost/estimate", json={**body, "marketCalibration": False, "includeItems": False}
+        ).json()["referenceBand"]
         if band is not None:  # bant dosyası yerel (repo dışı)
             assert band["version"] == "cost_band_v6"
             assert band["directCostTl"]["low"] < band["directCostTl"]["mid"] < band["directCostTl"]["high"]
@@ -241,13 +243,15 @@ def test_cost_api():
             "/v1/cost/estimate", json={**body, "userPrices": {"K01": 1.0}, "includeItems": False}
         ).json()
         assert own["directCostTl"]["mid"] < r["directCostTl"]["mid"] and own["items"] is None
-        assert r["market"] is None  # piyasa kalibrasyonu varsayılan kapalı
-        cal = client.post(
-            "/v1/cost/estimate", json={**body, "marketCalibration": True, "includeItems": False}
+        official = client.post(
+            "/v1/cost/estimate", json={**body, "marketCalibration": False, "includeItems": False}
         ).json()
-        if cal["market"] is not None:  # market_v1 dosyası yerel (repo dışı)
-            assert cal["market"]["version"] == "market_v1" and cal["market"]["factor"] > 1
-            assert cal["totalCostTl"]["mid"] > r["totalCostTl"]["mid"]
+        assert official["market"] is None
+        if r["market"] is not None:  # market_v1 dosyası yerel (repo dışı); piyasa kalibrasyonu varsayılan açık
+            assert r["market"]["version"] == "market_v1" and r["market"]["factor"] > 1
+            assert r["totalCostTl"]["mid"] > official["totalCostTl"]["mid"]
+            low, high = r["market"]["bandTl"]
+            assert low < r["totalCostTl"]["mid"] < high and r["referenceBand"] is None
         assert client.post("/v1/cost/estimate", json={**body, "unitType": "3-1"}).status_code == 422
         assert (
             client.post("/v1/cost/estimate", json={**body, "province": "Ankara"}).status_code == 422
@@ -263,7 +267,8 @@ def test_cost_api_usd_view():
         r = client.post("/v1/cost/estimate", json=body).json()
     u = r["usd"]
     assert u["exchangeRate"] > 0 and u["usdPerM2"] > u["directUsdPerM2"] > 0
-    assert [s["key"] for s in u["ladder"]] == ["dogrudan", "genel_gider_kar", "idari", "kdv"]
+    calibrated = ["piyasa_kalibrasyonu"] if r["market"] else []
+    assert [s["key"] for s in u["ladder"]] == ["dogrudan", *calibrated, "genel_gider_kar", "idari", "kdv"]
     a = r["admin"]
     assert a["buildingClass"] == "III-B" and a["officialCostTl"] == pytest.approx(5600 * 21050, rel=1e-3)
     sup = next(i for i in a["items"] if i["key"] == "yapi_denetim")

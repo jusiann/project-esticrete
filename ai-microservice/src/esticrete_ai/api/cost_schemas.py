@@ -105,8 +105,8 @@ class CostSettings(ApiModel):
         description="Kullanıcı piyasa katsayısı: resmî ÇŞB fiyat düzeyinden firmanın piyasa düzeyine çarpan (1,0 = resmî)",
     )
     market_calibration: bool | Literal["v1"] = Field(
-        default=False,
-        description="Kapalı (false); piyasa kaynakları katsayısı ve bandı (true veya v1: 16 internet yayınının m² ortancası). Tarihsel bant değişmez.",
+        default=True,
+        description="Açık (varsayılan): piyasa yayınlarının m² ortancasına göre katsayı ve piyasa bandı. false: resmî ÇŞB fiyat düzeyi ve tarihsel referans bandı.",
     )
     include_items: bool = Field(default=True, description="Kalem kalem ayrıntıyı döndür")
     include_admin: bool = Field(
@@ -396,7 +396,7 @@ class CostResponse(ApiModel):
         description="Ek katmanlarla (genel gider + kâr, beklenmedik) toplam; low / high yine uç durum (directCostTl gibi)"
     )
     reference_band: ReferenceBand | None = Field(
-        description="Tarihsel referans (2019–21), %10–%90. Bant dosyası yoksa boş"
+        description="Tarihsel referans (2019–21), %10–%90. Piyasa bandı (market.bandTl) varken ya da bant dosyası yoksa boş"
     )
     tl_per_m2: float | None = Field(description="KDV hariç toplam (genel gider + kâr dahil) TL/m²")
     price_month: str
@@ -451,7 +451,7 @@ class EstimateRequest(CostSettings):
         gt=0, le=5_000_000, description="Toplam kapalı (inşaat) alanı, bodrum dahil, m²"
     )
     province: Annotated[str, StringConstraints(min_length=2, max_length=40)] = Field(
-        description="İl; bölgeye çevrilir (tamamlama ve süre için). Maliyet ulusaldır"
+        description="İl; bölgeye çevrilir (yalnız eksik alanları tamamlamak için). Maliyet ve süre ulusaldır"
     )
     floor_count: int | None = Field(default=None, ge=1, le=80, description="Zemin üstü kat; boşsa tamamlanır")
     unit_count: int | None = Field(

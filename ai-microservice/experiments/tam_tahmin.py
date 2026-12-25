@@ -1,18 +1,14 @@
-"""Tek komutta tam tahmin: tamamlama → süre (ürün Lasso ve istenirse deneysel TFM) → maliyet, dört fiyat senaryosu.
+"""Tek komutta tam tahmin: tamamlama → süre → maliyet, dört fiyat senaryosu.
 
 Maliyet, süre ve tamamlama uygulamanın ana ucundan (/v1/estimate) gelir; ürünü değiştirmez. Yazılmayan kat, daire ve
 blok tamamlama modeliyle doldurulur.
     uv run python experiments/tam_tahmin.py --alan 15000 --il Antalya
-    uv run --with torch python experiments/tam_tahmin.py --alan 15000 --il Antalya --tfm
     uv run python experiments/tam_tahmin.py --alan 15000 --il Antalya --kat 8 --daire 120 --blok 3 --tum-ozellikler
 """
 
 import argparse
 import sys
 import warnings
-
-import numpy as np
-import pandas as pd
 
 warnings.filterwarnings("ignore")
 
@@ -29,21 +25,6 @@ def tr(v: float, digits: int = 0) -> str:
     return f"{v:,.{digits}f}".replace(",", " ").replace(".", ",").replace(" ", ".")
 
 
-def tfm_quarters(area, units, blocks, region, features) -> float:
-    """Deneysel TFM: bağlam 626 projelik süre kohortu, sorgu bu proje. Nokta tahmini (çeyrek, yuvarlamasız)."""
-    import bolumler
-    from tfm_kendi import EsticreteTFM
-
-    from esticrete_ai.duration.features import build_features
-
-    _, x, y, _ = bolumler.duration_data()
-    row = pd.DataFrame([{"project_id": "yeni", "gross_area_m2": area, "unit_count": units, "block_count": blocks,
-                         "ownership": "private", "region": region}])  # fmt: skip
-    am = pd.DataFrame({"project_id": ["yeni"] * len(features), "feature": list(features)}, dtype=object)
-    q = build_features(row, am)[x.columns]
-    return float(np.exp(EsticreteTFM().fit(x, np.log(y)).predict(q))[0])
-
-
 def main() -> None:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--alan", type=float, required=True, help="kapalı alan m² (bodrum dahil)")
@@ -56,7 +37,6 @@ def main() -> None:
     a.add_argument("--ozellik", action="append", default=[], choices=FEATURES, help="tekrarlanabilir")
     a.add_argument("--tum-ozellikler", action="store_true", help="on özelliğin hepsi")
     a.add_argument("--baslangic", default="2027-1", help="başlangıç çeyreği YYYY-Ç")
-    a.add_argument("--tfm", action="store_true", help="deneysel TFM süresini de yaz (uv run --with torch)")
     x = a.parse_args()
     region = region_of(x.il)
     if region is None:
@@ -68,10 +48,10 @@ def main() -> None:
     req |= {k: v for k, v in (("floorCount", x.kat), ("unitCount", x.daire), ("blockCount", x.blok)) if v}
     period = {"startYear": year, "startQuarter": quarter, "escalate": True}
     runs = {
-        "Bugünkü fiyat, resmî düzey (varsayılan)": {},
-        "Bugünkü fiyat + piyasa kalibrasyonu": {"marketCalibration": True},
-        f"{x.baslangic} başlangıç, resmî düzey": period,
-        f"{x.baslangic} başlangıç + piyasa kalibrasyonu": {**period, "marketCalibration": True},
+        "Bugünkü fiyat, piyasa düzeyi (varsayılan)": {},
+        "Bugünkü fiyat, resmî ÇŞB düzeyi": {"marketCalibration": False},
+        f"{x.baslangic} başlangıç, resmî düzey": {**period, "marketCalibration": False},
+        f"{x.baslangic} başlangıç, piyasa düzeyi": period,
     }
     with TestClient(app) as c:
         res = {}
@@ -94,9 +74,6 @@ def main() -> None:
     print(f"  Olası aralık      {i5['low']}–{i5['high']} çeyrek ≈ {3 * i5['low']}–{3 * i5['high']} ay (%50)")
     end = d["estimatedEnd"]
     print(f"  Bitiş             {end['year']} {end['quarter']}. çeyrek (başlangıç {x.baslangic})")
-    if x.tfm:
-        q = tfm_quarters(x.alan, p["unitCount"], p["blockCount"], region, feats)
-        print(f"  TFM (deneysel)    {tr(q, 1)} çeyrek ≈ {tr(3 * q)} ay")
     print(
         "  Not: süre, inşaatın başlangıç ve bitiş çeyreği arasıdır. Ruhsat ve izin süreci ayrıca hesaplanmaz;"
     )
@@ -115,10 +92,10 @@ def main() -> None:
         print(
             f"  {name:41s}{tr(t / 1e6, 1):>9s}{tr(t * (1 + VAT) / 1e6, 1):>12s}{tr(t * (1 + VAT) / x.alan):>16s}"
         )
-    b = cost["referenceBand"]["totalCostTl"]
-    print(
-        f"\n  Referans bandı (%80, varsayılan, KDV hariç): {tr(b['low'] / 1e6, 1)} – {tr(b['high'] / 1e6, 1)} milyon TL"
-    )
+    market = cost.get("market")
+    if market and market.get("bandTl"):
+        low, high = market["bandTl"]
+        print(f"\n  Piyasa bandı (yayınların %25–%75 dilimi, KDV hariç): {tr(low / 1e6, 1)} – {tr(high / 1e6, 1)} milyon TL")
     print("  Arsa hariç. Tahmindir; gerçekleşen maliyetle doğrulanmadı.\n")
 
 

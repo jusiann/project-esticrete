@@ -28,8 +28,8 @@ class ProductModel:
         return f"{self.version}.md"
 
 
-QUANTITY = ProductModel("quantity_v2", "Beton ve demir miktarı", "train_quantity.py")
-DURATION = ProductModel("duration_v4", "Süre", "train_duration.py")
+QUANTITY = ProductModel("quantity_v3", "Beton ve demir miktarı", "train_quantity.py")
+DURATION = ProductModel("duration_v5", "Süre", "train_duration.py")
 COMPLETION = ProductModel("completion_v4", "Tamamlama: kat, daire, arsa, blok", "train_completion.py")
 COST_BAND = ProductModel("cost_band_v6", "Türk referans bandı", "train_cost_band.py")
 # Piyasa kalibrasyonu: öğrenen model değil (yayın ortancasına eşitleme), .ckpt dışında.

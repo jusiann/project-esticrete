@@ -31,7 +31,7 @@ AmenityName = Annotated[str, StringConstraints(max_length=100)]
 
 class DurationRequest(ApiModel):
     gross_area_m2: float = Field(gt=0, le=5_000_000, description="Toplam kapalı (inşaat) alanı, m²")
-    region: Region = Field(description="Coğrafi bölge")
+    region: Region = Field(description="Coğrafi bölge; yalnız boş daire ya da blok sayısını tamamlamak için")
     start_quarter: int | None = Field(
         default=None, ge=1, le=4, description="İnşaatın başlayacağı çeyrek (1–4); yalnız bitiş çeyreği için"
     )
@@ -69,7 +69,7 @@ class QuarterDate(ApiModel):
 
 
 class EffectItem(ApiModel):
-    key: str = Field(description="area, units, blocks, region, ownership ya da amenities")
+    key: str = Field(description="area, units, blocks, ownership ya da amenities")
     label: str = Field(description="Kullanıcıya gösterilecek ad")
     quarters: float = Field(
         description="Referans süreden çeyrek farkı; kalemlerin toplamı tahmin − referansa eşit"

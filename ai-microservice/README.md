@@ -20,8 +20,24 @@ Kapsam:
 | Parsel ve imar | Yapı sınırları, tutarlılık denetimi, metinden imar bilgisi; kat tahmini imar sınırını aşmaz |
 | NLP: metinden proje bilgisi | Kural tabanlı ayrıştırıcı ve API ucu hazır |
 | Miktar, birim fiyat, maliyet (65 kalem) | Hesap çekirdeği, hesap izi ve API ucu hazır (C# uygulamasının referansı) |
-| Piyasa kalibrasyonu | `market_v1` (kalite katsayısı, 16 internet yayını) ve piyasa bandı hazır, varsayılan kapalı (deneysel market_v2 19 Aralık'ta kaldırıldı) |
+| Piyasa kalibrasyonu | `market_v1` (kalite katsayısı, 16 internet yayını) ve piyasa bandı hazır, serviste varsayılan açık (deneysel market_v2 19 Aralık'ta kaldırıldı) |
 | Çizim | DXF okuyucu ve ölçüm (mahal, daire, pencere, kapı, metraj, mevzuat ön kontrolü), kural tabanlı plan çizici (9 düzen); `/v1/drawing/read`, `/v1/drawing/alternatives` (çiz → oku → imar → süre ve maliyet) |
+
+## Yapı
+
+Ürün tek dağıtım dosyasıdır: `models/engine/esticrete-regressor-v1-<tarih>.ckpt`. Üründe yapay sinir ağı yoktur.
+
+| Parça | Nasıl çalışır | `.ckpt` içinde |
+|---|---|---|
+| Süre | Lasso (`duration_v5`) | evet, 1 görev |
+| Maliyet referans bandı | Lasso (`cost_band_v6`) | evet, 1 görev |
+| Tamamlama: kat, daire, arsa, blok | Lasso (`completion_v4`) | evet, 8 görev |
+| Beton ve demir miktarı | doğrusal regresyon (`quantity_v3`) | evet, 2 görev; motor katsayıyı katalogdan okur |
+| Miktar, fiyat, maliyet (65 kalem) | kural ve formül (`cost/`) | hayır |
+| Piyasa kalibrasyonu | yayın ortancasına eşitleme (`market_v1.json`) | hayır |
+| Metin ayrıştırıcı, imar, çizim | kural (`nlp/`, `zoning.py`, `drawing/`) | hayır |
+
+Yöntem kıyasları ürünün dışında, `experiments/` altındadır ([liste](experiments/README.md)).
 
 ## Klasörler
 
@@ -35,16 +51,16 @@ ai-microservice/
 │   ├── validation.py   tek doğrulama çekirdeği: il gruplu 5 kat × 3 tekrar, skorlar, aralık kapsaması
 │   ├── datasets.py     eğitim kümeleri (kesilmesiz kohort, bant, tamamlama, sentetik miktar); servis yüklemez
 │   ├── regressor.py    .ckpt biçimi ve hazır modellerle aynı arayüz (EsticreteRegressor)
-│   ├── duration/       süre: özellikler (12), model (Lasso), kesilme analizi, değerlendirme
+│   ├── duration/       süre: özellikler (6), model (Lasso), kesilme analizi, değerlendirme
 │   ├── completion/     tamamlama: kat, daire, arsa, blok; alan başına iki Lasso (yazılan alanlarla / yalnız kapalı alan)
 │   ├── zoning.py       parsel ve imar: yapı sınırları, denetim, öneriler (PAİY maddeleriyle)
 │   ├── nlp/            metin ayrıştırıcı: normalizasyon, il bulucu, alan çıkarıcılar, ölçüm
 │   ├── drawing/        çizim: DXF okuyucu (reader), ölçüm (measure), daire modülleri ve kat düzenleri (modules, layout), DXF yazıcı (writer), plan alternatifleri (generator), mevzuat ön kontrolü (check), servis akışı (service)
-│   ├── regions.py      il → bölge (süre ve tamamlama modellerinin girdisi; maliyet bölgeden bağımsız)
+│   ├── regions.py      il → bölge (yalnız tamamlama modelinin girdisi; süre ve maliyet bölgeden bağımsız)
 │   ├── cost/           katalog, güvenli formül değerleyici, miktar motoru (+ girdi denetimi), fiyat (+ TÜİK taşıma), maliyet (+ Türk referans bandı)
 │   └── api/            FastAPI uygulaması ve istek / yanıt şemaları
 ├── training/           eğitim betikleri (model + model kartı üretir), paketleme, eşitlik denetimi
-├── experiments/        ölçüm ve karşılaştırma deneyleri (tek kıyas girişi: kiyas.py)
+├── experiments/        ürün dışı kıyas, ölçüm ve deneme betikleri (liste: experiments/README.md)
 ├── run_all.py          bütün işleri sırayla çalıştırır (raporlar data/outputs/raporlar/)
 ├── tests/              pytest
 ├── openapi.json        API sözleşmesi (C# istemcisi bundan üretilir)
@@ -66,10 +82,10 @@ uv run ruff check .     # kod denetimi
 ```bash
 uv run python training/train_all.py               # hepsi: beton/demir, süre, tamamlama, maliyet bandı, sonra .ckpt paketi
 uv run python training/train_all.py --esitlik b6  # aynı + eşitlik denetimi (görüntü data/outputs/esitlik/b6); fark → çıkış kodu 1
-uv run python training/train_quantity.py          # models/quantity_v1.json + kart (beton/demir; sentetik veri data/inputs/sentetik_beton_demir.csv)
-uv run python training/train_duration.py          # models/duration_v4.json + duration_v4.md
-uv run python training/train_completion.py        # models/completion_v4.ckpt + kart (kat, daire, arsa, blok; ≈ 10 dk)
-uv run python training/train_cost_band.py         # models/cost_band_v4.json + kart (projeye özel maliyet bandı, Lasso; önce tamamlama)
+uv run python training/train_quantity.py          # models/quantity_v3.json + kart (beton/demir; sentetik veri data/inputs/sentetik_beton_demir.csv)
+uv run python training/train_duration.py          # models/duration_v5.json + duration_v5.md
+uv run python training/train_completion.py        # models/completion_v4.json + kart (kat, daire, arsa, blok; ≈ 10 dk)
+uv run python training/train_cost_band.py         # models/cost_band_v6.json + kart (projeye özel maliyet bandı, Lasso; önce tamamlama)
 uv run python training/pack_checkpoint.py         # yalnız paketleme: models/engine/esticrete-regressor-v1-<tarih>.ckpt (train_all son adımı)
 uv run python training/esitlik_denetimi.py al <ad>   # anlık görüntü; karsilastir <a> [<b>], ckpt
 uv run python experiments/maliyet.py --alan 12000 --il Antalya --kat 8 --daire 96 --blok 3 --bodrum 1   # maliyeti terminalde dene
@@ -80,8 +96,7 @@ uv run python experiments/duration_ladder.py      # referanslar ve modellerin ka
 uv run python experiments/kiyas.py urun sure      # ürün yöntem kıyası (sure | bant | tamamlama | miktar), il gruplu 5 × 3
 uv run python experiments/kiyas.py kendi ayarli   # kendi modelimizin denemeleri (kayip | ayarli | sentetik); bütçe dolunca kaldığı yerden sürer
 uv run --with catboost --with xgboost python experiments/kiyas.py kendi boosting sure bant   # CatBoost ve XGBoost kıyası (ürün bağımlılığı değil)
-uv run --with tabpfn --with tabicl python experiments/kiyas.py hazir calistir   # hazır modeller (TabPFN, TabICL); sonra: hazir birlestir
-uv run python experiments/kiyas.py doldurma olc   # doldurma deneyi; tabloya: deney_* sütunları
+uv run python experiments/kiyas.py doldurma olc   # doldurma deneyi; tabloya: doldurulmuş tabloyu outputs'a yazar
 uv run python experiments/kiyas.py genel [--kural 1se] tamamlama # genel tablo regresörü ürünle aynı doğrulamada (sure | bant | tamamlama | tamamlama-alan | miktar)
 uv run python run_all.py --quick                  # bütün işler, uzun deneyler hariç; raporlar data/outputs/raporlar/
 uv run python experiments/nlp_measure.py --fields # ayrıştırıcının ölçümü (data/nlp gerekir)
@@ -124,7 +139,7 @@ Maliyet merdiveni (`/v1/cost/estimate` ve `/v1/estimate`): doğrudan yapım (kal
 
 | Alan | Varsayılan | Ne yapar |
 |---|---|---|
-| `marketCalibration` | `false` | `true` / `"v1"`: kalite katsayısı (`models/market_v1.json`; ekonomik ×1,000, standart ×1,163, lüks ×1,310) ve piyasa bandı (`market.bandTl`, yayınların %25–%75'i). |
+| `marketCalibration` | `true` | `true` / `"v1"`: kalite katsayısı (`models/market_v1.json`; ekonomik ×1,000, standart ×1,162, lüks ×1,309) ve piyasa bandı (`market.bandTl`, yayınların %25–%75'i). |
 | `marketFactor` | 1,0 | Firmanın kendi katsayısı (kalibrasyonla çarpılır) |
 | `userPrices` | — | Kalem kodu → firma birim fiyatı |
 | `includeAdmin` | `true` | Yapı denetim (yönetmelik m.26), proje bedelleri, belediye harcı |

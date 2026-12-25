@@ -12,7 +12,7 @@ from esticrete_ai.settings import get_settings
 
 
 def main():
-    model = DurationModel.load(get_settings().models_dir / "duration_v4.json")
+    model = DurationModel.load(get_settings().models_dir / "duration_v5.json")
     x = bolumler.duration_data()[1][list(model.features)].astype(float)
     x = x.fillna(dict(zip(model.features, model.fill_values, strict=True)))
     means = np.array(model.means)

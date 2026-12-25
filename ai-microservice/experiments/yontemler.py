@@ -4,10 +4,7 @@ Hepsi log hedefte eğitilir ve log tahmin verir (`esticrete_ai.validation.run_me
   MODELS                 ürün kıyası (`kiyas.py urun`): dokuz klasik regresyon yöntemi
   LOSS, TUNED, SYNTH     kendi modelimizi iyileştirme denemeleri (`kiyas.py kendi kayip|ayarli|sentetik`)
   BOOSTING               CatBoost ve XGBoost, sabit ve iç doğrulamayla ayarlı (`kiyas.py kendi boosting`)
-  HAZIR, HAZIR_MIKTAR    hazır modeller (TabPFN-2, TabICL v2) ve klasik referanslar (`kiyas.py hazir`)
 catboost ve xgboost ürün bağımlılığı değildir; yalnız `uv run --with catboost --with xgboost` ile yüklenir.
-torch, tabpfn, tabicl ürün bağımlılığı değildir; hazır modeller yalnız `uv run --with tabpfn --with tabicl` ile
-ve yerel ağırlıktan (models/experiment/, repo dışı) yüklenir.
 """
 
 import numpy as np
@@ -29,8 +26,6 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 from sklearn.svm import SVR
 from sklearn.tree import DecisionTreeRegressor
-
-from esticrete_ai.settings import get_settings
 
 # --- Ürün kıyası -------------------------------------------------------------------------------------------------
 
@@ -265,38 +260,3 @@ KENDI_BASLIK = {"kayip": "(a) Kayıp fonksiyonu", "ayarli": "(b) Ayarlı doğrus
                 "boosting": "(e) CatBoost ve XGBoost"}  # fmt: skip
 
 
-# --- Hazır modeller ---------------------------------------------------------------------------------------------
-
-HAZIR_DIR = get_settings().models_dir / "experiment"
-TABPFN_CKPT = HAZIR_DIR / "tabpfn-v2-regressor.ckpt"
-TABICL_CKPT = HAZIR_DIR / "tabicl-regressor-v2-20260212.ckpt"
-
-
-def tabpfn():
-    from tabpfn import TabPFNRegressor
-
-    return TabPFNRegressor(
-        model_path=str(TABPFN_CKPT), device="cpu", random_state=0, ignore_pretraining_limits=True
-    )
-
-
-def tabicl():
-    from tabicl import TabICLRegressor
-
-    return TabICLRegressor(
-        model_path=str(TABICL_CKPT), allow_auto_download=False, device="cpu", random_state=0
-    )
-
-
-HAZIR = {
-    "Genel medyan": None,
-    "Lasso (ürün)": MODELS["Lasso (L1)"],
-    "Random Forest (klasik)": MODELS["Random Forest"],
-    "Gradient boosting (klasik)": MODELS["Gradient boosting"],
-    "TabPFN-2 (hazır)": tabpfn,
-    "TabICL v2 (hazır)": tabicl,
-}
-# Miktarda ürün log hedefte Lasso değil, ham hedefte doğrusal regresyon (quantity_v1); en yakın satır OLS
-HAZIR_MIKTAR = {"Genel medyan": None, "Doğrusal (OLS, ürüne en yakın)": MODELS["Doğrusal (OLS)"],
-                **{k: v for k, v in HAZIR.items() if k not in ("Genel medyan", "Lasso (ürün)")}}  # fmt: skip
-HAZIR_EGITILEN = [k for k, v in HAZIR.items() if v is not None]

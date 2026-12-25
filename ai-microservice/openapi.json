@@ -1635,8 +1635,8 @@
               }
             ],
             "title": "Marketcalibration",
-            "description": "Kapalı (false); piyasa kaynakları katsayısı ve bandı (true veya v1: 16 internet yayınının m² ortancası). Tarihsel bant değişmez.",
-            "default": false
+            "description": "Açık (varsayılan): piyasa yayınlarının m² ortancasına göre katsayı ve piyasa bandı. false: resmî ÇŞB fiyat düzeyi ve tarihsel referans bandı.",
+            "default": true
           },
           "includeItems": {
             "type": "boolean",
@@ -1822,7 +1822,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tarihsel referans (2019–21), %10–%90. Bant dosyası yoksa boş"
+            "description": "Tarihsel referans (2019–21), %10–%90. Piyasa bandı (market.bandTl) varken ya da bant dosyası yoksa boş"
           },
           "tlPerM2": {
             "anyOf": [
@@ -2448,7 +2448,7 @@
           },
           "region": {
             "$ref": "#/components/schemas/Region",
-            "description": "Coğrafi bölge"
+            "description": "Coğrafi bölge; yalnız boş daire ya da blok sayısını tamamlamak için"
           },
           "startQuarter": {
             "anyOf": [
@@ -2634,7 +2634,7 @@
           "key": {
             "type": "string",
             "title": "Key",
-            "description": "area, units, blocks, region, ownership ya da amenities"
+            "description": "area, units, blocks, ownership ya da amenities"
           },
           "label": {
             "type": "string",
@@ -2790,8 +2790,8 @@
               }
             ],
             "title": "Marketcalibration",
-            "description": "Kapalı (false); piyasa kaynakları katsayısı ve bandı (true veya v1: 16 internet yayınının m² ortancası). Tarihsel bant değişmez.",
-            "default": false
+            "description": "Açık (varsayılan): piyasa yayınlarının m² ortancasına göre katsayı ve piyasa bandı. false: resmî ÇŞB fiyat düzeyi ve tarihsel referans bandı.",
+            "default": true
           },
           "includeItems": {
             "type": "boolean",
@@ -2859,7 +2859,7 @@
             "maxLength": 40,
             "minLength": 2,
             "title": "Province",
-            "description": "İl; bölgeye çevrilir (tamamlama ve süre için). Maliyet ulusaldır"
+            "description": "İl; bölgeye çevrilir (yalnız eksik alanları tamamlamak için). Maliyet ve süre ulusaldır"
           },
           "floorCount": {
             "anyOf": [

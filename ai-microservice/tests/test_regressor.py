@@ -168,16 +168,16 @@ def test_task_registry_is_consistent():
 
     assert len(TASKS) == len(TASKS_BY_NAME) == 12
     assert [m.version for m in PRODUCT_MODELS] == [
-        "quantity_v2",
-        "duration_v4",
+        "quantity_v3",
+        "duration_v5",
         "completion_v4",
         "cost_band_v6",
     ]
     assert {(completion_task(t, k).field, completion_task(t, k).variant) for t in TARGETS for k in KINDS} == {
         (t, k) for t in TARGETS for k in KINDS
     }
-    assert S.duration_model.name == "duration_v4.json" and S.cost_band_model.name == "cost_band_v6.json"
-    assert S.completion_model.name == "completion_v4.json" and S.quantity_model.name == "quantity_v2.json"
+    assert S.duration_model.name == "duration_v5.json" and S.cost_band_model.name == "cost_band_v6.json"
+    assert S.completion_model.name == "completion_v4.json" and S.quantity_model.name == "quantity_v3.json"
     recipes = [completion_task(t, k).recipe for t in TARGETS for k in KINDS]
     assert recipes.count("lasso") == 4 and recipes.count("linear") == 4  # hepsi Lasso, orman yok
     assert "auto" not in recipes
@@ -361,14 +361,14 @@ def test_product_package_serves_same_models(tmp_path):
     from esticrete_ai.duration.model import DurationModel
     from tests.test_api import model_dir
 
-    for name in ("duration_v4.json", "completion_v4.json"):
+    for name in ("duration_v5.json", "completion_v4.json"):
         shutil.copy(model_dir() / name, tmp_path / name)
     old = products.pack(tmp_path, date(2026, 1, 1))
     new = products.pack(tmp_path, date(2026, 12, 9))
     assert products.latest(tmp_path) == new != old
     duration, completion = products.load_duration(new), products.load_completion(new)
     assert isinstance(duration, DurationModel) and products.load_band(new) is None
-    assert duration == DurationModel.load(tmp_path / "duration_v4.json")
+    assert duration == DurationModel.load(tmp_path / "duration_v5.json")
     own = CompletionModel.load(tmp_path / "completion_v4.json")
     assert completion.metadata == own.metadata and completion.version == "completion_test"
     frame = pd.DataFrame({
@@ -390,7 +390,7 @@ def test_product_package_has_only_lasso_tasks(tmp_path):
     from esticrete_ai.regressor import read_checkpoint
     from tests.test_api import model_dir
 
-    for name in ("duration_v4.json", "completion_v4.json"):
+    for name in ("duration_v5.json", "completion_v4.json"):
         shutil.copy(model_dir() / name, tmp_path / name)
     package = products.pack(tmp_path)
     config, tasks = read_checkpoint(package)

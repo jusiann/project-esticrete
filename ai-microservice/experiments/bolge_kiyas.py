@@ -1,7 +1,7 @@
 """Kıyas tablosu: (A) Mavişehir (10.500 m²) aynı özelliklerle 7 bölgede, (B) aynı proje üç kalitede,
-(C) prototipteki bütün projeler. Maliyet USD/m² (fiyat ayının TCMB kuru), süre `duration_v4` modelinden (çeyrek).
+(C) prototipteki bütün projeler. Maliyet USD/m² (fiyat ayının TCMB kuru), süre `duration_v5` modelinden (çeyrek).
 
-Maliyet motoru ulusaldır: bölge yalnız süreyi değiştirir. Bölge maliyet farkı istenirse kullanıcı piyasa katsayısıyla girer.
+Maliyet ve süre ulusaldır (duration_v5): (A) tablosunda bölge sonucu değiştirmez. Bölge maliyet farkı istenirse kullanıcı piyasa katsayısıyla girer.
 
 Çalıştırma (ai-microservice klasöründe):
     uv run python experiments/bolge_kiyas.py            # tablolar terminale, CSV data/outputs/raporlar/bolge-kiyas.csv
@@ -41,7 +41,7 @@ def row(p: dict, region: str, duration: DurationModel | None, scenario: str = ""
     u, ph, direct = m["usd"], m["asamalar"], m["dogrudan"]["orta"]
     est = m["kirilim_tahmini"]
     d = (
-        duration.predict_one(p["area"], units, blocks, region, amenities=tuple(p.get("features", [])))
+        duration.predict_one(p["area"], units, blocks, amenities=tuple(p.get("features", [])))
         if duration
         else None
     )

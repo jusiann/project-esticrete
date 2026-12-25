@@ -7,7 +7,7 @@ v6 (2026-12-10): yüksek yapılarda kaynaklı kalem eklemeleri (`mevzuat2026` + 
 santrali, `T06` yük asansörü durak ölçeklemesi, `G07` kule vinç) sonrasında aynı 626 kesilmesiz kohortta yeniden kalibre
 edildi.
 v5 (2026-12-09): maliyet motorunda tam kapsamlı kaliteye bağlı kalemlere %70 ÇŞB tabanı (`prices.py`), bodrum çevre
-perdeli beton / demir modeli (`quantity_v2`) ve `FIRE_ITEMS = ("T09",)` ile yeniden kalibre edildi.
+perdeli beton / demir modeli (`quantity_v3`) ve `FIRE_ITEMS = ("T09",)` ile yeniden kalibre edildi.
 Yöntem (v4'ten beri): oran = YapıRadar referansı ÷ motorun doğrudan maliyet tahmini. Ortak çekirdekle (log hedefte
 Lasso, `loglinear.py`) oran projenin girdilerinden (alan, kat, blok, daire başına alan) tahmin edilir; %80 bant
 artıkların %10 ve %90 dilimi. Bölge girmez (maliyet ulusal). v3'te bant herkese aynı iki sayıydı (oranların %10 ve
@@ -42,14 +42,13 @@ def features(p):
 
 def write_training_columns(p, point, ratio) -> None:
     """Bandın eğitim sütunlarını YapıRadar tek tablosuna yazar (data/inputs/yapiradar_projeler.csv; yerel, repo dışı):
-    kohort projelerinde motora giren kat ve daire (kayıtlı ya da tamamlama modelinden), motorun doğrudan maliyeti ve oran.
-    Bedel ve dönüşüm sütunları tabloyu kuran `training/build_inputs.py`'dendir."""
+    kohort projelerinde motora giren kat ve daire (kayıtlı ya da tamamlama modelinden) ve oran (referans ÷ motorun
+    doğrudan maliyeti). Diğer sütunlar tabloyu kuran `training/build_inputs.py`'dendir."""
     path = get_settings().projects_csv
     table = pd.read_csv(path, sep=";", dtype=str, keep_default_na=False)
     cols = {
         "bant_kat": p["floors_used"],
         "bant_daire": p["units_used"],
-        "motor_dogrudan_tl": point.round(0),
         "oran": ratio.round(4),
     }
     index = table.index[table["proje_id"].astype(int).isin(p["project_id"])]
@@ -59,7 +58,7 @@ def write_training_columns(p, point, ratio) -> None:
         table.loc[index, name] = [
             str(values.iloc[k] if hasattr(values, "iloc") else values[k]) for k in order
         ]
-    table.to_csv(path, sep=";", index=False, encoding="utf-8")
+    table.to_csv(path, sep=";", index=False, encoding="utf-8", lineterminator="\n")
     print(f"yazıldı: {path.name} bant sütunları ({len(index)} proje)")
 
 
@@ -162,7 +161,7 @@ def main() -> None:
         "- Yüksek binalarda (IV-A ve IV-B sınıfları) motorun doğrudan maliyeti ÇŞB Tebliği birim maliyetinin altında kalır; "
         "kaynaklı yüksek yapı eklemeleri (`O01`, `T21`, `T22`, `T23`, `T06` durak ölçeği, `G07`) uygulansa da acil durum "
         "asansörü (`TS EN 81-72` fark bedeli — ÇŞB 2026-10'da ayrı poz yok), iksa / derin kazı (`bodrum ≥ 2`, metraj "
-        "kaynağı yok), TBDY 2018 sonrası yüksek yapı beton/demir artışı (`quantity_v2` TBDY 2018 öncesi `turkel2016` "
+        "kaynağı yok), TBDY 2018 sonrası yüksek yapı beton/demir artışı (`quantity_v3` TBDY 2018 öncesi `turkel2016` "
         "verisine dayanır), adresli yangın algılama dedektörleri (`T23` yalnız santral; dedektör adedi için `TS CEN/TS "
         "54-14` kaynakçaya dahil değil) ve şantiye genel gideri (tebliğdeki %15 genel gider payının içinde sayılır) "
         "kapsam dışıdır; bu makas belgelenmiş sınırdır.",

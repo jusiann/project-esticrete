@@ -62,7 +62,7 @@ class Catalog:
 
     @property
     def slopes(self) -> dict[str, float]:
-        """Beton ve demir kat + bodrum perde eğimleri; parametre tablosundan (`quantity_v2`: Türkel 2016 + Ayyarkın 2023)."""
+        """Beton ve demir kat + bodrum perde eğimleri; parametre tablosundan (`quantity_v3`: Türkel 2016 + Ayyarkın 2023)."""
         a = self.group("varsayim")
         return {
             "beton_egim": a["beton_kat_egimi"],

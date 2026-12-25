@@ -16,7 +16,7 @@ Tarif (`loglinear.py`): eksik hücre eğitim medyanıyla, ölçekleme, Lasso (L1
 kantilleri. Genel tabloda (`fit`) önce `tabular.TableEncoder`: metin / kategori sütunları one-hot, sayıya
 çevrilebilen metin sayı, ad / kimlik gibi çok değerli metin ve tarih sütunları açık hatayla reddedilir. Hedef
 pozitifse log alınır, değilse (sıfır ya da eksi değer varsa) ölçeklenmiş ham hedef öğrenilir (`target="auto" |
-"log" | "raw"`). Miktar görevleri (beton, demir) kat adedi ve bodrum perde yüzeyine doğrusaldır (quantity_v2).
+"log" | "raw"`). Miktar görevleri (beton, demir) kat adedi ve bodrum perde yüzeyine doğrusaldır (quantity_v3).
 
 .ckpt biçimi: ZIP kapsayıcı (numpy .npz yapısı, pickle yok). `config` dizisi UTF-8 JSON (sürüm, tarif, görev
 listesi, özellik adları, aralıklar, eğitim özeti); her görevin sayıları `<görev>/<ad>` dizileri.

@@ -125,7 +125,6 @@ def plan_alternatives(
     units: int | None,
     land_m2: float | None,
     province: str,
-    region: str,
     quality: str,
     zoning: Zoning | None,
     duration_model,
@@ -163,7 +162,7 @@ def plan_alternatives(
             if land_m2:
                 inputs["arsa_m2"] = land_m2
             dur = duration_model.predict_one(gross_area_m2=q["gross_area_m2"], unit_count=q["unit_count"], block_count=blocks,
-                                             region=region, ownership=ownership, amenities=tuple(amenities)) if duration_model else None  # fmt: skip
+                                             ownership=ownership, amenities=tuple(amenities)) if duration_model else None  # fmt: skip
             zoning_warnings, fits = [], None
             if zoning is not None and not zoning.empty():
                 try:

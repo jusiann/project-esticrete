@@ -5,8 +5,6 @@ import pytest
 from esticrete_ai.duration.features import build_features
 from esticrete_ai.duration.model import DurationModel, lasso_pipeline, shapley_quarters, train_duration_model
 
-REGIONS = ["Marmara", "Ege", "Akdeniz", "Karadeniz"]
-
 
 @pytest.fixture
 def synthetic():
@@ -19,7 +17,6 @@ def synthetic():
             "gross_area_m2": area,
             "unit_count": np.where(rng.random(n) < 0.05, np.nan, np.round(area / 120)),
             "block_count": rng.integers(1, 5, n).astype(float),
-            "region": rng.choice(REGIONS, n),
             "province": rng.integers(0, 25, n).astype(str),
             "start_quarter": rng.integers(1, 5, n),
             "ownership": "private",
@@ -53,12 +50,12 @@ def test_save_load_roundtrip(tmp_path, synthetic):
 
 def test_predict_one_is_ordered_and_grows_with_area(synthetic):
     model = train_duration_model(*synthetic)
-    small = model.predict_one(2000, 16, 1, "Ege")
-    large = model.predict_one(60000, 500, 4, "Ege")
+    small = model.predict_one(2000, 16, 1)
+    large = model.predict_one(60000, 500, 4)
     for e in (small, large):
         assert e.interval_80[0] <= e.interval_50[0] <= e.quarters <= e.interval_50[1] <= e.interval_80[1]
     assert large.quarters > small.quarters
-    assert model.predict_one(2000, None, None, "Ege", 2).quarters >= 1  # eksik girdi doldurulur
+    assert model.predict_one(2000, None, None).quarters >= 1  # eksik girdi doldurulur
 
 
 def test_shapley_quarters_split_the_difference_exactly():

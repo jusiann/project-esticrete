@@ -24,8 +24,9 @@ def test_training_window_count_matches_problem_card():
     assert len(training_window(load_projects())) == 851
 
 
-def test_no_rows_dropped_from_full_table():
-    assert len(load_projects(residential_only=False)) == 2100
+def test_training_table_holds_only_residential_rows():
+    """Eğitim tablosunda konut dışı satır yoktur; ham tablo documents/data/input/yapiradar/ altındadır."""
+    assert len(load_projects(residential_only=False)) == 1569
 
 
 def test_features_load():

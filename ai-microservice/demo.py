@@ -90,7 +90,7 @@ def main() -> None:
     # 3) Süre (duration/model.py)
     title("3. SÜRE  [duration/model.py]")
     duration = DurationModel.load(settings.duration_model).predict_one(
-        gross_area_m2=area, unit_count=units, block_count=blocks, region=region
+        gross_area_m2=area, unit_count=units, block_count=blocks
     )
     end = year * 4 + (quarter - 1) + duration.quarters
     print(f"  Tahmin        {duration.quarters} çeyrek ({duration.quarters * 3} ay)")
@@ -104,13 +104,18 @@ def main() -> None:
                "kat_sayisi": floors, "kalite": "standart", "ozellikler": slots.get("ozellikler", [])}  # fmt: skip
     if filled.get("land_area_m2"):
         project["arsa_m2"] = filled["land_area_m2"]
-    result = estimate(project, price_month=args.fiyat_ayi)
+    result = estimate(project, price_month=args.fiyat_ayi, market_calibration=True)
     m = result["maliyet"]
     print(f"  Doğrudan maliyet (orta)  {tl(m['dogrudan']['orta'])}   ({tl(m['tl_m2'])}/m²)")
     print(
         f"  Uç durum (alt–üst)       {tl(m['dogrudan']['alt'])} – {tl(m['dogrudan']['ust'])}   (kalem sınırları toplamı; olasılık aralığı DEĞİL)"
     )
-    band = m["turk_bandi"]
+    market = m.get("piyasa") or {}
+    band = None if market.get("bant_tl") else m["turk_bandi"]
+    if market.get("bant_tl"):
+        low, high = market["bant_tl"]
+        print(f"  Toplam (KDV hariç)       {tl(m['toplam']['orta'])}")
+        print(f"  Piyasa bandı             {tl(low)} – {tl(high)}   (yayınların %25–%75 dilimi)")
     if band:
         print(f"  Türk referans bandı      {tl(band['dogrudan']['alt'])} – {tl(band['dogrudan']['ust'])}   "
               f"(görülmemiş il kapsaması {band['kapsama_gorulmemis_il']:.2f})")  # fmt: skip

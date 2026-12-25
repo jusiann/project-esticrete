@@ -69,6 +69,12 @@ def main():
     for name, by in (("tahmine göre", mean), ("gerçeğe göre", y)):
         q = pd.qcut(pd.Series(by).rank(method="first"), 3, labels=False)
         lines.append(f"   {name:<18}" + "   ".join(f"{y[q == i].mean():.2f} / {mean[q == i].mean():.2f}" for i in range(3)))  # fmt: skip
+    # Tahmine göre 10 eşit grup: yalnız toplu değerler (yedek slayt grafiği)
+    q = pd.qcut(pd.Series(mean).rank(method="first"), 10, labels=False)
+    lines += ["", "4b. Tahmine göre 10 grup (tahmin / gerçek ortalaması, gerçeğin %25 – %75'i)"]
+    for i in range(10):
+        low, high = np.percentile(y[q == i], [25, 75])
+        lines.append(f"   grup {i + 1:<4}{mean[q == i].mean():.2f} / {y[q == i].mean():.2f}   {low:.2f} – {high:.2f}")
     known = d["floor_count"].notna().to_numpy()
     xk, yk, gk = x[known].reset_index(drop=True), y[known], groups[known].reset_index(drop=True)
     with_floors = xk.assign(log_floors=np.log(d["floor_count"][known].to_numpy()))

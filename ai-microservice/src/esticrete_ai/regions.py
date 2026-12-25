@@ -1,4 +1,4 @@
-"""İl → coğrafi bölge (81 il, 7 bölge). Maliyet bölgeden bağımsızdır; bölge süre ve kat modellerinin girdisidir."""
+"""İl → coğrafi bölge (81 il, 7 bölge). Maliyet bölgeden bağımsızdır; bölge yalnız tamamlama modelinin girdisidir."""
 
 from esticrete_ai.nlp.normalize import fold
 

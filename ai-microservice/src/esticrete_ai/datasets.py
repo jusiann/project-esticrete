@@ -84,7 +84,7 @@ def band_projects() -> pd.DataFrame:
     return fill_missing(p.reset_index(drop=True), CompletionModel.load(settings.completion_model))
 
 
-# --- Miktar: sentetik beton / demir verisi (quantity_v1 / quantity_v2) ------------------------------------
+# --- Miktar: sentetik beton / demir verisi (quantity_v1 / quantity_v3) ------------------------------------
 
 AYY = {
     "kat": 4,
@@ -97,6 +97,10 @@ TRAIN_SEEDS = 40  # tohum 0–39 eğitim, 40–49 sentetik test
 UNITS = QUANTITY_UNITS
 SHAPE_FACTOR = 1.15  # kalem_parametre.csv sekil_katsayisi (çizim kataloğu 9 plan medyanı)
 FLOOR_HEIGHT = 3.0  # kalem_parametre.csv kat_yuksekligi_m
+# quantity_v3: 3–8 katlı sentetik projede sapmanın ölçeği. 15 kat ve altındaki 9 gerçek binanın göreli
+# sapması, 65 binanınkinin beton 0,52, demir 0,50 katıdır (standart sapma). FULL_SHARE payı tam sapmayı
+# korur (nadir değerler).
+LOW_SPREAD, FULL_SHARE = 0.5, 0.1
 
 
 def ols(x, y):
@@ -161,11 +165,13 @@ def generate_v2(
     shape: float = SHAPE_FACTOR,
     floor_h: float = FLOOR_HEIGHT,
 ) -> pd.DataFrame:
-    """Bir tohumun N sentetik projesi (quantity_v2: kat adedi + bodrum çevre perde yüzeyi):
+    """Bir tohumun N sentetik projesi (quantity_v3: kat adedi + bodrum çevre perde yüzeyi):
     yarısı 3–8 kat (bodrum ∈ {0, 1, 2}, taban 250–700 m² → katalog perde yüzeyi), yarısı Türkel'in
     (kat_toplam, perde_yuzey) dağılımından. Ortalama yüzey Ayyarkın (4 kat, bodrumsuz) noktasından başlar:
     anchor + b_kat × max(0, kat − 4) + b_perde × perde_yuzey; Türkel binalarının gerçek göreli sapmaları
-    (aynı binadan beton ve demir birlikte) eklenir."""
+    (aynı binadan beton ve demir birlikte) eklenir. 3–8 katta sapmanın ortalama çevresindeki
+    kısmı LOW_SPREAD ile daraltılır,
+    FULL_SHARE kadarı tam bırakılır; ortalama sapma, yani beklenen miktar değişmez."""
     k_t = t.kat_toplam.to_numpy(float)
     p_t = turkel_perde_yuzey(t, shape=shape, floor_h=floor_h)
     is_low = rng.random(N) < 0.5
@@ -178,11 +184,12 @@ def generate_v2(
     k = np.where(is_low, k_low, k_t[ti])
     p = np.where(is_low, p_low, p_t[ti])
     ri = rng.integers(0, len(t), N)  # sapmanın alındığı Türkel binası (beton ve demir birlikte)
+    scale = np.where(is_low & (rng.random(N) >= FULL_SHARE), LOW_SPREAD, 1.0)
     segment = np.where(~is_low, "turkel", np.where(k < AYY["kat"], "ayyarkin", "ayyarkin-turkel gecisi"))
     out = {"kat": k, "perde_yuzey": p, "egri": segment, "artik_bina": t.bina.to_numpy()[ri]}
     for name, (anchor, bk, bp, rel) in fits.items():
         mean = anchor + bk * np.maximum(0.0, k - AYY["kat"]) + bp * p
-        out[name] = mean * (1.0 + rel[ri])
+        out[name] = mean * (1.0 + rel.mean() + scale * (rel[ri] - rel.mean()))
     return pd.DataFrame(out)
 
 

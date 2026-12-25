@@ -18,7 +18,7 @@ Aşamalar (`_phases`): Temel ve altyapı, Kaba yapı (karkas, duvar, çatı), İ
 temel su yalıtımı tümüyle temeldir; beton, demir ve kalıbın temel payı radye hacminden gelir: taban alanı × radye kalınlığı,
 kalınlık = 0,56 + 0,0355 × toplam kat (Türkel 2016'daki 65 binada kendi ölçümümüz). Demirin temel payı betonunkiyle aynı
 alınır (ortalama donatı yoğunluğu varsayımı); kalıbın temel payı radye kenar kalıbıdır (çevre × kalınlık). Beton ve demirin
-m² başına miktarı quantity_v2'den gelir (`training/train_quantity.py`, kat adedi + bodrum çevre perde yüzeyi, doğrusal regresyon).
+m² başına miktarı quantity_v3'den gelir (`training/train_quantity.py`, kat adedi + bodrum çevre perde yüzeyi, doğrusal regresyon).
 
 Malzeme / işçilik: her kalemin orta tutarı `catalog/kalem_iscilik_payi.csv`'deki paya göre malzeme, işçilik ve birleşik
 (kaynağı ayırmayan anahtar teslim fiyat) diye bölünür; pay fiyatın geldiği yola (ÇŞB poz paketi ya da sistem fiyatı) göre
@@ -565,8 +565,8 @@ def estimate(
             calibration["bant_tl"] = [direct["orta"] * k * band_factor + extra for k in (lo, hi)]
         warnings.append(
             f"piyasa kalibrasyonu ({calibration['surum']}) uygulandı: {project['kalite']} × {cal:.3f}, hedef "
-            f"{calibration['hedef_tl_m2']:,.0f} TL/m² KDV dahil ({calibration['kaynak']}); referans bandı kalibre "
-            "edilmemiş motor düzeyindedir"
+            f"{calibration['hedef_tl_m2']:,.0f} TL/m² KDV dahil ({calibration['kaynak']}); piyasa bandı yayınların "
+            "%25–%75 dilimidir"
         )
     if market_factor != 1.0:
         warnings.append(

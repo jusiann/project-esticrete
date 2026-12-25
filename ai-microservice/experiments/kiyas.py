@@ -1,4 +1,4 @@
-"""Tek kıyas girişi: ürün modellerinin yöntem kıyası, kendi modelimizin denemeleri, hazır modeller, doldurma.
+"""Tek kıyas girişi: ürün modellerinin yöntem kıyası, kendi modelimizin denemeleri, doldurma.
 
 Ürünü değiştirmez, yalnız ölçer. Doğrulama ürünle aynı (`esticrete_ai.validation`: il gruplu 5 kat × 3 tekrar,
 test illeri eğitimde yok; miktarda Türkel projesi dışarıda). Bölümlerin verisi ve tabloları `bolumler.py`'de,
@@ -10,8 +10,6 @@ yöntem listeleri `yontemler.py`'de.
         → data/outputs/raporlar/kendi-model-deneyleri/<kısım>-<bölüm>.md
         Hesap (yöntem × tekrar) parçalara bölünür (_parcalar/); süre bütçesi (BUDGET sn, varsayılan 150) dolunca
         durur, aynı komut kaldığı yerden sürer. boosting için: uv run --with catboost --with xgboost python ...
-    uv run --with tabpfn --with tabicl python experiments/kiyas.py hazir {calistir [--butce SN] [--yalniz METİN]|birlestir}
-        → data/outputs/raporlar/hazir-model-kiyasi/ozet.md (ayrıntı: kiyas_hazir.py)
     uv run python experiments/kiyas.py doldurma {olc|tabloya}
         → data/outputs/raporlar/doldurma-deneyi/ozet.md (ayrıntı: kiyas_doldurma.py)
     uv run python experiments/kiyas.py tamamlama-tarif {lasso|linear|auto|rapor}
@@ -92,10 +90,6 @@ def main() -> None:
         urun(args[0])
     elif mode == "kendi":
         kendi(args[0], args[1:] or ["sure", "bant", "tamamlama"])
-    elif mode == "hazir":
-        import kiyas_hazir
-
-        kiyas_hazir.main(args)
     elif mode == "doldurma":
         import kiyas_doldurma
 

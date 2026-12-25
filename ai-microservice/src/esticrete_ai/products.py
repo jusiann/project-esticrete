@@ -2,7 +2,7 @@
 
 Kural: her ürün modeli `models/<sürüm>.json` + kart (`.md`); `.ckpt` yalnız dağıtım paketidir. `pack` dört
 JSON'u tek `.ckpt`'de toplar (görev adları ve sırası `tasks.py`); servis süre,
-bant ve tamamlamayı yalnız bu paketten yükler. Miktar (`quantity_v2`) pakette görev olarak durur, ama maliyet
+bant ve tamamlamayı yalnız bu paketten yükler. Miktar (`quantity_v3`) pakette görev olarak durur, ama maliyet
 motoruna katalog formülüyle girer (`data/inputs/katalog/kalem_parametre.csv`), servis onu modelden okumaz.
 """
 

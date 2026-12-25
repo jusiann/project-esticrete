@@ -4,8 +4,8 @@
   olc      Süre ve maliyet bandı için eğitim kümesi seçenekleri, ürünle aynı doğrulamada (il gruplu 5 kat × 3 tekrar).
            Test her zaman yalnız kohort projeleridir (ürünün ölçüldüğü küme); kohort dışı satırlar yalnız eğitime eklenir
            ve test illerinden gelenler o katta atılır. Çıktı: data/outputs/raporlar/doldurma-deneyi/ozet.md
-  tabloya  Konut projelerinin (1.569) doldurulmuş değerlerini YapıRadar tek tablosuna deney_* sütunları olarak yazar
-           (data/inputs/yapiradar_projeler.csv; ham sütunlar ve ürünün okuduğu sütunlar değişmez). Konut dışı satırlar boş.
+  tabloya  Konut projelerinin (1.569) doldurulmuş değerlerini proje başına bir satırlık çıktıya deney_* sütunları olarak yazar
+           (data/outputs/raporlar/doldurma-deneyi/konut-doldurulmus.csv; eğitim tablosu değişmez).
 
     uv run python experiments/kiyas.py doldurma olc
     uv run python experiments/kiyas.py doldurma tabloya
@@ -124,7 +124,7 @@ def duration_part(p, amen) -> str:
         return xn[m], np.maximum(1, np.round(np.exp(base.predict_log(xn[m])))), gn[m]
 
     extras = {
-        "Yalnız kohort (ürün, duration_v4)": lambda tp, base: None,
+        "Yalnız kohort (ürün, duration_v5)": lambda tp, base: None,
         "+ kohort dışı, gözlenen süre (hepsi)": observed(),
         "+ kohort dışı, gözlenen süre (yalnız 2017–2018 başlayan)": observed(early),
         "+ kohort dışı, gözlenen süre (yalnız 2022+ başlayan)": observed(late),
@@ -216,7 +216,7 @@ def olc() -> None:
     print(text)
 
 
-# --- Tabloya yazma ---------------------------------------------------------------------------------------------
+# --- Doldurulmuş tabloyu yazma ---------------------------------------------------------------------------------
 
 COLUMNS = ("deney_kume", "deney_kat", "deney_daire", "deney_arsa_m2", "deney_blok", "deney_doldurulan",
            "deney_sure_tahmin", "deney_oran", "deney_oran_kaynak", "deney_oran_tahmin")  # fmt: skip
@@ -247,22 +247,18 @@ def tabloya() -> None:
         "deney_sure_tahmin": q["sure_tahmin"], "deney_oran": q["oran_deney"].round(4), "deney_oran_kaynak": q["oran_kaynak"],
         "deney_oran_tahmin": q["oran_tahmin"].round(4),
     }  # fmt: skip
-    table = pd.read_csv(s.projects_csv, sep=";", dtype=str, keep_default_na=False)
-    table = table.drop(columns=[c for c in table.columns if c.startswith("deney_")])
-    pos = table["proje_id"].astype(int).map({pid: i for i, pid in enumerate(q["project_id"])})
-    hit = pos.notna()
+    def text(x):
+        if pd.isna(x) or x == "":
+            return ""
+        return str(int(x)) if isinstance(x, float) and float(x).is_integer() else str(x)
+
+    table = pd.DataFrame({"proje_id": q["project_id"].astype(str)})
     for name in COLUMNS:
-        v = values[name].reset_index(drop=True)
-
-        def text(x):
-            if pd.isna(x) or x == "":
-                return ""
-            return str(int(x)) if isinstance(x, float) and float(x).is_integer() else str(x)
-
-        table[name] = ""
-        table.loc[hit, name] = [text(v.iloc[int(i)]) for i in pos[hit]]
-    table.to_csv(s.projects_csv, sep=";", index=False, encoding="utf-8")
+        table[name] = [text(v) for v in values[name]]
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / "konut-doldurulmus.csv"
+    table.to_csv(path, sep=";", index=False, encoding="utf-8", lineterminator="\n")
     filled = q["doldurulan"].str.split("|").explode()
-    print(f"yazıldı: {s.projects_csv.name}, {int(hit.sum())} konut satırına {len(COLUMNS)} deney_ sütunu")
+    print(f"yazıldı: {path}, {len(table)} konut satırı, {len(COLUMNS)} deney_ sütunu")
     print("doldurulan alan sayıları:", filled[filled != ""].value_counts().to_dict())
     print("oran kaynağı:", q["oran_kaynak"].replace("", "yok").value_counts().to_dict())

@@ -109,6 +109,11 @@ def main() -> None:
         for i in a["items"]:
             print(f"     {i['name'][:46]:46} {i['amountTl'] / 1e6:6.2f} M TL  ({i['confidence']} güven)")
     print(f"   → ANA RAKAM (KDV hariç): {u['usdPerM2']:.0f} $/m², {u['totalCostUsd']['mid'] / 1e6:.2f} M$")
+    market = m.get("market")
+    if market and market.get("bandTl"):
+        k = u["exchangeRate"]
+        low, high = market["bandTl"]
+        print(f"   Piyasa bandı (yayınların %25–%75 dilimi): {low / k / 1e6:.2f} – {high / k / 1e6:.2f} M$")
     b = m.get("referenceBand")
     if b:
         k = u["exchangeRate"]

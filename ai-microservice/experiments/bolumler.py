@@ -1,7 +1,6 @@
 """Kıyas bölümleri: her tablonun verisi (girdi, log hedef, grup), başlığı ve skoru tek yerde.
 
-Ürün kıyası (`kiyas.py urun`), kendi modelimizin denemeleri (`kiyas.py kendi`) ve hazır model kıyası
-(`kiyas.py hazir`) aynı tabloları farklı yöntem listeleriyle doldurur; doğrulama `esticrete_ai.validation`
+Ürün kıyası (`kiyas.py urun`) ve kendi modelimizin denemeleri (`kiyas.py kendi`) aynı tabloları farklı yöntem listeleriyle doldurur; doğrulama `esticrete_ai.validation`
 (il gruplu 5 kat × 3 tekrar, test illeri eğitimde yok). Miktarda Türkel projesi dışarıda bırakılır.
 """
 
@@ -37,7 +36,7 @@ def table(title, header, rows, note=""):
 
 
 def duration_data():
-    """(projeler, girdi, süre, il): duration_v4'ün kesilmesiz kohortu (626)."""
+    """(projeler, girdi, süre, il): duration_v5'ün kesilmesiz kohortu (626)."""
     from esticrete_ai.data import load_features, load_projects
     from esticrete_ai.datasets import duration_cohort
     from esticrete_ai.duration.features import GROUP, TARGET, build_features
@@ -99,7 +98,7 @@ def completion_score(integer: bool):
 
 def duration_tables() -> list[Table]:
     p, x, y, g = duration_data()
-    return [Table("", f"Süre (duration_v4 girdileri, {len(p)} proje, hedef log çeyrek)",
+    return [Table("", f"Süre (duration_v5 girdileri, {len(p)} proje, hedef log çeyrek)",
                   ["MAE (çeyrek)", "RMSE", "R²", "±1 çeyrek"], "Ürün: Lasso.", x, np.log(y), g, duration_score)]  # fmt: skip
 
 

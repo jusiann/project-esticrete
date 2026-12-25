@@ -8,7 +8,7 @@ from math import exp, factorial
 import numpy as np
 import pandas as pd
 
-from esticrete_ai.duration.features import GROUP, REGIONS, TARGET, build_features, canonical_amenities
+from esticrete_ai.duration.features import GROUP, TARGET, build_features, canonical_amenities
 from esticrete_ai.loglinear import LEVELS, LogLinearModel, lasso_pipeline
 
 __all__ = [
@@ -26,7 +26,6 @@ EFFECT_GROUPS = (
     ("area", "Kapalı alan", ("log_area", "log_area_sq")),
     ("units", "Daire sayısı", ("log_units",)),
     ("blocks", "Blok sayısı", ("log_blocks",)),
-    ("region", "Bölge", tuple(f"region_{r}" for r in REGIONS[1:])),
     ("ownership", "Mülkiyet", ("is_public",)),
     ("amenities", "Özellik sayısı", ("amenity_count",)),
 )
@@ -105,7 +104,6 @@ class DurationModel(LogLinearModel):
         gross_area_m2: float,
         unit_count: float | None,
         block_count: float | None,
-        region: str,
         ownership: str = "private",
         amenities: tuple[str, ...] = (),
     ) -> pd.DataFrame:
@@ -115,7 +113,6 @@ class DurationModel(LogLinearModel):
                 "gross_area_m2": [gross_area_m2],
                 "unit_count": [np.nan if unit_count is None else unit_count],
                 "block_count": [np.nan if block_count is None else block_count],
-                "region": [region],
                 "ownership": [ownership],
             }
         )
