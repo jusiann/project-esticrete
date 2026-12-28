@@ -1,0 +1,436 @@
+{
+  "aciklama": "Yayınların 2026 m² yapım maliyetleri. Aralık veren yayında orta nokta, '35 bin+' gibi ifadede alt sınır alındı. Bant, %25 ile %75 dilimi arasıdır; güven aralığı değildir.",
+  "birim": "TL/m², KDV hariç, brüt kapalı alan",
+  "yayin_sayisi": 16,
+  "kalite": {
+    "ekonomik": {
+      "yayin_sayisi": 6,
+      "en_dusuk": 20000.0,
+      "dilim_25": 20000.0,
+      "ortanca": 20500.0,
+      "dilim_75": 21750.0,
+      "en_yuksek": 22250.0,
+      "piyasa_katsayisi": 1.0,
+      "yayinlar": [
+        {
+          "yayinci": "Kaçkar Grup",
+          "tl_m2": 21000.0,
+          "sayfadaki_ifade": "ekonomik 18-24 / orta 24-36 / lüks 38-55 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://kackargrup.com.tr/2026-insaat-m%C2%B2-maliyetleri/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Özkaya Mühendislik",
+          "tl_m2": 20000.0,
+          "sayfadaki_ifade": "ekonomik ~20 / orta ~25 / lüks ~35+ bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.ozkaya-muhendislik.com/2026/07/28/2026-insaat-maliyeti-metrekare-fiyatlari/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Kainta",
+          "tl_m2": 20000.0,
+          "sayfadaki_ifade": "ekonomik 18-22 / orta 24-30 / ultra lüks 35+ bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.kainta.com/post/2026-kapsaml%C4%B1-anahtar-teslim-in%C5%9Faat-rehberi-fiyatlar-s%C3%B6zle%C5%9Fmeler-ve-s%C3%BCre%C3%A7-y%C3%B6netimi",
+          "son_denetim": {
+            "sonuc": "bulunamadı",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Vital A.Ş.",
+          "tl_m2": 22250.0,
+          "sayfadaki_ifade": "küçük ekonomik apartman (5 daire, 4 kat) 26.700 KDV dahil / III-B orta 22,8-28,8 / lüks rezidans 33,6-54 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://vitalbeton.com/insaat-m2-maliyeti-2026-ve-apartman-maliyeti/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Denge Değerleme",
+          "tl_m2": 20000.0,
+          "sayfadaki_ifade": "ekonomik konut 15-25 / 2. sınıf orta nitelikli 25-35 / lüks 48-58 bin (1. sınıf alınmadı)",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.dengedegerleme.com/2026-insaat-maliyetleri/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Kentsel Dönüşüm Hub",
+          "tl_m2": 22000.0,
+          "sayfadaki_ifade": "ekonomik senaryo ~22 / premium ~48 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.kentseldonusumhub.com/hesaplamalar/maliyet-tahmini-hesaplayici",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        }
+      ]
+    },
+    "standart": {
+      "yayin_sayisi": 15,
+      "en_dusuk": 21250.0,
+      "dilim_25": 24250.0,
+      "ortanca": 30000.0,
+      "dilim_75": 30500.0,
+      "en_yuksek": 40000.0,
+      "piyasa_katsayisi": 1.1624,
+      "yayinlar": [
+        {
+          "yayinci": "Kaçkar Grup",
+          "tl_m2": 30000.0,
+          "sayfadaki_ifade": "ekonomik 18-24 / orta 24-36 / lüks 38-55 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://kackargrup.com.tr/2026-insaat-m%C2%B2-maliyetleri/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Özkaya Mühendislik",
+          "tl_m2": 25000.0,
+          "sayfadaki_ifade": "ekonomik ~20 / orta ~25 / lüks ~35+ bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.ozkaya-muhendislik.com/2026/07/28/2026-insaat-maliyeti-metrekare-fiyatlari/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Kainta",
+          "tl_m2": 27000.0,
+          "sayfadaki_ifade": "ekonomik 18-22 / orta 24-30 / ultra lüks 35+ bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.kainta.com/post/2026-kapsaml%C4%B1-anahtar-teslim-in%C5%9Faat-rehberi-fiyatlar-s%C3%B6zle%C5%9Fmeler-ve-s%C3%BCre%C3%A7-y%C3%B6netimi",
+          "son_denetim": {
+            "sonuc": "bulunamadı",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Çanakkale Mimar",
+          "tl_m2": 32000.0,
+          "sayfadaki_ifade": "orta 28-36 / lüks 38-55 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.canakkalemimar.com/post/canakkale-2026-anahtar-teslim-ev-fiyatlari",
+          "son_denetim": {
+            "sonuc": "açılmadı (URLError)",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Vital A.Ş.",
+          "tl_m2": 25800.0,
+          "sayfadaki_ifade": "küçük ekonomik apartman (5 daire, 4 kat) 26.700 KDV dahil / III-B orta 22,8-28,8 / lüks rezidans 33,6-54 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://vitalbeton.com/insaat-m2-maliyeti-2026-ve-apartman-maliyeti/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Realart Mimarlık",
+          "tl_m2": 21500.0,
+          "sayfadaki_ifade": "standart 18-25 / lüks 38-55 bin (orta-üst alınmadı)",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.realartmimarlik.com/blog/villa-yapim-maliyeti-2026-rehberi",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Denge Değerleme",
+          "tl_m2": 30000.0,
+          "sayfadaki_ifade": "ekonomik konut 15-25 / 2. sınıf orta nitelikli 25-35 / lüks 48-58 bin (1. sınıf alınmadı)",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.dengedegerleme.com/2026-insaat-maliyetleri/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Vivo İnşaat",
+          "tl_m2": 30000.0,
+          "sayfadaki_ifade": "ekonomik/standart 25-35 / lüks 48+ bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://vivoinsaat.com/2026-ev-yapim-maliyetleri-metrekare-insaat-fiyatlari-ne-kadar/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Akademi İnşaat",
+          "tl_m2": 31000.0,
+          "sayfadaki_ifade": "orta 28-34 / lüks 35-45 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://akademiinsaat.com/2026-yilinda-insaat-maliyeti-ne-kadar/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Sanal Ofis Online",
+          "tl_m2": 37000.0,
+          "sayfadaki_ifade": "orta kalite betonarme 32-42 / lüks 45-65 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.sanalofisonline.com/%F0%9F%8F%97%EF%B8%8F-resmi-2026-metrekare-insaat-maliyet-bedelleri-emlak-vergisi-esasli/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Kentsele Dönüşüm",
+          "tl_m2": 23500.0,
+          "sayfadaki_ifade": "orta segment 19-28 / lüks 35+ bin (ekonomik/kırsal 14-16 alınmadı)",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.kentseledonusum.com/kentsel-donusumde-muteahhit-payi-ve-2026-guncel-rehberi-haklariniz-ve-yeni-oranlar/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Acun Hukuk",
+          "tl_m2": 23500.0,
+          "sayfadaki_ifade": "standart betonarme 19-28 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.acunhukuk.av.tr/kentsel-donusum-daire-basi-fiyat/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Plansizin",
+          "tl_m2": 40000.0,
+          "sayfadaki_ifade": "Anadolu ortalaması anahtar teslim: konut normal 35-45 / konut lüks 55-90 bin (İstanbul 45-55 / 75-120)",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://plansizin.com/blog/2026-insaat-m2-birim-fiyatlari",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "İnşaat Hesabı",
+          "tl_m2": 30000.0,
+          "sayfadaki_ifade": "yık-yap standart 25-35 / lüks 50+ bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://insaathesabi.com/blog/istanbulda-bina-guclendirme-mi-kentsel-donusum-mu-2026-maliyet-rehberi/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Sermimar",
+          "tl_m2": 21250.0,
+          "sayfadaki_ifade": "standart konut (III-B) 18,5-24 / müstakil villa ve lüks konut 35-50 bin (orta-üst segment 25-34 alınmadı)",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.sermimar.net/2026-insaat-metrekare-maliyetleri-ne-kadar-kaba-ve-ince-insaat-kalemleri-rehberi.html",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        }
+      ]
+    },
+    "lüks": {
+      "yayin_sayisi": 15,
+      "en_dusuk": 35000.0,
+      "dilim_25": 41250.0,
+      "ortanca": 46500.0,
+      "dilim_75": 49000.0,
+      "en_yuksek": 72500.0,
+      "piyasa_katsayisi": 1.3093,
+      "yayinlar": [
+        {
+          "yayinci": "Kaçkar Grup",
+          "tl_m2": 46500.0,
+          "sayfadaki_ifade": "ekonomik 18-24 / orta 24-36 / lüks 38-55 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://kackargrup.com.tr/2026-insaat-m%C2%B2-maliyetleri/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Özkaya Mühendislik",
+          "tl_m2": 35000.0,
+          "sayfadaki_ifade": "ekonomik ~20 / orta ~25 / lüks ~35+ bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.ozkaya-muhendislik.com/2026/07/28/2026-insaat-maliyeti-metrekare-fiyatlari/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Kainta",
+          "tl_m2": 35000.0,
+          "sayfadaki_ifade": "ekonomik 18-22 / orta 24-30 / ultra lüks 35+ bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.kainta.com/post/2026-kapsaml%C4%B1-anahtar-teslim-in%C5%9Faat-rehberi-fiyatlar-s%C3%B6zle%C5%9Fmeler-ve-s%C3%BCre%C3%A7-y%C3%B6netimi",
+          "son_denetim": {
+            "sonuc": "bulunamadı",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Çanakkale Mimar",
+          "tl_m2": 46500.0,
+          "sayfadaki_ifade": "orta 28-36 / lüks 38-55 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.canakkalemimar.com/post/canakkale-2026-anahtar-teslim-ev-fiyatlari",
+          "son_denetim": {
+            "sonuc": "açılmadı (URLError)",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Vital A.Ş.",
+          "tl_m2": 43800.0,
+          "sayfadaki_ifade": "küçük ekonomik apartman (5 daire, 4 kat) 26.700 KDV dahil / III-B orta 22,8-28,8 / lüks rezidans 33,6-54 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://vitalbeton.com/insaat-m2-maliyeti-2026-ve-apartman-maliyeti/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Realart Mimarlık",
+          "tl_m2": 46500.0,
+          "sayfadaki_ifade": "standart 18-25 / lüks 38-55 bin (orta-üst alınmadı)",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.realartmimarlik.com/blog/villa-yapim-maliyeti-2026-rehberi",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Denge Değerleme",
+          "tl_m2": 53000.0,
+          "sayfadaki_ifade": "ekonomik konut 15-25 / 2. sınıf orta nitelikli 25-35 / lüks 48-58 bin (1. sınıf alınmadı)",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.dengedegerleme.com/2026-insaat-maliyetleri/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Vivo İnşaat",
+          "tl_m2": 48000.0,
+          "sayfadaki_ifade": "ekonomik/standart 25-35 / lüks 48+ bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://vivoinsaat.com/2026-ev-yapim-maliyetleri-metrekare-insaat-fiyatlari-ne-kadar/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Akademi İnşaat",
+          "tl_m2": 40000.0,
+          "sayfadaki_ifade": "orta 28-34 / lüks 35-45 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://akademiinsaat.com/2026-yilinda-insaat-maliyeti-ne-kadar/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Sanal Ofis Online",
+          "tl_m2": 55000.0,
+          "sayfadaki_ifade": "orta kalite betonarme 32-42 / lüks 45-65 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.sanalofisonline.com/%F0%9F%8F%97%EF%B8%8F-resmi-2026-metrekare-insaat-maliyet-bedelleri-emlak-vergisi-esasli/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Kentsel Dönüşüm Hub",
+          "tl_m2": 48000.0,
+          "sayfadaki_ifade": "ekonomik senaryo ~22 / premium ~48 bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.kentseldonusumhub.com/hesaplamalar/maliyet-tahmini-hesaplayici",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Kentsele Dönüşüm",
+          "tl_m2": 35000.0,
+          "sayfadaki_ifade": "orta segment 19-28 / lüks 35+ bin (ekonomik/kırsal 14-16 alınmadı)",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.kentseledonusum.com/kentsel-donusumde-muteahhit-payi-ve-2026-guncel-rehberi-haklariniz-ve-yeni-oranlar/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Plansizin",
+          "tl_m2": 72500.0,
+          "sayfadaki_ifade": "Anadolu ortalaması anahtar teslim: konut normal 35-45 / konut lüks 55-90 bin (İstanbul 45-55 / 75-120)",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://plansizin.com/blog/2026-insaat-m2-birim-fiyatlari",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "İnşaat Hesabı",
+          "tl_m2": 50000.0,
+          "sayfadaki_ifade": "yık-yap standart 25-35 / lüks 50+ bin",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://insaathesabi.com/blog/istanbulda-bina-guclendirme-mi-kentsel-donusum-mu-2026-maliyet-rehberi/",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        },
+        {
+          "yayinci": "Sermimar",
+          "tl_m2": 42500.0,
+          "sayfadaki_ifade": "standart konut (III-B) 18,5-24 / müstakil villa ve lüks konut 35-50 bin (orta-üst segment 25-34 alınmadı)",
+          "okuma_tarihi": "2026-12-19",
+          "url": "https://www.sermimar.net/2026-insaat-metrekare-maliyetleri-ne-kadar-kaba-ve-ince-insaat-kalemleri-rehberi.html",
+          "son_denetim": {
+            "sonuc": "bulundu",
+            "tarih": "2026-12-28"
+          }
+        }
+      ]
+    }
+  }
+}
