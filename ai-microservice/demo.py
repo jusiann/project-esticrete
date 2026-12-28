@@ -120,7 +120,7 @@ def main() -> None:
         project["arsa_m2"] = filled["land_area_m2"]
     result = estimate(project, price_month=args.fiyat_ayi, market_calibration=True)
     m = result["maliyet"]
-    print(f"  Doğrudan maliyet (orta)  {tl(m['dogrudan']['orta'])}   ({tl(m['tl_m2'])}/m²)")
+    print(f"  Doğrudan maliyet (orta)  {tl(m['dogrudan']['orta'])}   ({tl(m['dogrudan']['orta'] / area)}/m²)")
     print(
         f"  Uç durum (alt–üst)       {tl(m['dogrudan']['alt'])} – {tl(m['dogrudan']['ust'])}   (kalem sınırları toplamı; olasılık aralığı DEĞİL)"
     )
@@ -128,7 +128,7 @@ def main() -> None:
     band = None if market.get("bant_tl") else m["turk_bandi"]
     if market.get("bant_tl"):
         low, high = market["bant_tl"]
-        print(f"  Toplam (KDV hariç)       {tl(m['toplam']['orta'])}")
+        print(f"  Toplam (KDV hariç)       {tl(m['toplam']['orta'])}   ({tl(m['tl_m2'])}/m²)")
         print(f"  Piyasa bandı             {tl(low)} – {tl(high)}   (yayınların %25–%75 dilimi)")
     if band:
         print(
