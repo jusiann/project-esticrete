@@ -21,7 +21,7 @@ from esticrete_ai.duration.features import ObservationWindow, unbiased_cohort
 from esticrete_ai.settings import get_settings
 from esticrete_ai.tasks import COMPLETION_FIELDS, QUANTITY_UNITS
 
-# --- Süre ve bant: kesilmesiz kohort ----------------------------------------------------------------------
+# Süre ve bant: kesilmesiz kohort
 
 MAX_DURATION = 20
 
@@ -33,7 +33,7 @@ def duration_cohort(projects: pd.DataFrame) -> pd.DataFrame:
     return projects[mask & (suspicious_reason(projects) == "")].reset_index(drop=True)
 
 
-# --- Eksik alanları tamamlama modeliyle doldurma ----------------------------------------------------------
+# Eksik alanları tamamlama modeliyle doldurma
 
 COMPLETION_TR = COMPLETION_FIELDS  # servis içi ad → Türkçe kısa ad
 
@@ -64,7 +64,7 @@ def completed(p: pd.DataFrame, model) -> pd.DataFrame:
     return q
 
 
-# --- Bant kümesi ------------------------------------------------------------------------------------------
+# Bant kümesi
 
 
 def band_projects() -> pd.DataFrame:
@@ -84,7 +84,7 @@ def band_projects() -> pd.DataFrame:
     return fill_missing(p.reset_index(drop=True), CompletionModel.load(settings.completion_model))
 
 
-# --- Miktar: sentetik beton / demir verisi (quantity_v1 / quantity_v3) ------------------------------------
+# Miktar: sentetik beton / demir verisi (quantity_v1 / quantity_v3)
 
 AYY = {
     "kat": 4,

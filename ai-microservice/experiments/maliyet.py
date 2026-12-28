@@ -17,7 +17,7 @@ from esticrete_ai.cost.estimate import estimate
 from esticrete_ai.settings import get_settings
 
 FEATURES = ("Güvenlik Sistemleri", "Çocuk Oyun Alanları", "Spor Alanları", "Yüzme Havuzu", "Fitness",
-            "Hamam / Spa / Sauna", "Jeneratör", "Kapalı Otopark", "Doğalgaz", "Peyzaj")  # fmt: skip
+            "Hamam / Spa / Sauna", "Jeneratör", "Kapalı Otopark", "Doğalgaz", "Peyzaj")
 
 
 def tl(v: float) -> str:
@@ -44,12 +44,12 @@ def main() -> None:
     x = a.parse_args()
 
     project = {"il": x.il, "ilce": x.ilce, "kapali_alan_m2": x.alan, "kat_sayisi": x.kat, "daire_sayisi": x.daire,
-               "blok_sayisi": x.blok, "bodrum_kat": x.bodrum, "kalite": x.kalite, "ozellikler": x.ozellik}  # fmt: skip
+               "blok_sayisi": x.blok, "bodrum_kat": x.bodrum, "kalite": x.kalite, "ozellikler": x.ozellik}
     r = estimate(project, price_month=x.ay, vat=x.kdv)
     m, area = r["maliyet"], x.alan
 
     print(f"\n{x.il}{' / ' + x.ilce if x.ilce else ''}: {tl(area)} m², {x.kat} kat + {x.bodrum} bodrum, {x.daire} daire, "
-          f"{x.blok} blok, {x.kalite}; özellikler: {', '.join(x.ozellik) or 'yok'}")  # fmt: skip
+          f"{x.blok} blok, {x.kalite}; özellikler: {', '.join(x.ozellik) or 'yok'}")
     print(f"Fiyat ayı {m['fiyat_ayi']}; {m['kapsam']}\n")
     print("MALİYET MERDİVENİ                                      ek TL             toplam TL     TL/m²")
     for s in m["merdiven"]:
@@ -65,7 +65,7 @@ def main() -> None:
         q = b["oran"]
         print(f"  Referans bandı (cost_band_v4, %80): {tl(b['toplam']['alt'])} – {tl(b['toplam']['ust'])} TL "
               f"(oran {q['q10']:.2f} / {q['q50']:.2f} / {q['q90']:.2f}; görülmemiş illerde kapsama "
-              f"%{100 * b['kapsama_gorulmemis_il']:.0f})")  # fmt: skip
+              f"%{100 * b['kapsama_gorulmemis_il']:.0f})")
     print(
         f"  Fiyatlanan kalem: %{100 * m['kapsam_orani']:.0f} ölçülü, %{100 * m['odenek_orani']:.0f} ödenek\n"
     )
@@ -82,7 +82,7 @@ def main() -> None:
         priced = [k for k in r["kalemler"] if (k.get("tutar") or {}).get("orta")]
         for k in sorted(priced, key=lambda k: -k["tutar"]["orta"])[: x.kalemler]:
             print(f"  {k['kalem_id']:5} {k['ad'][:30]:30} {k['orta']:10,.0f} {k['birim']:6} {tl(k['tutar']['orta']):>14} "
-                  f"{100 * k['tutar']['orta'] / direct:6.1f}%  {(k.get('fiyat_sinifi') or '')[:14]}")  # fmt: skip
+                  f"{100 * k['tutar']['orta'] / direct:6.1f}%  {(k.get('fiyat_sinifi') or '')[:14]}")
     print()
     for w in r["uyarilar"]:
         print("  uyarı:", w)
@@ -91,7 +91,7 @@ def main() -> None:
         out.mkdir(parents=True, exist_ok=True)
         path = out / f"maliyet-{x.il.lower().replace(' ', '-')}-{datetime.now():%Y%m%d-%H%M%S}.json"
         path.write_text(json.dumps({"girdi": project, "fiyat_ayi": x.ay, "sonuc": r}, ensure_ascii=False, indent=1, default=str),
-                        encoding="utf-8")  # fmt: skip
+                        encoding="utf-8")
         print(f"\n  kaydedildi: {path}")
 
 

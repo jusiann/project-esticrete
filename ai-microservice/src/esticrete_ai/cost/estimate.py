@@ -9,7 +9,7 @@ Merdiven (`_ladder`): doğrudan yapım maliyeti (malzeme + işçilik + makine) �
 toplam → KDV (varsayılan %20) → KDV dahil toplam. Ana rakam KDV hariç toplamdır (tebliğ birim maliyetleriyle aynı kapsam).
 Arsa, finansman, çevre düzenlemesi ve bina dışı altyapı kapsam dışıdır. Piyasa katsayısı resmî ÇŞB fiyat düzeyi ile firmanın
 kendi düzeyi arasındaki farkı kullanıcının girmesi içindir. İsteğe bağlı piyasa kalibrasyonu (`market_calibration=True`,
-market_v1, 16 internet yayınının m² ortancası) ondan önce uygulanır. Varsayılan kapalı. Tarihsel referans
+market_v1, 16 internet yayınının m² ortancası) ondan önce uygulanır; serviste varsayılan açıktır. Tarihsel referans
 bandı kalibrasyon katsayısıyla büyütülmez. Maliyet ulusaldır (il etkisi yok).
 
 Para birimi: hesap TL'de (ÇŞB rayiçleri, TÜİK endeksi); her tutar fiyat ayının TCMB kuruyla USD'ye çevrilir (`usd`).
@@ -75,11 +75,11 @@ DEFAULT_OVERHEAD_PROFIT = (
     0.25  # tebliğdeki %15 genel gider + %10 yüklenici kârı (teblig2026); kalibrasyondaki ÷ 1,25 ile aynı
 )
 DEFAULT_VAT = (
-    0.20  # genel KDV oranı (Adil kararı 2026-12-01: kaynak gösterilmez); ana rakam KDV hariç, KDV ayrı satır
+    0.20  # genel KDV oranı; ana rakam KDV hariç, KDV ayrı satır
 )
 FIRE_ITEMS = (
     "T09",
-)  # T20 ortak mekanik zarfının içinde kalan yangın kalemi (T10 sprinkler ayrı: 2026-12-09)
+)  # T20 ortak mekanik zarfının içinde kalan yangın kalemi (T10 sprinkler ayrı)
 
 
 def _money(value: float) -> str:
@@ -92,7 +92,7 @@ def _price_items(rows, derived, quality, prices, price_month, own_prices, catalo
     direct = dict.fromkeys(BANDS, 0.0)
     for row in rows:
         row.update(birim_fiyat=None, fiyat_kaynagi=None, fiyat_sinifi=None, tutar=dict.fromkeys(BANDS),
-                   fiyat_politikasi=None, csb_referans=None)  # fmt: skip
+                   fiyat_politikasi=None, csb_referans=None)
         found = unit_price(row["kalem_id"], prices, quality, own_prices, catalog) if row["aktif"] else None
         if not found:
             continue
@@ -122,7 +122,7 @@ def _price_items(rows, derived, quality, prices, price_month, own_prices, catalo
                 ref_price *= scale_factor(found["olcek"], stops)
             row["csb_referans"] = {"fiyat": ref_price, "kapsam": ref["kapsam"], "pozlar": ref["pozlar"],
                                    "oran": ref_price / price if price else None,
-                                   "kullanildi": found.get("yol") == "poz paketi"}  # fmt: skip
+                                   "kullanildi": found.get("yol") == "poz paketi"}
         for band in BANDS:
             direct[band] += amount[band]
     return direct
@@ -165,7 +165,7 @@ def _central_heating(rows, derived, quality, prices, price_month, own_prices, di
                csb_referans={"fiyat": unit_mid, "kapsam": "tam", "pozlar": [poz, HEAT_METER_POZ],
                              "oran": 1.0, "kullanildi": True},
                merkezi_isitma={"kazan_poz": poz, "kazan_kw": kw, "kazan_adet_blok": count, "gereken_kw_blok": need,
-                               "kazan_birim": boiler["fiyat"], "sayac_poz": HEAT_METER_POZ, "sayac_birim": meter["fiyat"]})  # fmt: skip
+                               "kazan_birim": boiler["fiyat"], "sayac_poz": HEAT_METER_POZ, "sayac_birim": meter["fiyat"]})
     for band in BANDS:
         direct[band] += row["tutar"][band] - (old[band] or 0)
     warnings.append(
@@ -220,7 +220,7 @@ def _warnings(
         if r["aktif"] and r["birim_fiyat"] is not None and (r["tutar"]["orta"] or 0) > 0
     }
     if "O05" in priced:
-        warnings.append("kapalı otopark (O05) ödenek fiyatıyla (yapı fiyatı düzeyinde) toplamda; otopark alanı kapalı alana da dahilse çift sayım olabilir")  # fmt: skip
+        warnings.append("kapalı otopark (O05) ödenek fiyatıyla (yapı fiyatı düzeyinde) toplamda; otopark alanı kapalı alana da dahilse çift sayım olabilir")
     horizon = month_index(price_month) - month_index(cost_index().index[-1])
     if horizon > 0:
         warnings.append(f"fiyat {horizon} ay ileri projeksiyonla taşındı (son TÜİK verisinden sonra)")
@@ -280,7 +280,7 @@ def _escalation(price_month: str, construction: tuple[str, int], split: dict, wa
             "orta_ay": month_name((first + last) // 2), "iscilik_payi": float(shares[0]),
             "birlesik_payi": float(shares[1]),
             "kaynak": "orta: TCMB Enflasyon Raporu 2026-IV (tcmb2026er); üst: TCMB Piyasa Katılımcıları Anketi Kasım 2026 "
-                      "(tcmb2026pka); alt: TÜİK İME sönümlü projeksiyon (tuik2026)"}  # fmt: skip
+                      "(tcmb2026pka); alt: TÜİK İME sönümlü projeksiyon (tuik2026)"}
 
 
 def _split_items(rows: list[dict], quality: str) -> dict:
@@ -348,7 +348,7 @@ def band_for(direct_mid: float, project: dict, factor: float = 1.0) -> dict | No
     if model is None:
         return None
     low, mid, high = ratio_band(model, project["kapali_alan_m2"], project["kat_sayisi"], project["daire_sayisi"],
-                                project.get("blok_sayisi") or 1)  # fmt: skip
+                                project.get("blok_sayisi") or 1)
     meta = model.metadata
     return {
         "dogrudan": {"alt": direct_mid * low, "ust": direct_mid * high},
@@ -428,7 +428,7 @@ def _phases(rows: list[dict], derived: dict) -> dict:
         if row.get("kirilim") is None:
             continue
         values = {"orta": row["tutar"]["orta"], **row["kirilim"],
-                  "malzeme_tahmini": row["kirilim_tahmini"]["malzeme"], "iscilik_tahmini": row["kirilim_tahmini"]["iscilik"]}  # fmt: skip
+                  "malzeme_tahmini": row["kirilim_tahmini"]["malzeme"], "iscilik_tahmini": row["kirilim_tahmini"]["iscilik"]}
         for phase, w in split.items():
             for k in keys:
                 out[phase][k] += values[k] * w
@@ -453,7 +453,7 @@ def _ladder(
         nonlocal running
         running += amount
         steps.append({"anahtar": key, "ad": label, "oran": rate, "ek_tl": amount, "toplam_tl": running,
-                      "toplam_tl_m2": running / area})  # fmt: skip
+                      "toplam_tl_m2": running / area})
 
     add("dogrudan", "Doğrudan yapım (malzeme + işçilik + makine)", direct)
     if calibration != 1.0:
@@ -499,7 +499,7 @@ def _usd(
         "dogrudan_usd_m2": direct["orta"] / area / k,
         "merdiven": [{**s, "ek_usd": s["ek_tl"] / k, "toplam_usd": s["toplam_tl"] / k,
                       "toplam_usd_m2": s["toplam_tl_m2"] / k} for s in ladder],
-    }  # fmt: skip
+    }
 
 
 def estimate(
@@ -541,7 +541,7 @@ def estimate(
     esc = escalation["katsayi"] if escalation else 1.0
     area = float(project["kapali_alan_m2"])
     idari = admin_costs(area, float(project["kat_sayisi"]), construction[1] if construction else None, catalog,
-                        municipal_tl_m2, project_rate, project_fee_tl, municipal_fee_tl) if admin else None  # fmt: skip
+                        municipal_tl_m2, project_rate, project_fee_tl, municipal_fee_tl) if admin else None
     extra = idari["toplam"] if idari else 0.0
     if market_calibration not in (False, True, "v1"):
         raise InputError("market_calibration: False, True veya v1")

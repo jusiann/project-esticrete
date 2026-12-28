@@ -175,12 +175,12 @@ class FeatureRecipe:
 
     def to_dict(self) -> dict:
         return {"log_columns": list(self.log_columns), "interactions": self.interactions,
-                "base": list(self.base), "medians": list(self.medians)}  # fmt: skip
+                "base": list(self.base), "medians": list(self.medians)}
 
     @classmethod
     def from_dict(cls, raw: dict) -> "FeatureRecipe":
         return cls(tuple(raw["log_columns"]), bool(raw["interactions"]), tuple(raw["base"]),
-                   tuple(raw["medians"]))  # fmt: skip
+                   tuple(raw["medians"]))
 
 
 def describe(encoder: TableEncoder) -> dict:

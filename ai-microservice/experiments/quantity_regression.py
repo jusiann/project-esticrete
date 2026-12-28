@@ -52,7 +52,7 @@ def main() -> None:
             "Doğrusal regresyon (kat + log alan)": lambda k, i: LinearRegression().fit(two[k], y[k]).predict(two[[i]])[0],
             "Ridge (kat + log alan)": lambda k, i: make_pipeline(StandardScaler(), Ridge(alpha=5.0)).fit(two[k], y[k]).predict(two[[i]])[0],
             "Doğrusal regresyon, sıfırdan gradient descent (kat)": lambda k, i: make_pipeline(StandardScaler(), GradientDescentRegressor()).fit(one[k], y[k]).predict(one[[i]])[0],
-        }  # fmt: skip
+        }
         print(f"## {title}: ortalama {y.mean():.4f}, standart sapma {y.std():.4f}\n")
         print("| Yöntem | LOO MAPE | LOO R² | Medyan tahmin / ölçüm |\n|---|---|---|---|")
         for name, fn in methods.items():
@@ -62,7 +62,7 @@ def main() -> None:
         fit = LinearRegression().fit(one, y)
         scale = 1000 if "demir" in slope_name else 1  # katalogda demir eğimi kg/m²/kat
         print(f"\nTüm 65 bina, doğrusal regresyon: y = {fit.intercept_:.4f} + {fit.coef_[0]:.5f} × kat (R² {fit.score(one, y):.3f}); "
-              f"katalogdaki eğim {a[slope_name] / (1 if scale == 1 else 1):g}.\n")  # fmt: skip
+              f"katalogdaki eğim {a[slope_name] / (1 if scale == 1 else 1):g}.\n")
 
 
 if __name__ == "__main__":

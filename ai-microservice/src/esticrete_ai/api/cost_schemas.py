@@ -56,7 +56,7 @@ class CostProject(ApiModel):
         default=None, gt=0,
         description="Arsa (parsel) alanı; kullanıcı girdisi değil: parsel sorgusundan, çizimden ya da tamamlama "
         "modelinden gelir. Yalnız peyzaj ve yağmur suyu deposu kalemlerinde kullanılır",
-    )  # fmt: skip
+    )
     measured: DrawingMeasures | None = Field(
         default=None, description="Çizimden ölçülen değerler (kullanıcı girmez)"
     )
@@ -66,11 +66,11 @@ class CostProject(ApiModel):
             "kapali_alan_m2": self.gross_area_m2, "kat_sayisi": self.floor_count, "daire_sayisi": self.unit_count,
             "blok_sayisi": self.block_count, "bodrum_kat": self.basement_floors, "arsa_m2": self.land_area_m2,
             "kalite": self.quality.value, "ozellikler": self.features,
-        }  # fmt: skip
+        }
         if self.measured:
             m = self.measured
             p.update({"daire_tipi": m.unit_type, "bina_yuksekligi_m": m.building_height_m,
-                      "taban_alani_m2": m.footprint_per_block_m2, "kapali_otopark_m2": m.closed_parking_m2})  # fmt: skip
+                      "taban_alani_m2": m.footprint_per_block_m2, "kapali_otopark_m2": m.closed_parking_m2})
         return {k: v for k, v in p.items() if v is not None}
 
 
@@ -463,7 +463,7 @@ class EstimateRequest(CostSettings):
     features: list[Annotated[str, StringConstraints(max_length=100)]] = Field(
         default_factory=list, max_length=50,
         description="Proje özellikleri: maliyette kalem açar, süre modeline farklı özelliklerin sayısı girer",
-    )  # fmt: skip
+    )
     start_year: int | None = Field(default=None, ge=2000, le=2100)
     start_quarter: int | None = Field(default=None, ge=1, le=4)
     escalate: bool = Field(

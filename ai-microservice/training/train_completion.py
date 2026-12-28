@@ -26,7 +26,7 @@ from esticrete_ai.validation import completion_scores, grouped_splits
 VERSION = COMPLETION.version
 ALPHA = 0.01
 NAMES = {"floor_count": "Kat sayısı", "unit_count": "Daire sayısı", "land_area_m2": "Arsa alanı (m²)",
-         "block_count": "Blok sayısı"}  # fmt: skip
+         "block_count": "Blok sayısı"}
 INTEGER = {"floor_count", "unit_count", "block_count"}
 
 
@@ -60,7 +60,7 @@ def product_scores(x, y: np.ndarray, groups, target: str, kind: str, integer: bo
         widths.append(upper - lower)
     e = np.concatenate(errors)
     scores = {"mae": float(e.mean()), "mdape": float(np.median(np.concatenate(pct))),
-              "exact": float(np.concatenate(exact).mean()) if integer else None}  # fmt: skip
+              "exact": float(np.concatenate(exact).mean()) if integer else None}
     cover = {
         "coverage": float(np.concatenate(hits).mean()),
         "mean_width": float(np.concatenate(widths).mean()),
@@ -93,7 +93,7 @@ def main() -> None:
             "- completion_v3 (2026-12-09, deney olarak kaldı, ürün değil): ortak regresör; yedi hücrede Lasso / Random Forest / "
             "topluluk seçimi.",
             "- completion_v4 (2026-12-09): bütün hücreler Lasso (Adil kararı); seçimli Lasso v2'den kötü olan dört hücrede "
-            "sabit Lasso kaldı. Ölçüm: data/outputs/raporlar/genel-regresor/tamamlama-tarif.md.", ""]  # fmt: skip
+            "sabit Lasso kaldı. Ölçüm: data/outputs/raporlar/genel-regresor/tamamlama-tarif.md.", ""]
     for target in TARGETS:
         known = labelled(projects, target)
         y, groups, integer = known[target].to_numpy(float), known[GROUP], target in INTEGER
@@ -116,7 +116,7 @@ def main() -> None:
         chosen = {k: model.models[target][k] for k in KINDS}
         card += [f"## {NAMES[target]} (n = {len(known)})", "",
                  "| Yöntem | Yazılan alanlarla: MAE | MdAPE | Tam isabet | Yalnız alan: MAE | MdAPE | Tam isabet |",
-                 "|---|---|---|---|---|---|---|"]  # fmt: skip
+                 "|---|---|---|---|---|---|---|"]
 
         def cells(s):
             exact = "—" if s["exact"] is None else f"%{100 * s['exact']:.1f}"
@@ -126,20 +126,20 @@ def main() -> None:
         model.metadata.setdefault("scores", {})[target] = {
             "n": int(len(known)), "known": {k: a for k, (a, _) in rows.items()}, "area_only": {k: b for k, (_, b) in rows.items()},
             "coverage_80": {"known": cov_full, "area_only": cov_area},
-            "model": {k: {"kind": m.kind, "chosen": chosen_text(m)} for k, m in chosen.items()}}  # fmt: skip
+            "model": {k: {"kind": m.kind, "chosen": chosen_text(m)} for k, m in chosen.items()}}
         card += ["", f"%80 aralık kapsaması (ürün): yazılan alanlarla {cov_full['coverage']:.3f} (genişlik "
                  f"{cov_full['mean_width']:.2f}), yalnız alan {cov_area['coverage']:.3f} (genişlik "
-                 f"{cov_area['mean_width']:.2f}).", ""]  # fmt: skip
+                 f"{cov_area['mean_width']:.2f}).", ""]
         card += [f"Tarif (bütün veriyle): yazılan alanlarla {chosen_text(chosen['full'])}; yalnız alan "
-                 f"{chosen_text(chosen['area_only'])}.", ""]  # fmt: skip
+                 f"{chosen_text(chosen['area_only'])}.", ""]
         for label, kind in (("Tam", "full"), ("Yalnız alan", "area_only")):
             card += [f"{label} modelin ölçekli katsayıları (sıfır olmayanlar): " + ", ".join(
-                f"{k} {v:+.3f}" for k, v in chosen[kind].effects().items()), ""]  # fmt: skip
+                f"{k} {v:+.3f}" for k, v in chosen[kind].effects().items()), ""]
     card += ["## Sınırlar", "",
              "- Oran özellikleri log sütunlarının doğrusal birleşimidir; Lasso eşdeğerlerden birini seçer, katsayılar tek tek "
              "etki diye yorumlanmaz.",
              "- Kat sayısı projelerin yalnız bir kısmında kayıtlı; çok yüksek binalarda tahmin ortalamaya çekilir.",
-             "- Tahminler kullanıcıya onay sorusu olarak sunulmalı, sessizce kullanılmamalı."]  # fmt: skip
+             "- Tahminler kullanıcıya onay sorusu olarak sunulmalı, sessizce kullanılmamalı."]
     out = get_settings().models_dir
     model.save(out / COMPLETION.file)
     (out / COMPLETION.card).write_text("\n".join(card) + "\n", encoding="utf-8")

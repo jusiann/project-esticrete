@@ -33,7 +33,7 @@ def direct_cost(rows) -> np.ndarray:
     for area, floors, basement, units, blocks, quality, extra, land in np.asarray(rows, dtype=float):
         project = {"kapali_alan_m2": area, "kat_sayisi": int(floors), "bodrum_kat": int(basement), "daire_sayisi": int(units),
                    "blok_sayisi": int(blocks), "kalite": QUALITY[int(quality)], "ozellikler": AMENITIES if extra else [],
-                   "arsa_m2": land}  # fmt: skip
+                   "arsa_m2": land}
         out.append(estimate(project, price_month="2026-10")["maliyet"]["dogrudan"]["orta"] / 1e6)
     return np.array(out)
 
@@ -53,7 +53,7 @@ def main() -> None:
     columns = ("gross_area_m2", "floor_count", "unit_count", "block_count", "land_area_m2")
     area, floors, units, blocks, land = (float(projects[c].median()) for c in columns)
     body = {"grossAreaM2": 16800, "floorCount": 12, "unitCount": 136, "blockCount": 2, "basementFloors": 2, "quality": "standart",
-            "features": AMENITIES, "province": "İstanbul"}  # fmt: skip
+            "features": AMENITIES, "province": "İstanbul"}
     with TestClient(app) as client:
         answer = client.post("/v1/estimate", json=body).json()
     target_land = next(c["value"] for c in answer["completions"] if c["field"] == "landAreaM2")

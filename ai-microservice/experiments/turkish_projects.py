@@ -60,7 +60,7 @@ def run_both(project: dict, legacy) -> dict:
     new = estimate(project, price_month="2026-10")["maliyet"]
     band = new["turk_bandi"]["dogrudan"]
     return {"old_mid": old["orta"], "old_low": old["alt"], "old_high": old["ust"], "new_mid": new["dogrudan"]["orta"],
-            "band_low": band["alt"], "band_high": band["ust"]}  # fmt: skip
+            "band_low": band["alt"], "band_high": band["ust"]}
 
 
 def summary(df: pd.DataFrame, ref: str) -> list[str]:
@@ -99,13 +99,13 @@ def main() -> None:
         out = run_both(p, legacy)
         cls = next(name for name in tl if p["kat_sayisi"] <= by_floor[name])
         out.update(year=r.start_year, floor_known=r.floor_known,
-                   bedel=reference_tl(r.bedel_usd, r.start_year, r.start_quarter, "2026-10"), teblig=tl[cls] * p["kapali_alan_m2"] / OVERHEAD)  # fmt: skip
+                   bedel=reference_tl(r.bedel_usd, r.start_year, r.start_quarter, "2026-10"), teblig=tl[cls] * p["kapali_alan_m2"] / OVERHEAD)
         rows.append(out)
     d = pd.DataFrame(rows)
 
     lines = [f"Kur {rate} TL/USD (TCMB, fiyat ayı 2026-10). Kalite standart, özellik yok, aynı girdi iki çekirdeğe.",
              f"Türk referans bandı {band.metadata['version']} (projeye özel Lasso); görülmemiş illerde kapsama "
-             f"{band.metadata['validation']['coverage']:.3f} (hedef 0,80).\n"]  # fmt: skip
+             f"{band.metadata['validation']['coverage']:.3f} (hedef 0,80).\n"]
     lines += [
         f"## A. YapıRadar bedeli ÷ 1,25 (süre kohortuyla ortak 2019–2021 konut, n = {len(d)}; bant bu kümeden, kapsama iyimser)",
         "",
@@ -121,7 +121,7 @@ def main() -> None:
     lines += ["", f"## B. Tebliğ 2026 sınıf maliyeti ÷ 1,25 (n = {len(d)}; bant için bağımsız)", ""]
     lines += summary(d, "teblig")
     lines += ["", "## C. Bedeli yayımlanmış üç proje (referans ÷ 1,25; bant için bağımsız)", "",
-              "| Proje | Referans (M TL) | Fizibilite nokta (alt–üst) | Yeni nokta (Türk bandı) | Ref / nokta | Fizibilite aralıkta | Türk bandında |", "|---|---|---|---|---|---|---|"]  # fmt: skip
+              "| Proje | Referans (M TL) | Fizibilite nokta (alt–üst) | Yeni nokta (Türk bandı) | Ref / nokta | Fizibilite aralıkta | Türk bandında |", "|---|---|---|---|---|---|---|"]
     for name, p, ref in PUBLISHED:
         o = run_both(dict(p, ozellikler=[], kalite="standart"), legacy)
         r = ref / OVERHEAD

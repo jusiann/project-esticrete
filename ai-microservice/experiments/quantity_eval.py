@@ -64,7 +64,7 @@ def catalog_v2(at4, b1, bp, k, p):
 def metrics(p, y):
     e = p - y
     return {"MAPE %": 100 * np.mean(np.abs(e / y)), "RMSE": float(np.sqrt(np.mean(e**2))),
-            "R²": 1 - np.sum(e**2) / np.sum((y - y.mean()) ** 2), "en kötü %": 100 * np.max(np.abs(e / y))}  # fmt: skip
+            "R²": 1 - np.sum(e**2) / np.sum((y - y.mean()) ** 2), "en kötü %": 100 * np.max(np.abs(e / y))}
 
 
 def main():
@@ -106,7 +106,7 @@ def main():
         )
         b0, b1 = q.ols(k, y)
         ayy = {"sabit ortalama": y.mean(), "yalnız Türkel doğrusu": b0 + 4 * b1, "sentetikli (v1)": full[n][0],
-               "sentetikli (v2, perde)": full2[n][0], "eski katalog": OLD[n][0]}  # fmt: skip
+               "sentetikli (v2, perde)": full2[n][0], "eski katalog": OLD[n][0]}
         for m, p in preds.items():
             r = metrics(p[n], y)
             print(
@@ -117,7 +117,7 @@ def main():
         p = preds["sentetikli (v2, perde)"][n]
         print("\nSentetikli (v2, perde), kat aralığına göre MAPE: " + ", ".join(
             f"{a}–{b if b < 99 else '+'} kat ({int(((k >= a) & (k < b)).sum())} bina) %"
-            f"{100 * np.mean(np.abs(p[(k >= a) & (k < b)] / y[(k >= a) & (k < b)] - 1)):.1f}" for a, b in bands) + "\n")  # fmt: skip
+            f"{100 * np.mean(np.abs(p[(k >= a) & (k < b)] / y[(k >= a) & (k < b)] - 1)):.1f}" for a, b in bands) + "\n")
 
 
 if __name__ == "__main__":

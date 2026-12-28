@@ -69,7 +69,7 @@ def build_features(projects: pd.DataFrame, amenities: pd.DataFrame | None = None
     return x
 
 
-# --- Kesilmesiz kohort ----------------------------------------------------------------------------------------
+# Kesilmesiz kohort
 # Veride yalnız bitişi gözlem penceresine düşen projeler var (çift taraflı kesilme); ölçüm bu yüzden kohortta yapılır.
 
 

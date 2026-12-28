@@ -35,7 +35,7 @@ def main() -> None:
         project = {
             "kapali_alan_m2": r.alan_m2, "kat_sayisi": int(r.kat_toplam - r.bodrum), "bodrum_kat": int(r.bodrum),
             "daire_sayisi": int(r.daire), "blok_sayisi": 1, "kalip_sistemi": "tunel",  # Türkel binalarının hepsi tünel kalıp
-        }  # fmt: skip
+        }
         q = {x["kalem_id"]: x["orta"] for x in compute_quantities(project, catalog)}
         for name, (ids, _, _) in CHECKS.items():
             predicted[name].append(sum(q[i] for i in ids))

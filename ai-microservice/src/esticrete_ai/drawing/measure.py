@@ -24,9 +24,9 @@ from esticrete_ai.drawing.reader import area_label, read, split_plans
 
 TITLE = {"tekrar": r"TEKRAR\s*[:=]?\s*(\d+)|\(\s*(\d+)\s*ADET\s*\)", "kat_h": r"KAT\s*YUK(?:SEKLIGI|\.)?\s*[:=]?\s*([\d.,]+)",
          "plan": r"PAFTA\s*:?\s*(.+)", "il": r"\bIL\s*:\s*([A-Z ]+)", "blok": r"BLOK\s*:?\s*([A-Z0-9]+)",
-         "ada": r"ADA\s*:?\s*(\d+)", "parsel": r"PARSEL\s*:?\s*(\d+)"}  # fmt: skip
+         "ada": r"ADA\s*:?\s*(\d+)", "parsel": r"PARSEL\s*:?\s*(\d+)"}
 KINDS = [("vaziyet", r"VAZIYET|SITE PLAN"), ("bodrum", r"BODRUM|BASEMENT"), ("cati", r"CATI|ROOF"), ("zemin", r"ZEMIN|GROUND"),
-         ("normal", r"NORMAL|TIP|TYPICAL|KAT PLANI")]  # fmt: skip
+         ("normal", r"NORMAL|TIP|TYPICAL|KAT PLANI")]
 COMMON = {"ortak_hol", "merdiven", "asansor", "saft", "teknik", "siginak", "otopark"}
 PARQUET = {"salon", "yatak", "hol"}
 CERAMIC = {"banyo", "wc", "mutfak", "balkon", "depo", "ortak_hol"}
@@ -190,7 +190,7 @@ def measure_plan(raw: dict) -> dict:
             m = re.search(r"(\d{2,3})\s*[X×]\s*(\d{2,3})", norm(name))
             w_, h_ = (int(m.group(1)) / 100, int(m.group(2)) / 100) if m else (width, P["pencere_h"])
             windows.append({"name": name, "kind": classify(name, "blok", window_kinds) or "pencere", "width": w_, "height": h_,
-                            "point": p, "angle": angle, "source": "blok adı" if m else "blok genişliği"})  # fmt: skip
+                            "point": p, "angle": angle, "source": "blok adı" if m else "blok genişliği"})
         elif role == "KAPI" or (role == "?" and classify(name, "blok", door_kinds)):
             kind = classify(name, "blok", door_kinds) or "kapi_oda"
             nums = re.findall(r"(\d{2,3})", norm(name))
@@ -231,7 +231,7 @@ def measure_plan(raw: dict) -> dict:
             return inside(q, outline) or outline_distance(q, outline) < 0.02
 
         total = sum(math.dist(a, b) for r, a, b in raw["lines"]
-                    if r == "DUVAR" and on_or_inside(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)))  # fmt: skip
+                    if r == "DUVAR" and on_or_inside(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)))
         inner_wall = max(0.0, (total - L - (L - 8 * wall_t)) / 2) if total else None
         inner_wall_source = "duvar çizgileri" if total else "ölçülemedi"
     for m in mah:
@@ -270,7 +270,7 @@ def measure_plan(raw: dict) -> dict:
             "door_opening_m2": sum(q["width"] * P["kapi_h"] for q in door_list), "inner_wall_m": inner_wall,
             "inner_wall_source": inner_wall_source, "wall_footprint_m2": A - sum(m["area"] for m in inner), "columns": len(columns),
             "column_m2": sum(area(n) for n in columns), "classes": dict(classes), "stairs": classes["merdiven"],
-            "elevators": classes["asansor"], "wall_lines": [(a, b) for r, a, b in raw["lines"] if r == "DUVAR"], "warnings": warnings}  # fmt: skip
+            "elevators": classes["asansor"], "wall_lines": [(a, b) for r, a, b in raw["lines"] if r == "DUVAR"], "warnings": warnings}
 
 
 def _windows_from_frames(raw: dict, outline) -> tuple[list[dict], list[str]]:
@@ -281,7 +281,7 @@ def _windows_from_frames(raw: dict, outline) -> tuple[list[dict], list[str]]:
         if r in ("?", "PENCERE") and is_thin_rectangle(n) and outline_distance(centroid(n), outline) <= 0.5:
             sides = sorted(math.dist(n[i - 1], n[i]) for i in range(4))
             out.append({"name": "çizgi", "kind": "pencere", "width": sides[3], "height": h, "point": centroid(n), "angle": 0.0,
-                        "source": "çizgi (blok yok)"})  # fmt: skip
+                        "source": "çizgi (blok yok)"})
     msg = f"pencere bloğu yok: {len(out)} pencere dış duvardaki kasa dikdörtgeninden sayıldı, yüksekliği {h:g} m varsayıldı"
     return out, [msg] if out else []
 
@@ -340,7 +340,7 @@ def unit_summary(mah: list[dict], units) -> list[dict]:
     for i, n in enumerate(units):
         m = [x for x in mah if x["unit"] == i]
         out.append({"no": i + 1, "type": f"{sum(x['cls'] == 'yatak' for x in m)}+1", "net_m2": sum(x["area"] for x in m if x["cls"] != "balkon"),
-                    "balcony_m2": sum(x["area"] for x in m if x["cls"] == "balkon"), "gross_m2": area(n), "point": interior_point(n)})  # fmt: skip
+                    "balcony_m2": sum(x["area"] for x in m if x["cls"] == "balkon"), "gross_m2": area(n), "point": interior_point(n)})
     return out
 
 
@@ -355,7 +355,7 @@ def measure_site(raw: dict, info: dict, warnings: list[str]) -> dict:
     return {"kind": "vaziyet", "info": info, "parcel": parcel, "parcel_m2": area(parcel) if parcel else None, "footprints": footprints,
             "blocks": len(footprints) or None, "parking": len(polys("OTOPARK")), "landscape_m2": sum(area(n) for n in polys("PEYZAJ")),
             "pool": polys("HAVUZ"), "play": polys("OYUN"), "landscape": polys("PEYZAJ"), "parking_spaces": polys("OTOPARK"),
-            "warnings": warnings}  # fmt: skip
+            "warnings": warnings}
 
 
 def measure_project(paths, layer_roles: dict[str, str] | None = None) -> dict:
@@ -380,7 +380,7 @@ def measure_project(paths, layer_roles: dict[str, str] | None = None) -> dict:
         warnings.append("kat yüksekliği paftada yazılmamış: 3,00 m varsayıldı")
     elif len(set(heights)) > 1:
         warnings.append("planlarda farklı kat yükseklikleri var (" + ", ".join(sorted({f"{x:.2f}".replace(".", ",") for x in heights}))
-                        + " m): cephe ve iç yüzeyler plan başına kendi yüksekliğiyle")  # fmt: skip
+                        + " m): cephe ve iç yüzeyler plan başına kendi yüksekliğiyle")
     for p in floors:
         p["h"] = p["info"].get("floor_h", h0)
     seen = {}
@@ -438,7 +438,7 @@ def measure_project(paths, layer_roles: dict[str, str] | None = None) -> dict:
         "elevators_per_block": max((p["elevators"] for p in above), default=0), "stairs_per_block": max((p["stairs"] for p in above), default=0),
         "shelter_m2": total(lambda p: area_of(p, {"siginak"})), "closed_parking_m2": total(lambda p: area_of(p, {"otopark"})),
         "balcony_m2": total(lambda p: area_of(p, {"balkon"})), "columns_per_floor": max((p["columns"] for p in above), default=0),
-    }  # fmt: skip
+    }
     types = Counter()
     for p in floors:
         for t, n in p["unit_types"].items():

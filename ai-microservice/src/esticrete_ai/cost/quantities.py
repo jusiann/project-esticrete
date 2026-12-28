@@ -13,7 +13,7 @@ import re
 from esticrete_ai.cost.catalog import LEVELS, Catalog, Item, load_catalog
 
 
-# --- Girdi denetimi: hesabı imkânsız kılan girdi `InputError`, olağandışı ama mümkün girdi uyarı üretir ---
+# Girdi denetimi: hesabı imkânsız kılan girdi `InputError`, olağandışı ama mümkün girdi uyarı üretir
 class InputError(ValueError):
     """Miktar hesabı için girdi yetersiz ya da geçersiz."""
 
@@ -37,7 +37,7 @@ FEATURE_ALIASES = {
 
 
 # Güvenlik kulübesi (I15 ortak WC): NLP "Güvenlik" ve "Güvenlik Sistemleri"ni ayırır, uygulama tek seçenek ("Güvenlik
-# Sistemleri") gösterir; ikisi de sitede güvenlik birimi sayılır (2026-12-05).
+# Sistemleri") gösterir; ikisi de sitede güvenlik birimi sayılır.
 SECURITY = {"Güvenlik", "Güvenlik Sistemleri"}
 
 
@@ -114,8 +114,6 @@ def validate_project(project: dict) -> tuple[dict, list[str]]:
     """Girdiyi denetler ve temizler; (temiz girdi, uyarılar) döner.
 
     Boş değerler atılır, kalite küçük harfe çevrilip takma adlardan çözülür, sayaçlar tam sayıya çevrilir.
-    Fizibilite motoru boş daire, NaN blok ya da büyük harfli kalitede çöküyor, 1 m² / daire gibi değerleri
-    sessizce kabul ediyordu.
     """
     cleaned = {k: v for k, v in project.items() if not _missing(v)}
     quality = _normalized_quality(cleaned)
@@ -137,7 +135,7 @@ NON_LEVEL_ITEMS = {"T15", "T16"}  # ısıtma dağıtımı kalite seviyesinden de
 COUNT_UNITS = ("adet", "takım")
 
 
-# --- Türetilmiş değişkenler ve miktarlar ---
+# Türetilmiş değişkenler ve miktarlar
 def _assumption(overrides: dict, assumptions: dict, name: str) -> float:
     return overrides.get(name, assumptions[name])
 
@@ -207,7 +205,7 @@ def derive(project: dict, catalog: Catalog | None = None) -> dict:
     very_high = building_h > thresholds["cok_yuksek_bina_m"] or structure_h > thresholds["cok_yuksek_yapi_m"]
 
     features = {FEATURE_ALIASES.get(f, f) for f in project.get("ozellikler") or []}
-    # Kapalı otopark kapalı alanın içinde, bodrum katlarında sayılır (Adil, 2026-12-05): ayrı yapı maliyeti eklenmez,
+    # Kapalı otopark kapalı alanın içinde, bodrum katlarında sayılır: ayrı yapı maliyeti eklenmez,
     # alanı yalnız yönetmelik kalemlerinin (sprinkler eşiği) girdisidir. Çizim ölçtüyse ölçü kullanılır.
     closed_parking = project.get("kapali_otopark_m2") or (
         footprint_total * basement if "Kapalı Otopark" in features else 0
@@ -242,7 +240,7 @@ def derive(project: dict, catalog: Catalog | None = None) -> dict:
         "dpb": units / blocks, "yatak": bedrooms, "wc": int(bedrooms + 1 >= 4),
         "banyo": 1 + int("Ebeveyn Banyosu" in features),
         "assumptions": {name: assumed(name) for name in assumptions},
-    }  # fmt: skip
+    }
 
 
 def _names(derived: dict, catalog: Catalog) -> dict:
@@ -288,7 +286,7 @@ def compute_quantities(project: dict, catalog: Catalog | None = None) -> list[di
                 "kalite_tanimi": item.quality_description(derived["kalite"]),
                 "ana_baslik": item.heading, "ust_kalem": item.parent,
             }
-        )  # fmt: skip
+        )
     return out
 
 

@@ -35,7 +35,7 @@ def grouped_splits(
         )
 
 
-# --- Tahminciler ---------------------------------------------------------------------------------------
+# Tahminciler
 
 
 def log_target_predictor(model) -> Predictor:
@@ -58,7 +58,7 @@ def rounded_predictor(alpha: float) -> Predictor:
     return run
 
 
-# --- Yöntem kıyası (log hedef) ------------------------------------------------------------------------
+# Yöntem kıyası (log hedef)
 
 Make = Callable[[], object] | None  # sklearn uyumlu kestirici kuran fonksiyon; None = genel medyan
 
@@ -80,7 +80,7 @@ def oof_log(make: Make, x, log_y: np.ndarray, groups, repeat: int) -> tuple[np.n
 
 
 def run_methods(methods: dict, x, log_y: np.ndarray, groups, score: Callable, repeats: int = REPEATS,
-                cache: Callable | None = None) -> dict:  # fmt: skip
+                cache: Callable | None = None) -> dict:
     """Yöntem adı → score(gerçek, tahmin), dizi bütün tekrarların birleşimi.
 
     cache(ad, tekrar, hesapla) → (gerçek, tahmin) ya da None: parça önbelleği ve süre bütçesi için (deneyler).
@@ -99,7 +99,7 @@ def run_methods(methods: dict, x, log_y: np.ndarray, groups, score: Callable, re
     return out
 
 
-# --- Süre skoru (tam çeyrek) ---------------------------------------------------------------------------
+# Süre skoru (tam çeyrek)
 
 
 @dataclass(frozen=True)
@@ -147,7 +147,7 @@ def cross_validate(
     )
 
 
-# --- Tamamlama skoru (MAE, MdAPE, tam isabet) ----------------------------------------------------------
+# Tamamlama skoru (MAE, MdAPE, tam isabet)
 
 
 def completion_scores(
@@ -164,10 +164,10 @@ def completion_scores(
         exact.append(pred == y[test])
     e = np.concatenate(errors)
     return {"mae": float(e.mean()), "mdape": float(np.median(np.concatenate(pct))),
-            "exact": float(np.concatenate(exact).mean()) if integer else None}  # fmt: skip
+            "exact": float(np.concatenate(exact).mean()) if integer else None}
 
 
-# --- Aralık kapsaması ----------------------------------------------------------------------------------
+# Aralık kapsaması
 
 
 def coverage_by_province(

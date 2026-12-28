@@ -32,7 +32,7 @@ def projects():
                 "il": r["il"], "kapali_alan_m2": float(r["kapali_alan_m2"]), "daire_sayisi": int(r["daire_sayisi"]),
                 "blok_sayisi": int(r["blok_sayisi"]), "kat_sayisi": int(r["kat_sayisi"]), "bodrum_kat": int(r["bodrum_kat"]),
                 "arsa_m2": float(r["arsa_m2"]), "ozellikler": [x for x in r["ozellikler"].split("|") if x],
-            }  # fmt: skip
+            }
             for q in ("ekonomik", "standart", "lüks"):
                 yield f"{r['id']}-{q}", dict(base, kalite=q)
     grid = itertools.product(
@@ -41,7 +41,7 @@ def projects():
     for i, (kat, bodrum, blok, daire, isitma, tip) in enumerate(grid):
         p = {"il": "İzmir", "kapali_alan_m2": daire * 130.0, "daire_sayisi": daire, "blok_sayisi": blok, "kat_sayisi": kat,
              "bodrum_kat": bodrum, "arsa_m2": 6000.0, "ozellikler": ["Ebeveyn Banyosu", "Sosyal tesis", "Kapalı Otopark"],
-             "isitma_tipi": isitma, "daire_tipi": tip, "kapali_otopark_m2": 1500.0 if i % 2 else 0}  # fmt: skip
+             "isitma_tipi": isitma, "daire_tipi": tip, "kapali_otopark_m2": 1500.0 if i % 2 else 0}
         if i % 5 == 0:
             p["bina_yuksekligi_m"] = kat * 3.4
         if i % 7 == 0:

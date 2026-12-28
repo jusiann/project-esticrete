@@ -39,12 +39,12 @@ def plan_geometry(p: dict) -> dict:
                   for d in p["door_list"]],
         "windowM2": _r(p["window_m2"]), "doorCounts": p["doors"], "classes": p["classes"], "stairs": p["stairs"], "elevators": p["elevators"],
         "columns": p["columns"], "innerWallM": _r(p["inner_wall_m"] or 0), "repeat": p["info"].get("repeat", 1),
-    }  # fmt: skip
+    }
 
 
 def site_geometry(p: dict) -> dict:
     return {"parcel": _pts(p["parcel"]) if p["parcel"] else [], "parcelM2": _r(p["parcel_m2"] or 0),
-            "footprints": [_pts(n) for n in p["footprints"]], "parking": [_pts(n) for n in p["parking_spaces"]], "parkingCount": p["parking"]}  # fmt: skip
+            "footprints": [_pts(n) for n in p["footprints"]], "parking": [_pts(n) for n in p["parking_spaces"]], "parkingCount": p["parking"]}
 
 
 def summary(q: dict, plans: list[dict]) -> dict:
@@ -61,7 +61,7 @@ def summary(q: dict, plans: list[dict]) -> dict:
         "balconyM2": _r(q["balcony_m2"]), "closedParkingM2": _r(q["closed_parking_m2"]), "openParking": q.get("open_parking"),
         "landAreaM2": _r(q["land_area_m2"]) if q.get("land_area_m2") else None, "floorHeightM": _r(q["floor_height_m"]),
         "unitType": q["unit_type"], "unitTypes": q["unit_types"], "netUnitM2": _r(net),
-    }  # fmt: skip
+    }
 
 
 def _scaled(q: dict, blocks: int) -> dict:
@@ -69,7 +69,7 @@ def _scaled(q: dict, blocks: int) -> dict:
     if blocks == 1:
         return q
     per_block = {"floor_count", "basement_floors", "floor_height_m", "footprint_block_m2", "elevators_per_block", "stairs_per_block",
-                 "columns_per_floor", "unit_type", "perimeter_block_m", "features", "province", "land_area_m2", "open_parking"}  # fmt: skip
+                 "columns_per_floor", "unit_type", "perimeter_block_m", "features", "province", "land_area_m2", "open_parking"}
     out = {}
     for k, v in q.items():
         if k in per_block or v is None:
@@ -94,7 +94,7 @@ def cost_of(inputs: dict, price_month: str = "2026-10") -> dict:
     m = estimate(inputs, price_month=price_month)["maliyet"]
     band = m["turk_bandi"]
     return {"directMidTl": round(m["dogrudan"]["orta"], -4), "tlPerM2": round(m["dogrudan_tl_m2"], -2),
-            "bandLowTl": round(band["dogrudan"]["alt"], -4) if band else None, "bandHighTl": round(band["dogrudan"]["ust"], -4) if band else None}  # fmt: skip
+            "bandLowTl": round(band["dogrudan"]["alt"], -4) if band else None, "bandHighTl": round(band["dogrudan"]["ust"], -4) if band else None}
 
 
 def read_drawings(paths, layer_roles=None, quality="standart", price_month="2026-10") -> dict:
@@ -115,7 +115,7 @@ def read_drawings(paths, layer_roles=None, quality="standart", price_month="2026
     site = next((p for p in s["plans"] if p["kind"] == "vaziyet"), None)
     return {"measured": summary(q, s["plans"]), "plans": {f"{p['kind']}-{i}": plan_geometry(p) for i, p in enumerate(plans)},
             "site": site_geometry(site) if site else None, "findings": findings(q, inputs), "costInputs": inputs,
-            "cost": cost_of(inputs, price_month), "warnings": s["warnings"]}  # fmt: skip
+            "cost": cost_of(inputs, price_month), "warnings": s["warnings"]}
 
 
 def plan_alternatives(
@@ -162,7 +162,7 @@ def plan_alternatives(
             if land_m2:
                 inputs["arsa_m2"] = land_m2
             dur = duration_model.predict_one(gross_area_m2=q["gross_area_m2"], unit_count=q["unit_count"], block_count=blocks,
-                                             ownership=ownership, amenities=tuple(amenities)) if duration_model else None  # fmt: skip
+                                             ownership=ownership, amenities=tuple(amenities)) if duration_model else None
             zoning_warnings, fits = [], None
             if zoning is not None and not zoning.empty():
                 try:
@@ -174,7 +174,7 @@ def plan_alternatives(
                         if p["kind"] in ("zemin", "normal") and "n" in p
                     )
                     zoning_warnings = zoning_check({"kat_sayisi": floors, "kapali_alan_m2": above, "taban_alani_m2": q["footprint_block_m2"],
-                                                    "blok_sayisi": blocks, "bina_yuksekligi_m": floor_h * floors}, lim, zoning)  # fmt: skip
+                                                    "blok_sayisi": blocks, "bina_yuksekligi_m": floor_h * floors}, lim, zoning)
                     fits = not zoning_warnings
                 except ZoningError as e:
                     zoning_warnings = [f"imar: {e}"]
@@ -188,7 +188,7 @@ def plan_alternatives(
                 "zoningFits": fits, "zoningWarnings": zoning_warnings, "notes": notes,
                 "plans": {k: plan_geometry(v) for k, v in plans.items() if k in ("zemin", "normal", "bodrum")},
                 "site": site_geometry(plans["vaziyet"]) if "vaziyet" in plans else None, "typical": typical["kind"] if typical else None,
-            })  # fmt: skip
+            })
     return {"perFloor": per_floor, "perFloorRaw": None if raw is None else round(raw, 2), "alternatives": out}
 
 

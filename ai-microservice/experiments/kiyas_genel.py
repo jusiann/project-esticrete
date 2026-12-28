@@ -74,7 +74,7 @@ def section_text(section: str) -> str:
     if section == "miktar":
         chosen = Counter()
         methods = {"Lasso (ürün tarifi, log hedef)": yontemler.lasso,
-                   "Esticrete genel (otomatik)": partial(Genel, None, "auto", chosen)}  # fmt: skip
+                   "Esticrete genel (otomatik)": partial(Genel, None, "auto", chosen)}
         body = bolumler.quantity(methods)
         return (
             body

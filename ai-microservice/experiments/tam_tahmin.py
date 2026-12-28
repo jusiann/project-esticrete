@@ -44,7 +44,7 @@ def main() -> None:
     feats = list(FEATURES) if x.tum_ozellikler else x.ozellik
     year, quarter = (int(v) for v in x.baslangic.split("-"))
     req = {"grossAreaM2": x.alan, "province": x.il, "basementFloors": x.bodrum, "quality": x.kalite,
-           "features": feats}  # fmt: skip
+           "features": feats}
     req |= {k: v for k, v in (("floorCount", x.kat), ("unitCount", x.daire), ("blockCount", x.blok)) if v}
     period = {"startYear": year, "startQuarter": quarter, "escalate": True}
     runs = {
@@ -84,7 +84,7 @@ def main() -> None:
     admin = cost["admin"]["totalTl"]
     print("\nMALİYET BASAMAKLARI (varsayılan)       milyon TL      TL/m²")
     for lab, v in (("Doğrudan yapım", direct), ("+ genel gider ve kâr", total - admin),
-                   ("+ idari giderler", total), ("+ KDV (%20)", total * (1 + VAT))):  # fmt: skip
+                   ("+ idari giderler", total), ("+ KDV (%20)", total * (1 + VAT))):
         print(f"  {lab:34s}{tr(v / 1e6, 1):>12s}{tr(v / x.alan):>11s}")
     print("\nSENARYOLAR                                 KDV hariç   KDV dahil   TL/m² (dahil)")
     for name, r in res.items():

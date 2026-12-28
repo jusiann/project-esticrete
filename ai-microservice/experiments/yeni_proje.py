@@ -27,7 +27,7 @@ def build_request(slots: dict, x) -> dict:
     if not slots.get("grossAreaM2") or not region_of(province):
         sys.exit(f"Kapalı alan ve il gerekli. Bulunan: {slots}")
     req = {"grossAreaM2": slots["grossAreaM2"], "province": province, "basementFloors": x.bodrum,
-           "quality": slots.get("quality") or "standart", "priceMonth": x.ay, "marketFactor": x.piyasa}  # fmt: skip
+           "quality": slots.get("quality") or "standart", "priceMonth": x.ay, "marketFactor": x.piyasa}
     for k in ("floorCount", "unitCount", "blockCount"):
         if slots.get(k) is not None:
             req[k] = slots[k]

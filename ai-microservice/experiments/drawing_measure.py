@@ -26,7 +26,7 @@ warnings.filterwarnings("ignore")
 SET = get_settings().drawings_dir
 AREA_TOL = {"sentetik": 0.5, "ornek": 0.5, "swiss": 2.0}
 CORRUPTIONS = ["mm", "döndürülmüş", "AIA katman", "İngilizce mahal", "yalnız yazı", "kopuk duvar", "daire sınırı yok",
-               "bloksuz kapı / pencere", "tek katman", "karma (mm + döndürme + AIA + kopuk duvar)"]  # fmt: skip
+               "bloksuz kapı / pencere", "tek katman", "karma (mm + döndürme + AIA + kopuk duvar)"]
 
 
 def truth(r, b):
@@ -34,13 +34,13 @@ def truth(r, b):
         types = {f"{v - 1}+1" for v in b["daire_oda"].values()}
         return {"area": b["kontur_m2_cevrici"], "rooms": b["ic_mahal_m2"], "units": b["daire"], "windows": b["pencere_sayisi"],
                 "wet": b["alt_tur"].get("BATHROOM", 0), "types": {t: sum(1 for v in b["daire_oda"].values() if f"{v - 1}+1" == t) for t in types},
-                "balcony": False}  # fmt: skip
+                "balcony": False}
     if r["kaynak"] == "ornek":
         p = b["planlar"][Path(r["plan"]).name]
         return {"area": p["kontur_m2"], "rooms": p["mahal_m2"], "units": p["daire"], "windows": p["pencere_sayisi"],
-                "wet": p["islak_sayisi"], "types": None, "balcony": True}  # fmt: skip
+                "wet": p["islak_sayisi"], "types": None, "balcony": True}
     return {"area": b["kontur_m2"], "rooms": b["mahal_m2"], "units": b["daire"], "windows": b["pencere_sayisi"], "wet": b["islak_sayisi"],
-            "types": b["daire_tipleri"], "balcony": False}  # fmt: skip
+            "types": b["daire_tipleri"], "balcony": False}
 
 
 def measured(path):
@@ -52,7 +52,7 @@ def measured(path):
     rooms = p["rooms"]
     return {"area": p["area_m2"], "units": p["unit_count"], "windows": len(p["windows"]), "wet": round((q["bathrooms"] + q["toilets"]) / n),
             "types": {k: round(v / n) for k, v in (q["unit_types"] or {}).items()}, "rooms_no_balcony": sum(m["area"] for m in rooms if m["cls"] != "balkon"),
-            "rooms_all": sum(m["area"] for m in rooms), "unknown": sum(m["cls"] == "diger" for m in rooms), "room_count": len(rooms)}  # fmt: skip
+            "rooms_all": sum(m["area"] for m in rooms), "unknown": sum(m["cls"] == "diger" for m in rooms), "room_count": len(rooms)}
 
 
 def compare(r, path):
@@ -63,7 +63,7 @@ def compare(r, path):
         ok["types"] = {k: v for k, v in m["types"].items() if v} == {k: v for k, v in d["types"].items() if v}
     return {"area_err": abs(m["area"] / d["area"] - 1) * 100,
             "room_err": abs((m["rooms_all"] if d["balcony"] else m["rooms_no_balcony"]) / d["rooms"] - 1) * 100,
-            "ok": ok, "recognized": 1 - m["unknown"] / max(1, m["room_count"])}  # fmt: skip
+            "ok": ok, "recognized": 1 - m["unknown"] / max(1, m["room_count"])}
 
 
 def dataset():

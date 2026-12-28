@@ -38,7 +38,7 @@ def rows(project=PROJECT, month="2026-10"):
             "aktif": "evet" if k["aktif"] else "hayır", "miktar": round(k["orta"], 2) if k["aktif"] else 0,
             "birim_fiyat_tl": round(k.get("birim_fiyat") or 0, 2), "tutar_tl": round(tl), "tutar_usd": round(k.get("tutar_usd") or 0),
             "pay_yuzde": round(100 * tl / total, 2), "kaynak": k["kaynak"], "guven": k["guven"],
-        }  # fmt: skip
+        }
 
 
 def main():

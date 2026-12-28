@@ -19,7 +19,7 @@ def main() -> None:
     lines = [f"# {NAME}", "", f"Dosya: `{path.name}` ({path.stat().st_size / 1024:.1f} KB). Üreten: `training/pack_checkpoint.py`.",
              "Kullanım hazır modellerle aynı: `EsticreteRegressor(model_path=...)`, `predict(x, task=...)`, `fit(x, y)`.",
              "Kural: her ürün modeli `models/<sürüm>.json` + kart; bu `.ckpt` yalnız dağıtım paketidir, servis yalnız bunu okur.", "",
-             "| Görev | Hedef | Model | Girdi sütunu | Kaynak |", "|---|---|---|---|---|"]  # fmt: skip
+             "| Görev | Hedef | Model | Girdi sütunu | Kaynak |", "|---|---|---|---|---|"]
     for n, t in reg.tasks.items():
         width = len(t["encoder"]["columns"]) if "encoder" in t else len(t["features"])  # girdi sütunu
         kind = {

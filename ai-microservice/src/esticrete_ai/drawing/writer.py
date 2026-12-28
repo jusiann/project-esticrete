@@ -12,10 +12,10 @@ from esticrete_ai.drawing.modules import OPENING_WIDTH, WALL_IN, WALL_OUT, openi
 LAYERS = {"DUVAR": "DUVAR", "TARAMA": "DUVAR_TARAMA", "MAHAL": "MAHAL", "YAZI": "MAHAL_YAZI", "DAIRE": "DAIRE", "PENCERE": "PENCERE",
           "KAPI": "KAPI", "KOLON": "KOLON", "AKS": "AKS", "OLCU": "OLCU", "MOBILYA": "MOBILYA", "PAFTA": "PAFTA",
           "MERDIVEN": "MERDIVEN", "ASANSOR": "ASANSOR", "ARSA": "ARSA_SINIRI", "OTURUM": "BINA_OTURUMU", "OTOPARK": "OTOPARK",
-          "PEYZAJ": "PEYZAJ", "YOL": "YOL", "HAVUZ": "HAVUZ", "OYUN": "OYUN_ALANI", "KONTUR": "KONTUR", "ACIKLIK": "ACIKLIK"}  # fmt: skip
+          "PEYZAJ": "PEYZAJ", "YOL": "YOL", "HAVUZ": "HAVUZ", "OYUN": "OYUN_ALANI", "KONTUR": "KONTUR", "ACIKLIK": "ACIKLIK"}
 COLORS = {"DUVAR": 7, "TARAMA": 8, "KONTUR": 1, "MAHAL": 3, "YAZI": 2, "DAIRE": 6, "PENCERE": 4, "KAPI": 30, "KOLON": 7, "AKS": 9,
           "OLCU": 140, "MOBILYA": 252, "PAFTA": 7, "MERDIVEN": 8, "ASANSOR": 8, "ARSA": 1, "OTURUM": 5, "OTOPARK": 9, "PEYZAJ": 3,
-          "HAVUZ": 5, "OYUN": 40, "YOL": 8, "ACIKLIK": 30}  # fmt: skip
+          "HAVUZ": 5, "OYUN": 40, "YOL": 8, "ACIKLIK": 30}
 WINDOWS = [
     ("PENCERE_60x60", 60),
     ("PENCERE_60x40", 60),
@@ -24,7 +24,7 @@ WINDOWS = [
     ("BALKON_KAPISI_90x220", 90),
 ]
 DOORS = [("KAPI_ODA_90", 90), ("KAPI_DAIRE_100", 100), ("KAPI_YANGIN_100", 100), ("KAPI_BINA_150", 150), ("KAPI_DEPO_80", 80),
-         ("KAPI_SIGINAK_100", 100)]  # fmt: skip
+         ("KAPI_SIGINAK_100", 100)]
 
 
 class Drawing:
@@ -162,7 +162,7 @@ def floor_plan(d: Drawing, W, H, rooms, units, windows, doors, columns, openings
         for t in (lo, hi):
             d.line(R(t, f1), R(t, f2), "DUVAR")
     edges = [("h", a[1], min(a[0], b[0]), max(a[0], b[0])) if a[1] == b[1] else ("v", a[0], min(a[1], b[1]), max(a[1], b[1]))
-             for a, b in zip(outline, outline[1:] + outline[:1], strict=True)]  # fmt: skip
+             for a, b in zip(outline, outline[1:] + outline[:1], strict=True)]
     for _, x0, y0, x1, y1 in rooms:
         edges += [("h", y0, x0, x1), ("h", y1, x0, x1), ("v", x0, y0, y1), ("v", x1, y0, y1)]
     for kind, f, a, b in edges:

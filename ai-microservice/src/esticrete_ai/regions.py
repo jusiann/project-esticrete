@@ -11,7 +11,7 @@ _REGIONS = {
     "Karadeniz": "Amasya Artvin Bartın Bayburt Bolu Çorum Düzce Giresun Gümüşhane Karabük Kastamonu Ordu Rize Samsun "
     "Sinop Tokat Trabzon Zonguldak",
     "Marmara": "Balıkesir Bilecik Bursa Çanakkale Edirne İstanbul Kırklareli Kocaeli Sakarya Tekirdağ Yalova",
-}  # fmt: skip
+}
 REGION_OF = {fold(p): r for r, names in _REGIONS.items() for p in names.split()}
 
 

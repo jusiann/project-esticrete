@@ -48,7 +48,7 @@ def normalise(field: str, value):
     if field == "ozellikler":
         return {str(v).strip().lower() for v in value}
     if isinstance(value, int | float) or str(value).replace(".", "", 1).isdigit():
-        return round(float(value), 1)  # 850,5 ile 850 aynı sayılmaz (önceden tam sayıya kesiliyordu)
+        return round(float(value), 1)  # 850,5 ile 850 aynı sayılmaz
     return str(value).strip().lower()
 
 

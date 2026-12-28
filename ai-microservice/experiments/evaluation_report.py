@@ -43,7 +43,7 @@ ALPHA = 0.01
 
 def scores(s) -> dict:
     return {"mae": s.mae, "rmse": s.rmse, "r2": s.r2, "within_1": s.within_1, "within_2": s.within_2,
-            "fold_mae": list(s.fold_mae)}  # fmt: skip
+            "fold_mae": list(s.fold_mae)}
 
 
 def oof_predictions(x, y, groups, seed=0) -> np.ndarray:
@@ -60,7 +60,7 @@ def binned(pred, y, n_bins=10) -> list[dict]:
     out = []
     for idx in np.array_split(order, n_bins):
         out.append({"n": int(len(idx)), "pred_mean": float(pred[idx].mean()), "true_mean": float(y[idx].mean()),
-                    "true_q25": float(np.quantile(y[idx], 0.25)), "true_q75": float(np.quantile(y[idx], 0.75))})  # fmt: skip
+                    "true_q25": float(np.quantile(y[idx], 0.25)), "true_q75": float(np.quantile(y[idx], 0.75))})
     return out
 
 
@@ -76,7 +76,7 @@ def learning_curve(x, y, groups, fractions=(0.2, 0.35, 0.5, 0.7, 0.85, 1.0)) -> 
                 train_err.append(np.abs(predict(x.iloc[sub], y[sub], x.iloc[sub]) - y[sub]).mean())
                 test_err.append(np.abs(predict(x.iloc[sub], y[sub], x.iloc[test]) - y[test]).mean())
         rows.append({"fraction": f, "n_train": int(len(y) * 0.8 * f), "train_mae": float(np.mean(train_err)),
-                     "test_mae": float(np.mean(test_err))})  # fmt: skip
+                     "test_mae": float(np.mean(test_err))})
     return rows
 
 
@@ -87,7 +87,7 @@ def regularisation_path(x, y) -> dict:
     chosen = int(np.argmin(np.abs(alphas - ALPHA)))
     order = np.argsort(-np.abs(coefs[:, chosen]))[:8]  # seçilen alpha'da en büyük 8 katsayı
     return {"alphas": alphas.tolist(), "chosen_alpha": ALPHA,
-            "features": [x.columns[i] for i in order], "coefs": coefs[order].tolist()}  # fmt: skip
+            "features": [x.columns[i] for i in order], "coefs": coefs[order].tolist()}
 
 
 def gd_curve(x, y) -> dict:
@@ -100,7 +100,7 @@ def gd_curve(x, y) -> dict:
     gd_pred = gd.predict(xs)
     return {"loss": [float(v) for v in gd.loss_history_[:: max(1, len(gd.loss_history_) // 300)]],
             "iterations": len(gd.loss_history_),
-            "max_abs_pred_diff_vs_ols": float(np.max(np.abs(gd_pred - design @ ols)))}  # fmt: skip
+            "max_abs_pred_diff_vs_ols": float(np.max(np.abs(gd_pred - design @ ols)))}
 
 
 def evaluate_regression(name, x, y, groups, bin_column="log_area", reference=None) -> dict:
@@ -108,7 +108,7 @@ def evaluate_regression(name, x, y, groups, bin_column="log_area", reference=Non
     g = pd.Series(np.asarray(groups))
     single = pd.Series(np.arange(len(y)))  # her satır kendi grubu: rastgele 5 kat
     models = {"Genel medyan": median_predictor, reference[0] if reference else "Alan dilimi medyanı": reference[1] if reference else area_bin_predictor(5, bin_column),
-              "Lasso (ürün)": rounded_predictor(ALPHA)}  # fmt: skip
+              "Lasso (ürün)": rounded_predictor(ALPHA)}
     grouped = {k: scores(cross_validate(m, x, s, g)) for k, m in models.items()}
     random = {k: scores(cross_validate(m, x, s, single)) for k, m in models.items()}
     coverage = coverage_by_province(lasso_pipeline(ALPHA), x, s, g, LEVELS)
@@ -116,7 +116,7 @@ def evaluate_regression(name, x, y, groups, bin_column="log_area", reference=Non
     return {"name": name, "n": int(len(y)), "grouped": grouped, "random": random,
             "coverage": {str(k): v for k, v in coverage.items()}, "binned_oof": binned(pred, y),
             "residual_hist": np.histogram(pred - y, bins=np.arange(-12.5, 13.5, 1))[0].tolist(),
-            "learning_curve": learning_curve(x, y, g), "lasso_path": regularisation_path(x, y), "gd": gd_curve(x, y)}  # fmt: skip
+            "learning_curve": learning_curve(x, y, g), "lasso_path": regularisation_path(x, y), "gd": gd_curve(x, y)}
 
 
 def logistic_demo(projects, amenities, threshold=8) -> dict:
@@ -138,12 +138,12 @@ def logistic_demo(projects, amenities, threshold=8) -> dict:
     one = LogisticRegression().fit(x[["log_area"]], y)
     order = np.argsort(x["log_area"].to_numpy(), kind="stable")
     bins = [{"n": int(len(i)), "log_area_mean": float(x["log_area"].to_numpy()[i].mean()), "rate": float(y[i].mean())}
-            for i in np.array_split(order, min(10, len(y) // MIN_BIN))]  # fmt: skip
+            for i in np.array_split(order, min(10, len(y) // MIN_BIN))]
     return {"threshold_quarters": threshold, "base_rate": float(y.mean()), "n": int(len(y)),
             "auc": float(np.mean(auc)), "brier": float(np.mean(brier)), "brier_base": float(np.mean(base_brier)),
             "brier_skill": float(1 - np.mean(brier) / np.mean(base_brier)),
             "one_feature": {"intercept": float(one.intercept_[0]), "coef_log_area": float(one.coef_[0][0])},
-            "binned": bins}  # fmt: skip
+            "binned": bins}
 
 
 def turkel_linear() -> dict:
@@ -153,7 +153,7 @@ def turkel_linear() -> dict:
     fit = intercept + slope * xk
     r2 = 1 - ((yb - fit) ** 2).sum() / ((yb - yb.mean()) ** 2).sum()
     return {"source": "Türkel 2016, 65 bina (açık literatür verisi)", "x_floors": xk.tolist(), "y_concrete_m3_per_m2": yb.tolist(),
-            "slope": float(slope), "intercept": float(intercept), "r2": float(r2)}  # fmt: skip
+            "slope": float(slope), "intercept": float(intercept), "r2": float(r2)}
 
 
 def nlp_numbers() -> dict:
@@ -166,7 +166,7 @@ def nlp_numbers() -> dict:
         rep = evaluate.score(parse_slots, [r for v in sets.values() for r in v])
         out[name] = {"n": rep.rows, "micro_f1": rep.micro[2], "precision": rep.micro[0], "recall": rep.micro[1],
                      "core_macro_f1": rep.core_macro, "wrong_fills": rep.wrong_fills,
-                     "fields": {f: rep.field(f)[2] for f in evaluate.CORE_FIELDS}}  # fmt: skip
+                     "fields": {f: rep.field(f)[2] for f in evaluate.CORE_FIELDS}}
     return out
 
 
@@ -191,7 +191,7 @@ def zoning_numbers() -> dict:
     new = zm.score(rows, lambda t: extract(normalize(t))[0], zm.FIELDS)
     for f in zm.FIELDS:
         result["fields"][f] = {"support": sum(f in r["imar"] for r in rows), "new_f1": zm.f1(new[0][f], new[1][f], new[2][f])[2],
-                               "old_f1": zm.f1(old[0][f], old[1][f], old[2][f])[2] if f in zm.LEGACY_FIELDS else None}  # fmt: skip
+                               "old_f1": zm.f1(old[0][f], old[1][f], old[2][f])[2] if f in zm.LEGACY_FIELDS else None}
     return result
 
 
@@ -208,10 +208,10 @@ def main() -> None:
     )
     xa = build_features(projects, amenities)
     report["duration_all"] = {k: v for k, v in evaluate_regression("Süre (tüm veri)", xa, projects["duration_quarters"].to_numpy(float),
-                                                                    projects["province"]).items() if k in ("name", "n", "grouped", "random")}  # fmt: skip
+                                                                    projects["province"]).items() if k in ("name", "n", "grouped", "random")}
     floors = labelled(projects, "floor_count")
     report["floor"] = evaluate_regression("Kat", completion_features(floors, "floor_count"), floors["floor_count"].to_numpy(float),
-                                          floors["province"])  # fmt: skip
+                                          floors["province"])
     report["logistic"] = logistic_demo(cohort, amenities)
     report["turkel_linear"] = turkel_linear()
     report["completion"] = json.loads(get_settings().completion_model.read_text(encoding="utf-8"))[
@@ -246,12 +246,12 @@ def main() -> None:
             )
         if "coverage" in r:
             lines += ["", "Aralık kapsaması (il gruplu): " + ", ".join(f"%{int(float(k) * 100)}: {v['coverage']:.3f}" for k, v in r["coverage"].items()),
-                      f"Gradyan inişi ile en küçük kareler arasındaki en büyük tahmin farkı (log): {r['gd']['max_abs_pred_diff_vs_ols']:.5f}"]  # fmt: skip
+                      f"Gradyan inişi ile en küçük kareler arasındaki en büyük tahmin farkı (log): {r['gd']['max_abs_pred_diff_vs_ols']:.5f}"]
         lines.append("")
     lg = report["logistic"]
     lines += [f"## Lojistik regresyon (gösterim): süre > {lg['threshold_quarters']} çeyrek", "",
               f"n = {lg['n']}, taban oran {lg['base_rate']:.3f}; il gruplu 5×3 AUC {lg['auc']:.3f}, Brier {lg['brier']:.4f} "
-              f"(taban {lg['brier_base']:.4f}), beceri {lg['brier_skill']:.3f}", ""]  # fmt: skip
+              f"(taban {lg['brier_base']:.4f}), beceri {lg['brier_skill']:.3f}", ""]
     t = report["turkel_linear"]
     lines += [
         "## Doğrusal regresyon (Türkel 2016, 65 bina)",

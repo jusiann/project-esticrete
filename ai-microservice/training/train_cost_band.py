@@ -108,16 +108,16 @@ def main() -> None:
         s["w"] += [q90 - q10] * len(test)
         s["mae"] += list(np.abs(np.log(r[test]) - np.median(np.log(r[train]))))
     summary = {k: {"coverage": float(np.mean(v["in"])), "mean_width": float(np.mean(v["w"])),
-                   "log_mae": float(np.mean(v["mae"]))} for k, v in scores.items()}  # fmt: skip
+                   "log_mae": float(np.mean(v["mae"]))} for k, v in scores.items()}
 
     method = (f"oran = YapıRadar bedeli (USD × başlangıç ayı TCMB kuru × TÜİK endeksiyle {PRICE_MONTH}'e taşıma) ÷ "
               f"{OVERHEAD} / motorun doğrudan maliyet tahmini; log(oran) üzerinde Lasso (alan, kat, blok, daire başına "
-              "alan; bölge yok), %80 bant artıkların %10–%90 dilimi; süre kohortuyla ortak konut projeleri (2019–2021)")  # fmt: skip
+              "alan; bölge yok), %80 bant artıkların %10–%90 dilimi; süre kohortuyla ortak konut projeleri (2019–2021)")
     model = train_loglinear(x, ratio, groups, ALPHA, metadata={
         "version": VERSION, "trained_on": date.today().isoformat(), "price_month": PRICE_MONTH, "method": method,
         "validation": {"scheme": "il gruplu 5 kat × 3 tekrar", "nominal": 0.80, **summary["model"]},
         "baseline": {"name": "sabit bant (v3: oranların %10–%90 dilimi)", **summary["sabit"]},
-    })  # fmt: skip
+    })
     out = get_settings().models_dir
     model.save(out / COST_BAND.file)
 

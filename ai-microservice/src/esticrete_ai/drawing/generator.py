@@ -55,7 +55,7 @@ def parcel(land_m2: float, W: float, H: float) -> tuple[float, float]:
     ay = land_m2 * 1e4 / ax
     if ay < H + 2 * PAD:
         raise ValueError(f"parsel {land_m2:,.0f} m² bu plana yetmez: bina {W / 100:.1f} × {H / 100:.1f} m, "
-                         f"en az {(W + 2 * PAD) * (H + 2 * PAD) / 1e4:,.0f} m² gerekir")  # fmt: skip
+                         f"en az {(W + 2 * PAD) * (H + 2 * PAD) / 1e4:,.0f} m² gerekir")
     return ax, ay
 
 
@@ -92,13 +92,13 @@ def site_plan(path, project, letter, province, land_m2, W, H, needed, entrance=N
 
     def free(x, y):
         return (not overlap(x, x + 250, gx - WALK_W / 2, gx + WALK_W / 2) and not (two and y == PAD and overlap(x, x + 250, drive_x, ax - PAD))
-                and y + 500 <= oy)  # fmt: skip
+                and y + 500 <= oy)
 
     spots = [(x, y) for y in rows for x in range(PAD, int(ax - PAD - 250) + 1, 260) if free(x, y)]
     for x, y in spots[:needed]:
         d.box(x, y, x + 250, y + 500, "OTOPARK")
     d.title_block(ax + 400, 0, [f"PROJE: {project.upper()} · ALTERNATİF {letter}", "PAFTA: VAZİYET PLANI", f"İL: {province.upper()}",
-                                f"GİRİŞ X: {gx:.0f}"] + ([f"GİRİŞ KAPI: {ox + gx_b:.0f} {oy + gy_b:.0f}"] if side else []))  # fmt: skip
+                                f"GİRİŞ X: {gx:.0f}"] + ([f"GİRİŞ KAPI: {ox + gx_b:.0f} {oy + gy_b:.0f}"] if side else []))
     d.save(path)
 
 
@@ -132,10 +132,10 @@ def generate(
 
     def title(name, repeat):
         return [f"PROJE: {project.upper()} · ALTERNATİF {letter} (SENTETİK)", f"PAFTA: {name}", "ÖLÇEK: 1/100", f"TEKRAR: {repeat}",
-                f"KAT YÜKSEKLİĞİ: {floor_h:.2f} m".replace(".", ","), "BLOK: A", f"İL: {province.upper()}"]  # fmt: skip
+                f"KAT YÜKSEKLİĞİ: {floor_h:.2f} m".replace(".", ","), "BLOK: A", f"İL: {province.upper()}"]
 
     sheets = [("zemin_kat.dxf", "ZEMİN KAT PLANI", 1, {"fire": fire, "ground": True}),
-              ("normal_kat.dxf", "NORMAL KAT PLANI", floors - 1, {"fire": fire})]  # fmt: skip
+              ("normal_kat.dxf", "NORMAL KAT PLANI", floors - 1, {"fire": fire})]
     for core_w in (
         (600, 800, 1000, 1200) if count == 4 else (None,)
     ):  # yangın kapıları sığmazsa çekirdek 2 m adımla genişler
@@ -145,7 +145,7 @@ def generate(
             central = footprint * (floors + basement) >= t["merkezi_isitma_m2"]  # BEP 13/3: kazan dairesi
             todo = sheets + [("bodrum_kat.dxf", "BODRUM KAT PLANI", int(basement > 0),
                               {"fire": 2, "basement": True, "shelter_m2": shelter, "stores": units, "boiler": central}),
-                             ("alt_bodrum_kat.dxf", "ALT BODRUM KATLAR PLANI", basement - 1, {"fire": 2, "basement": True})]  # fmt: skip
+                             ("alt_bodrum_kat.dxf", "ALT BODRUM KATLAR PLANI", basement - 1, {"fire": 2, "basement": True})]
             plans = [
                 (f, name, rep, floor(module, count, elevators, second_stair=second, core_w=core_w, **kw))
                 for f, name, rep, kw in todo
@@ -181,5 +181,5 @@ def generate(
             (door[1] - 75, None) if a == 180 else (door[1] + 75, None) if a == 0 else (door[1], door[2] - 75)
         )
         site_plan(folder / "vaziyet.dxf", project, letter, province, land_m2, W, H, parking_spaces(footprint * (floors + basement), units),
-                  entrance, outline)  # fmt: skip
+                  entrance, outline)
     return folder, row, {file: rooms for file, _, _, (_, _, rooms, *_rest) in plans}

@@ -374,7 +374,7 @@ def _categorical(text: str, result: ParseResult) -> None:
         result.slots["ozellikler"] = found
 
 
-# --- İl bulma: il ve ilçe adlarından il (HGM il-ilçe tablosu, data/inputs/il_ilce.csv) ---
+# İl bulma: il ve ilçe adlarından il (HGM il-ilçe tablosu, data/inputs/il_ilce.csv)
 
 SUFFIX = r"(?:da|de|ta|te|dan|den|tan|ten|daki|deki|taki|teki|nin|nun|in|un|ya|ye|a|e|li|lu|lik|luk|nda|nde)?"
 # İlçe adı olup günlük dilde başka anlamda da geçen sözcükler: ilçe olarak yorumlanmaz
@@ -384,9 +384,9 @@ COMMON_WORDS = {
     "han", "ilgin", "kaynarca", "koprubasi", "sultan", "tepebasi", "turkeli", "yildirim", "selim", "savur", "of",
     "can", "sur", "arsin", "cay", "gole", "cat", "kula", "tut", "oguzlar", "ortakoy", "altinyayla", "ayvacik",
     "kemalpasa", "yenipazar", "yenisehir", "edremit", "pinarbasi", "akcakale", "termal", "cumra", "gebze",
-}  # fmt: skip
+}
 COMMON_WORDS -= {"gebze"}
-# bölge adları ve gündelik sözcüklerle aynı ilçeler (incelemede yanlış il üretti, 2026-11-18)
+# bölge adları ve gündelik sözcüklerle aynı ilçeler
 COMMON_WORDS |= {"marmara", "akdeniz", "guney", "korfez", "kiraz", "adalar", "cukurova", "sahil"}
 
 

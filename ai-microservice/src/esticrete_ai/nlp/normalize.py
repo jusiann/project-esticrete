@@ -6,7 +6,7 @@ _FOLD = str.maketrans("çğıöşüâîû", "cgiosuaiu")
 
 UNITS = {
     "sifir": 0, "bir": 1, "iki": 2, "uc": 3, "dort": 4, "bes": 5, "alti": 6, "yedi": 7, "sekiz": 8, "dokuz": 9,
-}  # fmt: skip
+}
 TENS = {
     "on": 10,
     "yirmi": 20,
@@ -25,7 +25,7 @@ ABBREVIATIONS = {
     "mt2": "m2", "sqm": "m2", "hvz": "havuz", "dgz": "dogalgaz", "eko": "ekonomik", "lux": "luks",
     "kule": "blok", "kuleli": "bloklu", "tower": "blok", "towers": "blok", "ank": "ankara", "antep": "gaziantep",
     "maras": "kahramanmaras", "urfa": "sanliurfa",
-}  # fmt: skip
+}
 ENGLISH = [
     (r"\b(total )?(closed|construction|gross|built) area\b", "kapali alan"),
     (r"\b(site|land|plot) area\b", "arsa alani"),

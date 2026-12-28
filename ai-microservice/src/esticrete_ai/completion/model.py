@@ -70,9 +70,9 @@ def completion_method(model: "CompletionModel") -> str:
         return f"Alan başına iki Lasso (alpha={model.metadata.get('alpha')}), hedef log(alan)"
     if kinds == {"loglinear"}:
         return ("Alan başına iki Lasso, hedef log(alan); hücre başına sabit tarif (alpha 0,01) ya da il "
-                "gruplu iç doğrulamayla seçilen tarif")  # fmt: skip
+                "gruplu iç doğrulamayla seçilen tarif")
     return ("Alan başına iki model, hedef log(alan); hücre başına Lasso, Random Forest ya da ikisinin "
-            "topluluğu (il gruplu iç doğrulamayla seçildi)")  # fmt: skip
+            "topluluğu (il gruplu iç doğrulamayla seçildi)")
 
 
 class CompletionModel:
@@ -146,7 +146,7 @@ def train_target(projects: pd.DataFrame, target: str, alpha: float = 0.01) -> di
     y, groups = known[target], known[GROUP]
     return {kind: train_task(build_features(known, target, kind == "area_only"), y, groups, alpha,
                              completion_task(target, kind).recipe)
-            for kind in KINDS}  # fmt: skip
+            for kind in KINDS}
 
 
 def train_completion_model(

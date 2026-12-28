@@ -39,7 +39,7 @@ MODULES = {
                       ("HOL", 380, 430, 1300, 570), ("KORİDOR", 380, 580, 510, 1210),
                       ("BANYO", 520, 580, 800, 950), ("BANYO", 520, 960, 800, 1210), ("WC", 810, 580, 1030, 850),
                       ("KORİDOR", 1040, 580, 1300, 850), ("KİLER", 810, 860, 1030, 1210), ("ANTRE", 1040, 860, 1300, 1210)],
-}  # fmt: skip
+}
 WET = ("BANYO", "WC")
 CIRCULATION = (
     "ANTRE",
@@ -157,7 +157,7 @@ def fire_doors(rooms, hall, count, block="KAPI_YANGIN_100", service=False):
             out += [(block, *p) for p in places]
     if service:
         out += [("KAPI_ODA_90", *door_place(m, hall, 90)) for i, m in enumerate(targets)
-                if m[0] in ("ÇÖP ODASI", "SU DEPOSU") and not (i < len(per) and per[i])]  # fmt: skip
+                if m[0] in ("ÇÖP ODASI", "SU DEPOSU") and not (i < len(per) and per[i])]
     return out
 
 

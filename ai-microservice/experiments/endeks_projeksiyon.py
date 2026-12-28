@@ -44,7 +44,7 @@ def main() -> None:
                 "A_toplam": smooth(tot, t, h),
                 "B_malzeme": smooth(mat, t, h), "B_iscilik": smooth(lab, t, h),
                 "C_iscilik": stepped(lab, months, t, h),
-            }  # fmt: skip
+            }
             for k, v in pred.items():
                 rows.append({"h": h, "seri": k, "hata": v / true[k.split("_")[1]] - 1, "yil": months[t][:4]})
     r = pd.DataFrame(rows)
@@ -98,7 +98,7 @@ def variants() -> None:
                             v *= 1 + r0 * phi ** (k - 1)
                         if k in (3, 6, 12, 18, 24):
                             out.append({"seri": col, "w": w if col != "konut_iscilik" else "basamak", "phi": phi, "h": k,
-                                        "e": abs(v / s.iloc[t + k] - 1), "yil": months[t][:4]})  # fmt: skip
+                                        "e": abs(v / s.iloc[t + k] - 1), "yil": months[t][:4]})
     r = pd.DataFrame(out).drop_duplicates()
     for label, part in (("tümü", r), ("2023+", r[r["yil"] >= "2023"])):
         print(f"\nMAPE % ({label})")

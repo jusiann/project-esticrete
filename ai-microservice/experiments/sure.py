@@ -24,9 +24,9 @@ from esticrete_ai.regions import region_of
 from esticrete_ai.settings import get_settings
 
 FEATURES = ("Güvenlik Sistemleri", "Çocuk Oyun Alanları", "Spor Alanları", "Yüzme Havuzu", "Fitness",
-            "Hamam / Spa / Sauna", "Jeneratör", "Kapalı Otopark", "Doğalgaz", "Peyzaj")  # fmt: skip
+            "Hamam / Spa / Sauna", "Jeneratör", "Kapalı Otopark", "Doğalgaz", "Peyzaj")
 NAMES = {"log_area": "log alan", "log_area_sq": "log alan²", "log_units": "log daire", "log_blocks": "log blok",
-         "is_public": "kamu", "amenity_count": "özellik sayısı"}  # fmt: skip
+         "is_public": "kamu", "amenity_count": "özellik sayısı"}
 
 
 def quarter_label(index: int) -> str:
@@ -60,7 +60,7 @@ def main() -> None:
     est = model.predict_one(x.alan, x.daire, x.blok, "private", tuple(x.ozellik))
 
     project = pd.DataFrame({"project_id": [0], "gross_area_m2": [x.alan], "unit_count": [x.daire], "block_count": [x.blok],
-                            "ownership": ["private"]})  # fmt: skip
+                            "ownership": ["private"]})
     names = canonical_amenities(x.ozellik)
     feats = build_features(project, pd.DataFrame({"project_id": [0] * len(names), "feature": names}))
     values = feats[list(model.features)].to_numpy(dtype=float)[0]
@@ -70,9 +70,9 @@ def main() -> None:
 
     area = f"{x.alan:,.0f}".replace(",", ".")
     print(f"\n{x.il}{' / ' + x.ilce if x.ilce else ''} ({region}): {area} m², {x.daire} daire, {x.blok} blok, "
-          f"{len(names)} özellik")  # fmt: skip
+          f"{len(names)} özellik")
     print(f"Modele girmeyenler: kat {x.kat if x.kat is not None else '—'}, bodrum {x.bodrum}, kalite {x.kalite} "
-          "(duration_v5: kat kohortta %71 boş, bodrum ve kalite veride yok)\n")  # fmt: skip
+          "(duration_v5: kat kohortta %71 boş, bodrum ve kalite veride yok)\n")
     print("HESAP: log(süre) = sabit + Σ ölçekli değer × katsayı")
     print(
         f"  {'sabit (ortalama proje)':32} {model.intercept:+.3f}   (e^ = {np.exp(model.intercept):.1f} çeyrek)"
@@ -94,11 +94,11 @@ def main() -> None:
         year, q = (int(t) for t in x.baslangic.split("-"))
         start = year * 4 + q - 1
         end = {"tahmin": quarter_label(start + est.quarters), "aralik_80": [quarter_label(start + est.interval_80[0]),
-               quarter_label(start + est.interval_80[1])]}  # fmt: skip
+               quarter_label(start + est.interval_80[1])]}
         print(f"  Bitiş: {end['tahmin']} (%80: {end['aralik_80'][0]} – {end['aralik_80'][1]})")
     meta = model.metadata
     print(f"\n  Model: {meta.get('version', 'duration_v5')}, {meta.get('n_train')} projeyle; aralıklar görülmemiş illerdeki "
-          "artıklardan (il gruplu doğrulama)")  # fmt: skip
+          "artıklardan (il gruplu doğrulama)")
 
     if x.kaydet:
         out = settings.estimates_dir
@@ -106,7 +106,7 @@ def main() -> None:
         path = out / f"sure-{x.il.lower().replace(' ', '-')}-{datetime.now():%Y%m%d-%H%M%S}.json"
         result = {"girdi": vars(x), "bolge": region, "sure_ceyrek": est.quarters, "aralik_50": list(est.interval_50),
                   "aralik_80": list(est.interval_80), "log_sure": float(log_pred), "bitis": end,
-                  "katkilar": {f: float(c) for f, c in zip(model.features, contrib, strict=True)}}  # fmt: skip
+                  "katkilar": {f: float(c) for f, c in zip(model.features, contrib, strict=True)}}
         path.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"  kaydedildi: {path}")
 

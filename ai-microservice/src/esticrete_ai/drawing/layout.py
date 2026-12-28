@@ -21,7 +21,7 @@ CAR_W, CAR_L, AISLE = 250, 500, 600  # kapalı otopark: araç yeri ve manevra yo
 STAIR_W, SERVICE_W, STAIR_L, SHAFT_MIN = 300, 240, 540, 120  # T düzen çekirdeği (cm)
 WET_WINDOW = ("BANYO", "WC", "EBEVEYN BANYO")  # küçük pencere alan mahaller
 CORE_NAMES = ("MERDİVEN", "Y.MERDİVEN", "KAT HOLÜ", "GİRİŞ HOLÜ", "BODRUM HOLÜ", "ÇÖP ODASI", "RÜZGARLIK", "SU DEPOSU", "ASANSÖR",
-              "ŞAFT", "ELEKTRİK ODASI")  # fmt: skip
+              "ŞAFT", "ELEKTRİK ODASI")
 
 
 def _windows(rooms, W, H, cx0, cx1):
@@ -42,7 +42,7 @@ def _windows(rooms, W, H, cx0, cx1):
             if not ok:
                 continue
             out.append({"on": (block, cx - w / 2, 0, 0), "arka": (block, cx + w / 2, H, 180), "sol": (block, 0, cy + w / 2, 270),
-                        "sag": (block, W, cy - w / 2, 90)}[side])  # fmt: skip
+                        "sag": (block, W, cy - w / 2, 90)}[side])
             if name == "SALON" and side in ("on", "arka") and (x0, y0) not in balcony_door:
                 balcony_door.add((x0, y0))
                 bx = x0 + 60
@@ -77,7 +77,7 @@ def _windows_polygon(rooms, parts, special=()):
             if not outside(*point):
                 continue
             out.append({"on": (block, cx - w / 2, y0 - D, 0), "arka": (block, cx + w / 2, y1 + D, 180),
-                        "sol": (block, x0 - D, cy + w / 2, 270), "sag": (block, x1 + D, cy - w / 2, 90)}[side])  # fmt: skip
+                        "sol": (block, x0 - D, cy + w / 2, 270), "sag": (block, x1 + D, cy - w / 2, 90)}[side])
             if name == "SALON" and side in ("on", "arka"):
                 out.append(
                     ("BALKON_KAPISI_90x220", x0 + 60, y0 - D, 0)
@@ -431,7 +431,7 @@ def floor_t(
         rows = [{"x0": D, "x1": D + 2 * Wm + A, "y0": D, "y1": corr[0][2] - 10, "rev": False},
                 {"x0": D, "x1": hx0 - 10, "y0": ky1 + 10, "y1": D + Hm, "rev": False},
                 {"x0": hx1 + 10, "x1": D + 2 * Wm + A, "y0": ky1 + 10, "y1": D + Hm, "rev": True},
-                {"x0": dx, "x1": dx + Wm, "y0": dy + 160, "y1": H - D, "rev": False}]  # fmt: skip
+                {"x0": dx, "x1": dx + Wm, "y0": dy + 160, "y1": H - D, "rev": False}]
         taken, boiler_to_core = _fill(rows, shelter_m2, stores, boiler)
         if boiler_to_core:
             fire += 1

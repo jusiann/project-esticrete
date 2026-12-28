@@ -53,7 +53,7 @@ COMPLETION_FIELDS = {
     "block_count": "blok",
 }
 COMPLETION_VARIANTS = {"full": "tam", "area_only": "yalniz_alan"}
-# completion_v4: bütün hücreler Lasso (Adil, 9 Ara; ürün modellerinde Random Forest ve topluluk yok). Seçimli
+# completion_v4: bütün hücreler Lasso (ürün modellerinde Random Forest ve topluluk yok). Seçimli
 # Lasso (ham ya da ikili çarpım, alpha; zaten log olan sütuna tekrar log alınmaz; 3 tekrarlı iç doğrulama,
 # rule "min") v2'den kötü olan hücrede sabit Lasso (v2 tarifi: alpha 0,01, ham özellikler) kalır;
 # ölçüm: genel-regresor/tamamlama-tarif.md.
@@ -106,7 +106,7 @@ TASKS: tuple[Task, ...] = (
             field=field,
             variant=variant,
             recipe="lasso" if (field, variant) in COMPLETION_FIXED else "linear",
-        )  # fmt: skip
+        )
         for field, short in COMPLETION_FIELDS.items()
         for variant, kind in COMPLETION_VARIANTS.items()
     ),

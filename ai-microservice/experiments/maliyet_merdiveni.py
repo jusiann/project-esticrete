@@ -28,7 +28,7 @@ def main() -> None:
     x = a.parse_args()
 
     project = {"kapali_alan_m2": x.alan, "kat_sayisi": x.kat, "daire_sayisi": x.daire, "blok_sayisi": x.blok,
-               "bodrum_kat": x.bodrum, "kalite": x.kalite}  # fmt: skip
+               "bodrum_kat": x.bodrum, "kalite": x.kalite}
     result = estimate(project, price_month=x.ay, vat=x.kdv, market_factor=x.piyasa)
     m, area = result["maliyet"], x.alan
     u, k = m["usd"], m["usd"]["kur"]

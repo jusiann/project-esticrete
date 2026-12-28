@@ -24,7 +24,7 @@ def main():
     index = {n: i for i, n in enumerate(model.features)}
     groups = np.column_stack([logs[:, [index[c] for c in cols if c in index]].sum(axis=1) for _, _, cols in EFFECT_GROUPS])
     exact = shap.explainers.Exact(lambda z: np.exp(model.intercept + z.sum(axis=1)),
-                                  shap.maskers.Independent(np.zeros((1, groups.shape[1]))))  # fmt: skip
+                                  shap.maskers.Independent(np.zeros((1, groups.shape[1]))))
     ours = [{e.key: e.quarters for e in d.effects} for d in model.explain(x)]
     ours = np.array([[o[key] for key, _, _ in EFFECT_GROUPS] for o in ours])
     print(f"Çeyrek katkı, {len(x)} proje, en büyük fark: {np.abs(exact(groups).values - ours).max():.1e}")

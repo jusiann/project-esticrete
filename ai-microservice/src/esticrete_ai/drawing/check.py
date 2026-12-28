@@ -15,7 +15,7 @@ def cost_inputs(q: dict, quality: str = "standart") -> dict:
     """Ölçüden maliyet motoru girdisi (motorun Türkçe alan adlarıyla)."""
     p = {"kapali_alan_m2": round(q["gross_area_m2"], 1), "kat_sayisi": q["floor_count"], "bodrum_kat": q["basement_floors"],
          "daire_sayisi": q["unit_count"], "blok_sayisi": q["block_count"], "kalite": quality, "ozellikler": list(q["features"]),
-         "bina_yuksekligi_m": q["floor_height_m"] * q["floor_count"]}  # fmt: skip
+         "bina_yuksekligi_m": q["floor_height_m"] * q["floor_count"]}
     if q.get("land_area_m2"):
         p["arsa_m2"] = round(q["land_area_m2"], 1)
     if q["closed_parking_m2"]:
@@ -40,20 +40,20 @@ def findings(q: dict, inputs: dict) -> list[dict]:
     doors = q["doors"]
     drawn = {"I12": (doors.get("kapi_yangin", 0), "yangın kapısı bloğu"),
              "T05": (q["elevators_per_block"] * q["block_count"], "asansör mahalleri"),
-             "K07": (q["shelter_m2"], "sığınak mahalleri")}  # fmt: skip
+             "K07": (q["shelter_m2"], "sığınak mahalleri")}
     out = []
     for item_id, (value, how) in drawn.items():
         if item_id in items and value < items[item_id]["orta"] - 1e-6:
             r = items[item_id]
             out.append({"kalem": item_id, "ad": r["ad"], "cizimde": round(value, 1), "mevzuat": round(r["orta"], 1), "birim": r["birim"],
-                        "not": f"çizimdeki miktar ({how}) mevzuatın gerektirdiğinden az; maliyette mevzuat miktarı kullanılır"})  # fmt: skip
+                        "not": f"çizimdeki miktar ({how}) mevzuatın gerektirdiğinden az; maliyette mevzuat miktarı kullanılır"})
     if d["yapi_h"] > thresholds()["ikinci_merdiven_yapi_m"] and q["stairs_per_block"] < 2:
         out.append({"kalem": "O07", "ad": "Yangın Merdiveni", "cizimde": q["stairs_per_block"], "mevzuat": 2, "birim": "adet",
-                    "not": f"yapı yüksekliği {d['yapi_h']:.1f} m > 21,50 m: konutta ikinci kaçış merdiveni (BYKHY 48/5)".replace(".", ",", 1)})  # fmt: skip
+                    "not": f"yapı yüksekliği {d['yapi_h']:.1f} m > 21,50 m: konutta ikinci kaçış merdiveni (BYKHY 48/5)".replace(".", ",", 1)})
     if "open_parking" in q:
         need = parking_spaces(q["gross_area_m2"], q["unit_count"])
         have = q["open_parking"] + round(q["closed_parking_m2"] / 25)
         if have < need:
             out.append({"kalem": "—", "ad": "Otopark", "cizimde": have, "mevzuat": need, "birim": "araç",
-                        "not": "açık otopark yeri + kapalı otopark (25 m² / araç varsayımı) otopark kuralından az (Otopark Yön.)"})  # fmt: skip
+                        "not": "açık otopark yeri + kapalı otopark (25 m² / araç varsayımı) otopark kuralından az (Otopark Yön.)"})
     return out

@@ -129,7 +129,7 @@ def _json_safe(value):
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
     errors = [{"loc": list(e.get("loc", [])), "msg": e.get("msg", ""), "type": e.get("type", ""), "input": _json_safe(e.get("input"))}
-              for e in exc.errors()]  # fmt: skip
+              for e in exc.errors()]
     return JSONResponse(status_code=422, content={"detail": errors})
 
 
@@ -199,11 +199,11 @@ def predict_duration(body: DurationRequest, request: Request) -> DurationRespons
         units is None or blocks is None
     ):  # boş daire / blok tamamlama modeliyle dolar
         filled = fields_model.complete({"gross_area_m2": body.gross_area_m2, "region": body.region.value,
-                                        "unit_count": units, "block_count": blocks})  # fmt: skip
+                                        "unit_count": units, "block_count": blocks})
         units = units or filled["unit_count"].value
         blocks = blocks or filled["block_count"].value
     inputs = {"gross_area_m2": body.gross_area_m2, "unit_count": units, "block_count": blocks,
-              "ownership": body.ownership.value, "amenities": tuple(body.amenities)}  # fmt: skip
+              "ownership": body.ownership.value, "amenities": tuple(body.amenities)}
     estimate = model.predict_one(**inputs)
     why = model.explain_one(**inputs)
     end = end_80 = None
@@ -211,7 +211,7 @@ def predict_duration(body: DurationRequest, request: Request) -> DurationRespons
         end = add_quarters(body.start_year, body.start_quarter, estimate.quarters)
         low, high = estimate.interval_80
         end_80 = QuarterRange(start=add_quarters(body.start_year, body.start_quarter, low),
-                              end=add_quarters(body.start_year, body.start_quarter, high))  # fmt: skip
+                              end=add_quarters(body.start_year, body.start_quarter, high))
     return DurationResponse(
         duration_quarters=estimate.quarters,
         duration_months=estimate.quarters * 3,
@@ -239,10 +239,10 @@ def completion_model_info(request: Request) -> CompletionModelInfo:
     model = require(request.app.state.completion_model, "Tamamlama")
     rows = [CompletionTargetInfo(field=to_camel(t), scenario=to_camel(kind), training_rows=m.metadata["n_train"],
                                  effects=[ModelEffect(feature=k, coefficient=round(v, 4)) for k, v in m.effects().items()])
-            for t, pair in model.models.items() for kind, m in pair.items()]  # fmt: skip
+            for t, pair in model.models.items() for kind, m in pair.items()]
     return CompletionModelInfo(model_version=model.version, trained_on=model.metadata.get("trained_on"),
                                method=completion_method(model),
-                               models=rows)  # fmt: skip
+                               models=rows)
 
 
 def _zoning_limits(zoning: Zoning, blocks: int, height: float | None = None) -> dict:
@@ -256,13 +256,13 @@ def field_completion(target: str, e: FieldEstimate) -> FieldCompletion:
     return FieldCompletion(field=to_camel(target), value=e.value,
                            interval_50=ValueInterval(low=e.interval_50[0], high=e.interval_50[1]),
                            interval_80=ValueInterval(low=e.interval_80[0], high=e.interval_80[1]),
-                           method=e.method, capped_by_zoning=e.capped)  # fmt: skip
+                           method=e.method, capped_by_zoning=e.capped)
 
 
 def complete(model: CompletionModel, body, land_area_m2: float | None) -> dict[str, FieldEstimate]:
     """Boş alanları tamamlar; imar verildiyse kat tahmini imarın en çok katını aşmaz."""
     known = {"gross_area_m2": body.gross_area_m2, "region": body.region.value, "unit_count": body.unit_count,
-             "land_area_m2": land_area_m2, "block_count": body.block_count, "floor_count": body.floor_count}  # fmt: skip
+             "land_area_m2": land_area_m2, "block_count": body.block_count, "floor_count": body.floor_count}
     max_floors = None
     if body.zoning and body.floor_count is None:
         max_floors = _zoning_limits(body.zoning.zoning(), body.block_count or 1).get("kat_en_cok")
@@ -303,7 +303,7 @@ SLOT_NAMES = {
     "blok_sayisi": "block_count", "arsa_m2": "land_area_m2", "baslangic_yil": "start_year", "kamu_ozel": "ownership",
     "daire_tipi": "unit_type", "kalite": "quality", "isitma_tipi": "heating_type", "isitma_dagitim": "heating_distribution",
     "ozellikler": "features",
-}  # fmt: skip
+}
 ZONING_NAMES = {
     "taks": "taks",
     "kaks": "kaks",
@@ -368,7 +368,7 @@ def _market_view(c: dict | None) -> MarketCalibration | None:
                              project_tl_m2_gross=None if c.get("proje_tl_m2_brut") is None else round(c["proje_tl_m2_brut"]),
                              project_tl_m2_net=None if c.get("proje_tl_m2_net") is None else round(c["proje_tl_m2_net"]),
                              sources=[MarketSource(publisher=s["yayinci"], url=s["url"], value_tl_m2=s["tl_m2"])
-                                      for s in c["kaynaklar"]] if c.get("kaynaklar") else None)  # fmt: skip
+                                      for s in c["kaynaklar"]] if c.get("kaynaklar") else None)
 
 
 def _range(d: dict, step: float) -> Range:
@@ -392,7 +392,7 @@ def cost_estimate(body: CostRequest) -> CostResponse:
                           market_factor=body.market_factor, construction=body.construction(),
                           admin=body.include_admin, municipal_tl_m2=body.municipal_fee_tl_m2,
                           project_fee_tl=body.project_fee_tl, municipal_fee_tl=body.municipal_fee_tl,
-                          market_calibration=body.market_calibration)  # fmt: skip
+                          market_calibration=body.market_calibration)
     except InputError as e:
         raise unprocessable(str(e)) from e
     m, rows = result["maliyet"], result["kalemler"]
@@ -422,7 +422,7 @@ def cost_estimate(body: CostRequest) -> CostResponse:
                 phase_shares={k: round(v, 3) for k, v in r["asama_paylari"].items()} if r.get("asama_paylari") else None,
             )
             for r in rows
-        ]  # fmt: skip
+        ]
     # Piyasa bandı varsa tek bant odur; tarihsel referans bandı yalnız resmî fiyat düzeyinde döner.
     band = None if (m.get("piyasa") or {}).get("bant_tl") else m["turk_bandi"]
     reference_band = None
@@ -435,7 +435,7 @@ def cost_estimate(body: CostRequest) -> CostResponse:
             total_cost_tl=Range(low=_round(band["toplam"]["alt"], 10000), mid=_round(historical_mid, 10000), high=_round(band["toplam"]["ust"], 10000)),
             ratio_low=round(band["oran"]["q10"], 3), ratio_mid=round(band["oran"]["q50"], 3), ratio_high=round(band["oran"]["q90"], 3),
             coverage_unseen_provinces=round(band["kapsama_gorulmemis_il"], 3), projects=band["n_proje"],
-        )  # fmt: skip
+        )
     return CostResponse(
         direct_cost_tl=_range(m["dogrudan"], 10000), total_cost_tl=_range(m["toplam"], 10000),
         reference_band=reference_band, tl_per_m2=_round(m["tl_m2"], 100), price_month=m["fiyat_ayi"],
@@ -447,7 +447,7 @@ def cost_estimate(body: CostRequest) -> CostResponse:
         escalation=_escalation_view(m.get("yapim_donemi")),
         market=_market_view(m.get("piyasa")),
         admin=_admin_view(m.get("idari")),
-    )  # fmt: skip
+    )
 
 
 def _escalation_view(e: dict | None) -> Escalation | None:
@@ -456,7 +456,7 @@ def _escalation_view(e: dict | None) -> Escalation | None:
     return Escalation(start=e["baslangic"], end=e["bitis"], months=e["ay"], factor=round(e["katsayi"], 4),
                       factor_low=round(e["katsayi_alt"], 4), factor_high=round(e["katsayi_ust"], 4), source=e["kaynak"],
                       mid_month=e["orta_ay"], labor_share=round(e["iscilik_payi"], 3),
-                      combined_share=round(e["birlesik_payi"], 3))  # fmt: skip
+                      combined_share=round(e["birlesik_payi"], 3))
 
 
 def _admin_view(a: dict | None) -> AdminCosts | None:
@@ -464,7 +464,7 @@ def _admin_view(a: dict | None) -> AdminCosts | None:
         return None
     return AdminCosts(building_class=a["sinif"], official_cost_tl=_round(a["yym"], 1000), total_tl=_round(a["toplam"], 1000),
                       items=[AdminItem(key=i["anahtar"], name=i["ad"], amount_tl=_round(i["tutar"], 1000),
-                                       confidence=i["guven"], basis=i["kaynak"]) for i in a["kalemler"]])  # fmt: skip
+                                       confidence=i["guven"], basis=i["kaynak"]) for i in a["kalemler"]])
 
 
 def _usd_view(m: dict, area: float) -> UsdView:
@@ -492,7 +492,7 @@ def _usd_view(m: dict, area: float) -> UsdView:
                 for ph, v in m["asamalar"].items()],
         estimated_labor_share=round(est["iscilik"] / (est["iscilik"] + est["malzeme"]), 3)
         if est["iscilik"] + est["malzeme"] else 0.0,
-    )  # fmt: skip
+    )
 
 
 @app.post("/v1/cost/explain", response_model=ExplainResponse, tags=["maliyet"])
@@ -507,7 +507,7 @@ def cost_explain(body: ExplainRequest) -> ExplainResponse:
         condition_met=e["kosul_saglandi"], quality_levels=e["kalite_seviyeleri"], formula=e["formul"],
         variables=e["degiskenler"], quantity=Range(low=e["miktar"]["alt"], mid=e["miktar"]["orta"], high=e["miktar"]["ust"]),
         range_rule=e["aralik_kurali"], source=e["kaynak"], confidence=e["guven"],
-    )  # fmt: skip
+    )
 
 
 @app.post("/v1/estimate", response_model=EstimateResponse, tags=["tahmin"], responses=NEEDS_MODEL)
@@ -519,25 +519,25 @@ def estimate_project(body: EstimateRequest, request: Request) -> EstimateRespons
     )  # arsa kullanıcı girdisi değil: parselden ya da tahmin
     filled = complete(model, body, land)
     given = {"floor_count": body.floor_count, "unit_count": body.unit_count, "block_count": body.block_count,
-             "land_area_m2": land}  # fmt: skip
+             "land_area_m2": land}
     value = {t: (filled[t].value if t in filled else given[t]) for t in TARGETS}
     duration = predict_duration(DurationRequest(
         gross_area_m2=body.gross_area_m2, region=body.region, unit_count=value["unit_count"],
         block_count=value["block_count"], amenities=body.features,
-        start_year=body.start_year, start_quarter=body.start_quarter), request)  # fmt: skip
+        start_year=body.start_year, start_quarter=body.start_quarter), request)
     extra = {}
     if body.escalate and body.start_year:
         extra = {"construction_start": f"{body.start_year}-{3 * body.start_quarter - 2:02d}",
-                 "construction_months": duration.duration_months}  # fmt: skip
+                 "construction_months": duration.duration_months}
     settings = body.model_dump(include=set(CostSettings.model_fields))
     cost = cost_estimate(CostRequest(**settings, **value, **extra, gross_area_m2=body.gross_area_m2,
-                                     basement_floors=body.basement_floors, quality=body.quality, features=body.features))  # fmt: skip
+                                     basement_floors=body.basement_floors, quality=body.quality, features=body.features))
     duration.assumed_fields = [to_camel(t) for t in filled]
     versions = [model.version, duration.model_version] + (
         [cost.reference_band.version] if cost.reference_band else []
     ) + ([cost.market.version] if cost.market else [])
     return EstimateResponse(completions=[field_completion(t, e) for t, e in filled.items()], duration=duration,
-                            cost=cost, model_versions=versions)  # fmt: skip
+                            cost=cost, model_versions=versions)
 
 
 def _finding(f: dict) -> Finding:
@@ -554,10 +554,10 @@ def _finding(f: dict) -> Finding:
 def _cost_request(p: dict) -> CostProject:
     unit_type = p.get("daire_tipi") if p.get("daire_tipi") and p["daire_tipi"][-1] in "01" else None
     measured = DrawingMeasures(unit_type=unit_type, building_height_m=p.get("bina_yuksekligi_m"),
-                               footprint_per_block_m2=p.get("taban_alani_m2"), closed_parking_m2=p.get("kapali_otopark_m2"))  # fmt: skip
+                               footprint_per_block_m2=p.get("taban_alani_m2"), closed_parking_m2=p.get("kapali_otopark_m2"))
     return CostProject(gross_area_m2=p["kapali_alan_m2"], floor_count=p["kat_sayisi"], unit_count=max(1, p["daire_sayisi"]),
                        block_count=p["blok_sayisi"], basement_floors=p["bodrum_kat"], land_area_m2=p.get("arsa_m2"), quality=p["kalite"],
-                       features=p.get("ozellikler", []), measured=measured)  # fmt: skip
+                       features=p.get("ozellikler", []), measured=measured)
 
 
 @app.post("/v1/drawing/read", response_model=DrawingReadResponse, tags=["çizim"])
@@ -580,7 +580,7 @@ def drawing_read(body: DrawingReadRequest) -> DrawingReadResponse:
     return DrawingReadResponse(
         measured=r["measured"], plans=r["plans"], site=r["site"], findings=[_finding(f) for f in r["findings"]],
         cost_request=_cost_request(r["costInputs"]) if r["costInputs"] else None, cost=r["cost"], warnings=r["warnings"],
-    )  # fmt: skip
+    )
 
 
 @app.post("/v1/drawing/alternatives", response_model=AlternativesResponse, tags=["çizim"])
@@ -591,7 +591,7 @@ def drawing_alternatives(body: AlternativesRequest, request: Request) -> Alterna
         r = plan_alternatives(body.floor_count, body.basement_floors, body.block_count, body.unit_count, body.land_area_m2,
                               body.province or body.region.value, body.quality.value, zoning,
                               request.app.state.duration_model, body.letters, body.floor_height_m, body.amenities,
-                              body.ownership.value, body.price_month)  # fmt: skip
+                              body.ownership.value, body.price_month)
     except InputError as e:
         raise unprocessable(str(e)) from e
     alts = []
@@ -604,5 +604,5 @@ def drawing_alternatives(body: AlternativesRequest, request: Request) -> Alterna
             findings=[_finding(f) for f in a["findings"]], cost=a["cost"], duration=a["duration"], zoning_fits=a["zoningFits"],
             zoning_warnings=a["zoningWarnings"], notes=a["notes"], plans=a["plans"] if body.include_plans else None,
             site=a["site"] if body.include_plans else None, typical=a["typical"],
-        ))  # fmt: skip
+        ))
     return AlternativesResponse(per_floor=r["perFloor"], per_floor_raw=r["perFloorRaw"], alternatives=alts)

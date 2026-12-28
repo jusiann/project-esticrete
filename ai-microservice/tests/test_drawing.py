@@ -71,7 +71,7 @@ def test_reader_finds_units_without_unit_layer(drawn, tmp_path):
 @needs_drawing
 def test_alternatives_endpoint_checks_zoning_and_links_cost_and_duration():
     body = {"floorCount": 6, "basementFloors": 1, "unitCount": 24, "landAreaM2": 1400, "region": "Ege", "includePlans": False,
-            "zoning": {"parcelAreaM2": 1400, "taks": 0.4, "kaks": 2.0, "maxFloors": 6}}  # fmt: skip
+            "zoning": {"parcelAreaM2": 1400, "taks": 0.4, "kaks": 2.0, "maxFloors": 6}}
     with TestClient(app) as c:
         r = c.post("/v1/drawing/alternatives", json=body)
         assert r.status_code == 200

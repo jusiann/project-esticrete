@@ -66,7 +66,7 @@ def main():
         for name, s in scores.items()
     ]
     card += ["", "## Tahmin aralığı (il gruplu, aralık yalnız eğitim katından)", "",
-             "| Düzey | Kapsama | Ortalama genişlik (çeyrek) |", "|---|---|---|"]  # fmt: skip
+             "| Düzey | Kapsama | Ortalama genişlik (çeyrek) |", "|---|---|---|"]
     card += [
         f"| %{int(k * 100)} | {v['coverage']:.3f} | {v['mean_width']:.2f} |" for k, v in coverage.items()
     ]

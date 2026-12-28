@@ -175,9 +175,9 @@ def read(path, layer_roles: dict[str, str] | None = None) -> dict:
     if unknown > 0.5 and not any(r in ("KONTUR", "DUVAR", "MAHAL") for r, _, _ in unique):
         names = sorted(a for a, v in roles.items() if v == "?")
         warnings.append(f"varlıkların %{100 * unknown:.0f}'i tanınmayan katmanlarda ({', '.join(names[:6])}): "
-                        "--katman \"KATMAN=ROL\" ile eşleyin")  # fmt: skip
+                        "--katman \"KATMAN=ROL\" ile eşleyin")
     return {"file": Path(path).name, "unit_m": k, "layers": roles, "counts": dict(counts), "polygons": unique, "lines": lines,
-            "texts": texts, "inserts": inserts, "arcs": arcs, "warnings": warnings}  # fmt: skip
+            "texts": texts, "inserts": inserts, "arcs": arcs, "warnings": warnings}
 
 
 def _infer_roles(polygons, lines, texts):
@@ -188,7 +188,7 @@ def _infer_roles(polygons, lines, texts):
         (("PAFTA" if title.search(norm(t)) else "YAZI") if r == "?" else r, t, p) for r, t, p in texts
     ]
     names = [p for r, t, p in new_texts if r == "YAZI" and not norm(t).startswith(("DAIRE", "UNIT", "APART"))
-             and any(classify(s, "mahal") or area_label(s) for s in t.split("\n"))]  # fmt: skip
+             and any(classify(s, "mahal") or area_label(s) for s in t.split("\n"))]
     unknown = [(r, layer, pts) for r, layer, pts in polygons if r == "?"]
     largest = max(unknown, key=lambda v: area(v[2]), default=None)
     out = []
@@ -238,12 +238,12 @@ def choose_unit(header_units, polys, texts) -> tuple[float, list[str]]:
         best = max(score, key=score.get) if score else k0
         if score and score[best] >= 3 and score[best] > 2 * score.get(k0, 0) and building_scale(best):
             warnings.append(f"başlıkta birim {CANDIDATE_UNITS.get(k0, k0)} ($INSUNITS = {header_units}) yazıyor, ama mahal alan "
-                            f"yazıları {CANDIDATE_UNITS[best]} biriminde tutuyor: {CANDIDATE_UNITS[best]} kullanıldı")  # fmt: skip
+                            f"yazıları {CANDIDATE_UNITS[best]} biriminde tutuyor: {CANDIDATE_UNITS[best]} kullanıldı")
             return best, warnings
         if size and not (2 <= size * k0 <= 1500) and any(building_scale(k) for k in CANDIDATE_UNITS):
             k = next(k for k in CANDIDATE_UNITS if building_scale(k))
             warnings.append(f"başlıkta birim {CANDIDATE_UNITS.get(k0, k0)} yazıyor, ama çizim boyu {size * k0:,.1f} m çıkıyor: "
-                            f"{CANDIDATE_UNITS[k]} kullanıldı (bina ölçeği)")  # fmt: skip
+                            f"{CANDIDATE_UNITS[k]} kullanıldı (bina ölçeği)")
             return k, warnings
         return k0, warnings
     if score and max(score.values()) >= 3:
@@ -255,7 +255,7 @@ def choose_unit(header_units, polys, texts) -> tuple[float, list[str]]:
     # yazı yok: en büyük kapalı çizginin boyunu tipik kat planı ölçeğine (~30 m) en yakın getiren birim
     k = min((1.0, 0.01, 0.001), key=lambda k: abs(math.log(max(size * k, 1e-9) / 30))) if size else 1.0
     warnings.append(f"çizim birimi yazılmamış ($INSUNITS = {header_units}); ölçekten {CANDIDATE_UNITS[k]} varsayıldı "
-                    "(alan yazısı yok, doğrulanamadı)")  # fmt: skip
+                    "(alan yazısı yok, doğrulanamadı)")
     return k, warnings
 
 
@@ -291,7 +291,7 @@ def split_plans(raw: dict) -> list[dict]:
         return math.hypot(max(b[0] - p[0], 0, p[0] - b[2]), max(b[1] - p[1], 0, p[1] - b[3]))
 
     parts = [{**raw, "file": f"{raw['file']} #{i + 1}", "polygons": [], "lines": [], "texts": [], "inserts": [],
-              "warnings": list(raw["warnings"])} for i in range(len(cand))]  # fmt: skip
+              "warnings": list(raw["warnings"])} for i in range(len(cand))]
     for v in raw["polygons"]:
         if (i := which(centroid(v[2]))) is not None:
             parts[i]["polygons"].append(v)

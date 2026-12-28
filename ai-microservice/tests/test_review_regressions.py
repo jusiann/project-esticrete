@@ -1,4 +1,4 @@
-"""2026-11-18 bağımsız incelemesinde bulunan hataların regresyon testleri."""
+"""Bağımsız incelemede bulunan hataların regresyon testleri."""
 
 import time
 
@@ -44,7 +44,7 @@ def test_zoning_and_project_floors_are_not_swapped(text, slots, zoning):
 @pytest.mark.parametrize(
     "text", ["Marmara bölgesinde 40 daire", "Akdeniz bölgesinde 40 daire", "güney cephe 30 daire",
              "körfez manzaralı 30 daire", "burda 20 daire", "denizi gören 30 daire"]
-)  # fmt: skip
+)
 @needs_provinces
 def test_common_words_are_not_provinces(text):
     assert "il" not in parse(text).slots
@@ -90,7 +90,7 @@ def test_cost_bad_inputs_are_422():
     }
     with TestClient(app) as c:
         for extra in ({"priceMonth": "2001-01"}, {"priceMonth": "2099-12"}, {"userPrices": {"K01": -5}},
-                      {"userPrices": {"K01": 1e308}}):  # fmt: skip
+                      {"userPrices": {"K01": 1e308}}):
             r = c.post("/v1/cost/estimate", json={**base, **extra})
             assert r.status_code == 422, extra
         r = c.post("/v1/cost/estimate", json={**base, "userPrices": {"ZZ9": 5}}).json()

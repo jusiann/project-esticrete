@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECTS_FILE = ROOT.parent / "documents" / "docs" / "sunum" / "prototip-v2" / "projeler.py"
 REGIONS = ("Marmara", "Ege", "İç Anadolu", "Akdeniz", "Karadeniz", "Güneydoğu Anadolu", "Doğu Anadolu")
 MAVISEHIR = dict(name="Mavişehir (p09)", area=10500, floors=10, basement=1, units=80, blocks=2, quality="standart",
-                 features=["Güvenlik Sistemleri", "Kapalı Otopark"])  # fmt: skip
+                 features=["Güvenlik Sistemleri", "Kapalı Otopark"])
 
 
 def load_projects() -> list[dict]:
@@ -36,7 +36,7 @@ def row(p: dict, region: str, duration: DurationModel | None, scenario: str = ""
     units = p.get("units") or max(1, round(p["area"] * 0.8 / 110))  # boşsa kaba varsayım: net 110 m² daire
     blocks = p.get("blocks") or 1
     project = {"kapali_alan_m2": p["area"], "kat_sayisi": p["floors"], "bodrum_kat": p.get("basement", 1),
-               "daire_sayisi": units, "blok_sayisi": blocks, "kalite": p["quality"], "ozellikler": p.get("features", [])}  # fmt: skip
+               "daire_sayisi": units, "blok_sayisi": blocks, "kalite": p["quality"], "ozellikler": p.get("features", [])}
     m = estimate(project)["maliyet"]
     u, ph, direct = m["usd"], m["asamalar"], m["dogrudan"]["orta"]
     est = m["kirilim_tahmini"]
@@ -63,7 +63,7 @@ def row(p: dict, region: str, duration: DurationModel | None, scenario: str = ""
         "iscilik_%": round(100 * est["iscilik"] / (est["iscilik"] + est["malzeme"])),
         "sure_ay": d.quarters * 3 if d else None,
         "sure_80_ay": f"{d.interval_80[0] * 3}–{d.interval_80[1] * 3}" if d else None,
-    }  # fmt: skip
+    }
 
 
 def table(title: str, rows: list[dict], cols: list[str]) -> None:
@@ -83,7 +83,7 @@ def main() -> None:
     duration = DurationModel.load(path) if Path(path).exists() else None
     a = [row(MAVISEHIR, reg, duration, f"A · Mavişehir aynı özellik, {reg}") for reg in REGIONS]
     b = [row({**MAVISEHIR, "quality": q, "province": "İzmir", "district": "Karşıyaka", "land": 4200}, "Ege", duration,
-             f"B · Mavişehir kalite: {q}") for q in ("ekonomik", "standart", "lüks")]  # fmt: skip
+             f"B · Mavişehir kalite: {q}") for q in ("ekonomik", "standart", "lüks")]
     c = [row(p, region_of(p["province"]) or "?", duration, "C · Prototip projesi") for p in load_projects()]
     c.sort(key=lambda r: -r["ana_usd_m2"])
     short = [
@@ -114,7 +114,7 @@ def main() -> None:
     )
     table("C. Prototip projeleri (ana rakama göre)", c,
           ["proje", "bolge", "kalite", "alan_m2", "kat", "daire", "ana_usd_m2", "kdv_dahil_usd_m2", "toplam_musd",
-           "temel_%", "kaba_%", "ince_%", "tesisat_%", "iscilik_%", "sure_ay"])  # fmt: skip
+           "temel_%", "kaba_%", "ince_%", "tesisat_%", "iscilik_%", "sure_ay"])
     out = get_settings().reports_dir / "bolge-kiyas.csv"
     with out.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["tablo", *a[0]], delimiter=";", extrasaction="ignore")
@@ -155,7 +155,7 @@ SHARE_COLUMNS = [  # (başlık, satırdan değer); Excel TR: ';' ayraç, ondalı
     ("Kıyas: ana rakam (TL/m²)", lambda r: r["tl_m2_ana"]),
     ("Tahmini süre (ay)", lambda r: r["sure_ay"]), ("Süre %80 aralığı (ay)", lambda r: r["sure_80_ay"]),
     ("Fiyat ayı", lambda r: r["fiyat_ayi"]), ("Kur (TL/USD, TCMB satış)", lambda r: r["kur"]),
-]  # fmt: skip
+]
 
 
 def _cell(v) -> str:

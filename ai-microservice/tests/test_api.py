@@ -198,7 +198,7 @@ def test_estimate_links_completion_duration_and_cost(client):
     ).json()
     assert b["cost"]["directCostTl"] == same["directCostTl"]  # maliyete tamamlanan değerler aynen girdi
     alone = client.post("/v1/duration/predict", json={"grossAreaM2": 12000, "region": "Ege",
-                                                      "unitCount": filled["unitCount"], "blockCount": filled["blockCount"]}).json()  # fmt: skip
+                                                      "unitCount": filled["unitCount"], "blockCount": filled["blockCount"]}).json()
     assert b["duration"]["durationQuarters"] == alone["durationQuarters"]
     assert b["duration"]["explanation"] == alone["explanation"]  # tek istekte de aynı döküm
     assert (
@@ -213,17 +213,17 @@ def test_estimate_links_completion_duration_and_cost(client):
 def test_estimate_takes_only_user_inputs(client):
     """Kullanıcı girdisi sekiz alan; tahmine dayalı alanlar (daire tipi, ısıtma, kalıp, arsa, mülkiyet …) istenmez."""
     base = {"grossAreaM2": 12000, "province": "İzmir", "floorCount": 8, "unitCount": 96, "blockCount": 3,
-            "basementFloors": 1, "quality": "standart", "features": ["Yüzme Havuzu"], "includeItems": False}  # fmt: skip
+            "basementFloors": 1, "quality": "standart", "features": ["Yüzme Havuzu"], "includeItems": False}
     assert client.post("/v1/estimate", json=base).status_code == 200
     for extra in ({"unitType": "3+1"}, {"heatingType": "kombi"}, {"formworkSystem": "tunel"}, {"landAreaM2": 5000},
-                  {"ownership": "public"}, {"amenities": ["Fitness"]}, {"region": "Ege"}, {"buildingHeightM": 30}):  # fmt: skip
+                  {"ownership": "public"}, {"amenities": ["Fitness"]}, {"region": "Ege"}, {"buildingHeightM": 30}):
         assert client.post("/v1/estimate", json={**base, **extra}).status_code == 422, extra
     assert client.post("/v1/estimate", json={**base, "province": "Atlantis"}).status_code == 422
     b = client.post("/v1/estimate", json={**base, "zoning": {"parcelAreaM2": 5000}}).json()
     assert "landAreaM2" not in {x["field"] for x in b["completions"]}  # arsa parselden geldi, tahmin edilmedi
 
 
-# Maliyet uçları (2026-12-05'te test_cost.py'den taşındı: maliyet paketi API'siz sınanır)
+# Maliyet uçları (maliyet paketinin kendisi test_cost.py'de API'siz sınanır)
 @needs_catalog
 def test_cost_api():
     body = {"grossAreaM2": 5600, "floorCount": 7, "unitCount": 40, "blockCount": 2}

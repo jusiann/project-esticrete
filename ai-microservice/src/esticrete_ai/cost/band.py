@@ -24,7 +24,7 @@ def band_features(area, floors, units, blocks) -> pd.DataFrame:
         np.asarray(v, dtype=float).reshape(-1) for v in (area, floors, units, blocks)
     )
     return pd.DataFrame({"log_alan": np.log(area), "log_kat": np.log(floors),
-                         "log_blok": np.log(np.maximum(blocks, 1)), "log_m2_daire": np.log(area / units)})  # fmt: skip
+                         "log_blok": np.log(np.maximum(blocks, 1)), "log_m2_daire": np.log(area / units)})
 
 
 def ratio_band(

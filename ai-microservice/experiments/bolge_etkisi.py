@@ -75,7 +75,7 @@ plain = build_features(t, load_features())
 with_region = plain.assign(**{f"region_{r}": (t["region"] == r).astype(float) for r in REGIONS[1:]})
 single = pd.Series(np.arange(len(t)), index=t.index)  # rastgele bölme: aynı il iki yanda da olabilir
 for name, x in (("bölgesiz (ürün)", plain), ("bölgeli", with_region)):
-    s, c = cross_validate(rounded_predictor(0.01), x, target, groups), coverage_by_province(lasso_pipeline(0.01), x, target, groups)  # fmt: skip
+    s, c = cross_validate(rounded_predictor(0.01), x, target, groups), coverage_by_province(lasso_pipeline(0.01), x, target, groups)
     print(f"{name}: MAE {s.mae:.3f}, R² {s.r2:.3f}, %80 kapsama {c[0.8]['coverage']:.3f}, genişlik {c[0.8]['mean_width']:.2f}")
     print(f"{name}, rastgele bölme: MAE {cross_validate(rounded_predictor(0.01), x, target, single).mae:.3f}")
 
@@ -92,7 +92,7 @@ for _ in range(3):
             bias[i, test] += (guess - target[test]) / 3
 delta = error[0] - error[1]
 members = [np.flatnonzero(groups.to_numpy() == p) for p in provinces]
-draws = [delta[np.concatenate([members[j] for j in rng.integers(0, len(members), len(members))])].mean() for _ in range(2000)]  # fmt: skip
+draws = [delta[np.concatenate([members[j] for j in rng.integers(0, len(members), len(members))])].mean() for _ in range(2000)]
 low, high = np.percentile(draws, [2.5, 97.5])
 print(f"MAE farkı (bölgesiz − bölgeli): {delta.mean():+.3f} [{low:+.2f}..{high:+.2f}]")
 m = (t["region"] == "Karadeniz").to_numpy()

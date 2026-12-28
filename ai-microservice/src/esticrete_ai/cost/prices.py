@@ -4,7 +4,7 @@ Kaynak sırası (ilk bulunan kazanır): kullanıcı fiyatı > ÇŞB poz paketi (
 > sistem fiyat modeli (`fiyat_model.csv`; güven düzeyi `sinif` alanında kalır). Fiyat ulusaldır: il ya da bölge
 anahtarı yoktur.
 
-Fiyat politikası (Adil, 2 Aralık 2026, "B"): kaliteden bağımsız kalemler (kaba yapı, sıva, yalıtım, asansör …) ÇŞB poz
+Fiyat politikası: kaliteden bağımsız kalemler (kaba yapı, sıva, yalıtım, asansör …) ÇŞB poz
 paketinden; kaliteye bağlı kalemler (ince işler) piyasa gözlemine dayanan sistem fiyat modelinden, çünkü ÇŞB pozu kamu
 şartnamesinin tek kalitesini temsil eder. Kaliteye bağlı kalemde ÇŞB paketi varsa (`csb_reference`) kullanılmaz, referans
 olarak çıktıya yazılır (fiyat ve ÇŞB / kullanılan oranı).
@@ -28,7 +28,7 @@ MAX_HORIZON = 12  # fiyat ayı son TÜİK verisinden en çok bu kadar ay ileri o
 PriceList = dict[tuple[str, str], dict]  # (poz_no ya da kalem kodu, kalite) → fiyat satırı
 
 
-# --- Fiyat listesi ---
+# Fiyat listesi
 def _scale(text: str) -> dict:
     parts = text.split(":")
     if len(parts) != 4 or parts[0] != "durak":
@@ -219,17 +219,17 @@ def unit_price(
 ) -> dict | None:
     """Kalemin birim fiyatı (kaynak sırası modül başlığında). Hiçbir katmanda yoksa None."""
     if own and item_id in own:
-        return {"fiyat": float(own[item_id]), "baz_ay": None, "kaynak": "kullanıcı (kalem bazlı)", "yol": "ozel", "sinif": "kullanıcı"}  # fmt: skip
+        return {"fiyat": float(own[item_id]), "baz_ay": None, "kaynak": "kullanıcı (kalem bazlı)", "yol": "ozel", "sinif": "kullanıcı"}
     catalog = catalog or load_catalog()
     package = _package(catalog.mapping.get(item_id, []), prices, quality)
     direct = _find(prices, item_id, quality)
     if package and package["kapsam"] == "tam":
         if catalog.item(item_id).quality_independent:
             return package
-        # 2026-12-05: kaliteye bağlı kalemde piyasa ödenek sınıfındaysa (doğrulanmamış) tam kapsamlı ÇŞB paketi
+        # Kaliteye bağlı kalemde piyasa ödenek sınıfındaysa (doğrulanmamış) tam kapsamlı ÇŞB paketi
         if direct and str(direct.get("sinif") or "").startswith("4"):
             return dict(package, politika=POLICY_CSB_ALLOWANCE)
-        # 2026-12-09: kaliteye bağlı kalemde piyasa fiyatı ÇŞB'nin %70 altındaysa tam kapsamlı ÇŞB paketi (A)
+        # Kaliteye bağlı kalemde piyasa fiyatı ÇŞB'nin %70 altındaysa tam kapsamlı ÇŞB paketi
         if direct and package["fiyat"] > 0:
             comparable = move_price(direct["fiyat"], direct["baz_ay"], package["baz_ay"])
             if comparable / package["fiyat"] < CSB_FLOOR_RATIO:
@@ -237,7 +237,7 @@ def unit_price(
     return dict(direct, yol="kalem") if direct else None
 
 
-# --- Fiyatın zamanı (TÜİK konut maliyet endeksi) ---
+# Fiyatın zamanı (TÜİK konut maliyet endeksi)
 # Projeksiyon (kendi ölçümümüz, experiments/endeks_projeksiyon.py, 2017–2026 geriye dönük sınama):
 # - aylık artış son 12 ayın geometrik ortalamasıyla başlar ve her ay φ = 0,94 ile sönümlenir; sönümsüz projeksiyon
 #   12–24 ay ufkunda dezenflasyon döneminde %30–55 fazla tahmin ediyordu (MAPE 24 ay: toplam 38,3 → 26,5).
@@ -292,7 +292,7 @@ def index_value(
     return value, True
 
 
-# --- Yapım dönemi senaryoları (TCMB beklentileri) ---
+# Yapım dönemi senaryoları (TCMB beklentileri)
 # Endeksin sonundan sonra üç yol: "alt" = TÜİK sönümlü projeksiyon (yukarıda), "orta" = TCMB Enflasyon Raporu yıl sonu
 # tahmin / ara hedefleri (tcmb2026er), "ust" = TCMB Piyasa Katılımcıları Anketi beklentileri (tcmb2026pka). Yıllık TÜFE
 # oranı inşaat maliyet endeksine uygulanır (varsayım: endeks yıllık TÜFE ile birlikte hareket eder). İçinde bulunulan yıl

@@ -7,10 +7,10 @@ sınıfı (1 tez + TÜİK, 2 piyasa-orta, 3 piyasa-düşük, 4 ödenek). en_kotu
 """
 
 import csv
+from pathlib import Path
 
 from esticrete_ai.cost.catalog import LEVELS, load_catalog
 from esticrete_ai.cost.prices import default_price_list, unit_price
-from esticrete_ai.settings import get_settings
 
 
 def label(found: dict | None) -> tuple[str, int]:
@@ -23,7 +23,7 @@ def label(found: dict | None) -> tuple[str, int]:
 
 
 def main() -> None:
-    path = get_settings().catalog_dir / "kalem_akademik_esleme.csv"
+    path = Path(__file__).resolve().parents[2] / "documents/data/catalog/kalem_akademik_esleme_65-kalem.csv"
     rows = list(csv.DictReader(open(path, encoding="utf-8"), delimiter=";"))
     catalog, prices = load_catalog(), default_price_list()[0]
     changed = 0

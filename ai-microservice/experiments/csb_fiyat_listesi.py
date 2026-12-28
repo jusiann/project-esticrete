@@ -47,7 +47,7 @@ def main() -> None:
     a.add_argument("--kaynak", default=str(RAW), help="ham ÇŞB poz listesi")
     settings = get_settings()
     raw = {r["poz_no"]: r for r in csv.DictReader(open(a.parse_args().kaynak, encoding="utf-8"), delimiter=";")
-           if r["liste"].endswith("_birim")}  # fmt: skip
+           if r["liste"].endswith("_birim")}
     mapping = csv.DictReader(open(settings.catalog_dir / "kalem_poz.csv", encoding="utf-8"), delimiter=";")
     units = {}
     for e in mapping:
@@ -72,7 +72,7 @@ def main() -> None:
         if r["liste"] in ("mak_tes_birim", "elektrik_birim"):
             low *= 0.8
         rows.append({"poz_no": no, "kalite": "", "il": "", "birim": units[no], "birim_fiyat": f"{f:.4f}", "alt": f"{low:.4f}",
-                     "ust": f"{high:.4f}", "yil": 2026, "ay": 10, "olcek": scales.get(no, ""), "sinif": SINIF, "kaynak": KAYNAK, "yontem": r["liste"]})  # fmt: skip
+                     "ust": f"{high:.4f}", "yil": 2026, "ay": 10, "olcek": scales.get(no, ""), "sinif": SINIF, "kaynak": KAYNAK, "yontem": r["liste"]})
     out = settings.prices_dir / "csb_fiyat_2026_10.csv"
     with open(out, "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]), delimiter=";")

@@ -3,6 +3,9 @@
 # Ayrıntı: documents/README.md
 /documents/
 
+# Teslim paketi (raporlar, sunum, belgeler): öğrenci numarası içerir, yalnız yerelde
+/final/
+
 # Yerel asistan talimatları ve ayarları (kişisel yollar ve veri kuralları içerir)
 /AGENTS.md
 /gpt.md

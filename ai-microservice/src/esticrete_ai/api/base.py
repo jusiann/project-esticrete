@@ -5,7 +5,7 @@ from pydantic.alias_generators import to_camel
 
 
 class ApiModel(BaseModel):
-    # NaN ve sonsuz sayılar reddedilir (aksi halde hesap NaN ile ilerleyip 500 veriyordu)
+    # NaN ve sonsuz sayılar reddedilir (aksi halde hesap NaN ile ilerler)
     model_config = ConfigDict(
         alias_generator=to_camel, populate_by_name=True, extra="forbid", allow_inf_nan=False
     )

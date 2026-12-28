@@ -16,7 +16,7 @@ needs_provinces = pytest.mark.skipif(
 PROJECT = {
     "il": "Ankara", "kapali_alan_m2": 5600, "daire_sayisi": 40, "blok_sayisi": 2, "kat_sayisi": 7, "bodrum_kat": 1,
     "arsa_m2": 3000, "ozellikler": ["Sosyal tesis", "Güvenlik", "Doğalgaz", "Peyzaj"],
-}  # fmt: skip
+}
 
 
 def test_formula_evaluator_allows_catalog_syntax():
@@ -217,7 +217,7 @@ def test_reference_band_scales_point_estimate(tmp_path, monkeypatch):
                    coefficients=(0.0, 0.0, 0.0, 0.1), intercept=math.log(0.9) - 0.1 * math.log(100),
                    residual_quantiles={"0.5": (-0.1, 0.1), "0.8": (-0.3, 0.3)},
                    metadata={"version": "t", "method": "test", "n_train": 10, "validation": {"coverage": 0.8}},
-                   ).save(tmp_path / BAND_FILE)  # fmt: skip
+                   ).save(tmp_path / BAND_FILE)
     products.pack(tmp_path)  # servis bandı paketten okur
     monkeypatch.setenv("ESTICRETE_MODELS_DIR", str(tmp_path))
     bands.load_band.cache_clear()
@@ -287,7 +287,7 @@ def test_market_targets_and_factor_lookup(tmp_path, monkeypatch):
 
     target = tmp_path / "piyasa_referans.csv"
     target.write_text("kalite;hedef_tl_m2;kdv;alan;fiyat_ayi;kaynak\nstandart;50000;dahil;brüt;2026-10;test\n",
-                      encoding="utf-8")  # fmt: skip
+                      encoding="utf-8")
     assert load_targets(target)["standart"]["hedef_tl_m2"] == 50000.0
     monkeypatch.setenv("ESTICRETE_MODELS_DIR", str(tmp_path))
     assert factor_for("standart") is None
@@ -320,7 +320,7 @@ def test_market_sources_table(tmp_path):
 
     path = tmp_path / "piyasa_kaynaklari.csv"
     path.write_text("yayinci;url;erisim;ekonomik;standart;luks;etiketler;not\nA;https://a;2026;20000;30000;\n"
-                    "B;https://b;2026;;28000;46000;;\n", encoding="utf-8")  # fmt: skip
+                    "B;https://b;2026;;28000;46000;;\n", encoding="utf-8")
     src = load_sources(path)
     assert [s["yayinci"] for s in src["ekonomik"]] == ["A"]
     assert [s["tl_m2"] for s in src["standart"]] == [30000.0, 28000.0] and src["lüks"][0]["yayinci"] == "B"
@@ -336,7 +336,7 @@ def test_market_calibration_reports_gross_and_net(tmp_path, monkeypatch):
 
     row = {"katsayi": 1.2, "hedef_tl_m2": 36000.0, "motor_medyan_tl_m2": 31000, "kaynak": "test",
            "kaynak_ortanca_tl_m2": 30000.0, "kaynak_aralik_tl_m2": [21000.0, 40000.0],
-           "kaynaklar": [{"yayinci": "A", "url": "https://a", "tl_m2": 30000.0}]}  # fmt: skip
+           "kaynaklar": [{"yayinci": "A", "url": "https://a", "tl_m2": 30000.0}]}
     model = {
         "version": MARKET.version,
         "kapsam": "test",
@@ -362,7 +362,7 @@ def test_market_band_brackets_calibrated_point(tmp_path, monkeypatch):
     from esticrete_ai.tasks import MARKET
 
     row = {"katsayi": 1.2, "hedef_tl_m2": 36000.0, "motor_medyan_tl_m2": 31000, "kaynak": "test",
-           "kaynak_ortanca_tl_m2": 30000.0, "kaynak_ceyrek_tl_m2": [25000.0, 33000.0], "bant_katsayi": [1.0, 1.32]}  # fmt: skip
+           "kaynak_ortanca_tl_m2": 30000.0, "kaynak_ceyrek_tl_m2": [25000.0, 33000.0], "bant_katsayi": [1.0, 1.32]}
     model = {
         "version": MARKET.version,
         "kapsam": "test",
@@ -448,7 +448,7 @@ def test_remeasured_coefficients_match_turkel():
     for r in d.itertuples():
         q = {x["kalem_id"]: x["orta"] for x in compute_quantities({
             "kapali_alan_m2": r.alan_m2, "kat_sayisi": int(r.kat_toplam - r.bodrum), "bodrum_kat": int(r.bodrum),
-            "daire_sayisi": int(r.daire), "kalip_sistemi": "tunel"})}  # fmt: skip
+            "daire_sayisi": int(r.daire), "kalip_sistemi": "tunel"})}
         ratios["siva"].append(q["G06"] / (r.m_duvar_alci_m2 + r.m_duvar_kara_m2 + r.m_tavan_alci_m2))
         ratios["duvar"].append((q["K03a"] + q["K03b"]) / r.m_duvar_m2)
     for k, v in ratios.items():

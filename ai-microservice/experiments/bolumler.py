@@ -32,7 +32,7 @@ def table(title, header, rows, note=""):
     return "\n".join(lines + ([""] + [note] if note else []) + [""])
 
 
-# --- Veri --------------------------------------------------------------------------------------------------------
+# Veri
 
 
 def duration_data():
@@ -57,7 +57,7 @@ def band_data():
     return p, x, p.oran.to_numpy(float), p["il"]
 
 
-# --- Skorlar -----------------------------------------------------------------------------------------------------
+# Skorlar
 
 
 def duration_score(ly, lp):
@@ -88,18 +88,18 @@ def completion_score(integer: bool):
         yy = np.round(yy) if integer else yy
         e = np.abs(pp - yy)
         return [f"{e.mean():.3f}" if integer else f"{e.mean():.0f} m²", f"{np.median(e / yy):.1%}",
-                f"{np.mean(pp == yy):.1%}" if integer else "—"]  # fmt: skip
+                f"{np.mean(pp == yy):.1%}" if integer else "—"]
 
     return score
 
 
-# --- Bölümler ----------------------------------------------------------------------------------------------------
+# Bölümler
 
 
 def duration_tables() -> list[Table]:
     p, x, y, g = duration_data()
     return [Table("", f"Süre (duration_v5 girdileri, {len(p)} proje, hedef log çeyrek)",
-                  ["MAE (çeyrek)", "RMSE", "R²", "±1 çeyrek"], "Ürün: Lasso.", x, np.log(y), g, duration_score)]  # fmt: skip
+                  ["MAE (çeyrek)", "RMSE", "R²", "±1 çeyrek"], "Ürün: Lasso.", x, np.log(y), g, duration_score)]
 
 
 def band_tables() -> list[Table]:
@@ -108,7 +108,7 @@ def band_tables() -> list[Table]:
                   ["log oran MAE", "medyan |hata|", "≈ ortalama sapma"],
                   "Ürün: Lasso. Not: kayıtsız kat ve daire tüm veriyle eğitilmiş tamamlama modelinden (tablodaki bant_kat, bant_daire); "
                   "ürün doğrulaması bunu kat içinde yeniden yapar, kıyas için fark yok sayıldı.",
-                  x, np.log(y), g, band_score)]  # fmt: skip
+                  x, np.log(y), g, band_score)]
 
 
 def completion_tables(area_only: bool = False) -> list[Table]:
@@ -124,12 +124,12 @@ def completion_tables(area_only: bool = False) -> list[Table]:
                          "Ürün: Lasso (yalnız alan modeli)." if area_only else
                          "Ürün: Lasso. OLS katta çöküyor: oran sütunları log sütunlarının tam doğrusal birleşimi.",
                          build_features(k, t, area_only), np.log(k[t].to_numpy(float)), k[GROUP],
-                         completion_score(t != "land_area_m2")))  # fmt: skip
+                         completion_score(t != "land_area_m2")))
     return out
 
 
 TABLES = {"sure": duration_tables, "bant": band_tables, "tamamlama": completion_tables,
-          "tamamlama-alan": lambda: completion_tables(area_only=True)}  # fmt: skip
+          "tamamlama-alan": lambda: completion_tables(area_only=True)}
 
 
 def render(section: str, methods: dict, cache_for: Callable | None = None) -> str:
@@ -139,7 +139,7 @@ def render(section: str, methods: dict, cache_for: Callable | None = None) -> st
         table(t.title, t.header, run_methods(methods, t.x, t.log_y, t.groups, t.score,
                                              cache=cache_for(i, t) if cache_for else None), t.note)
         for i, t in enumerate(tables)
-    )  # fmt: skip
+    )
 
 
 def quantity(methods: dict, seeds: int = 5) -> str:
@@ -179,5 +179,5 @@ def quantity(methods: dict, seeds: int = 5) -> str:
             ]
         out.append(table(f"Beton/demir: {n} ({q.UNITS[n]}), Türkel 65 bina, proje dışarıda; eğitim sentetik ({seeds} tohum)",
                          ["MAPE %", "R²", "en kötü %"], rows,
-                         "Ürün (quantity_v1): sentetik veride en küçük kareler doğrusu, hedef m² başına (log değil); burada bütün modeller log hedefte."))  # fmt: skip
+                         "Ürün (quantity_v1): sentetik veride en küçük kareler doğrusu, hedef m² başına (log değil); burada bütün modeller log hedefte."))
     return "\n".join(out)

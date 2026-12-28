@@ -27,7 +27,7 @@ from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 from sklearn.svm import SVR
 from sklearn.tree import DecisionTreeRegressor
 
-# --- Ürün kıyası -------------------------------------------------------------------------------------------------
+# Ürün kıyası
 
 
 def pipe(est):
@@ -49,7 +49,7 @@ MODELS = {
 }
 
 
-# --- Kendi modelimizi iyileştirme denemeleri ---------------------------------------------------------------
+# Kendi modelimizi iyileştirme denemeleri
 
 
 def lasso():
@@ -71,7 +71,7 @@ class RawTarget(BaseEstimator, RegressorMixin):
         return np.log(np.maximum(self.model_.predict(x), 1e-9))
 
 
-# --- (a) kayıp fonksiyonu --------------------------------------------------------------------------------------
+# (a) kayıp fonksiyonu
 
 LOSS = {
     "Genel medyan": None,
@@ -88,13 +88,13 @@ LOSS = {
     ),
 }
 
-# --- (b) ayarlı doğrusal olmayan ve topluluk --------------------------------------------------------------------
+# (b) ayarlı doğrusal olmayan ve topluluk
 
 
 def tuned(est, grid):
     """İç doğrulama yalnız eğitim katında (3 kat); test illeri hiç görülmez."""
     return lambda: pipe(GridSearchCV(est, grid, cv=KFold(3, shuffle=True, random_state=0),
-                                     scoring="neg_mean_absolute_error", n_jobs=-1))  # fmt: skip
+                                     scoring="neg_mean_absolute_error", n_jobs=-1))
 
 
 GBM_GRID = {"learning_rate": [0.05, 0.1], "max_depth": [3, None], "min_samples_leaf": [10, 30]}
@@ -128,7 +128,7 @@ def rf_tuned():
 def lasso_inter():
     return make_pipeline(SimpleImputer(strategy="median"), PolynomialFeatures(2, include_bias=False), StandardScaler(),
                          GridSearchCV(Lasso(max_iter=20000), {"alpha": [0.003, 0.01, 0.03]},
-                                      cv=KFold(3, shuffle=True, random_state=0), scoring="neg_mean_absolute_error"))  # fmt: skip
+                                      cv=KFold(3, shuffle=True, random_state=0), scoring="neg_mean_absolute_error"))
 
 
 TUNED = {
@@ -141,7 +141,7 @@ TUNED = {
     "Topluluk: etkileşimli Lasso + ayarlı RF + ayarlı GBM": lambda: Mean((lasso_inter, rf_tuned, gbm_tuned)),
 }
 
-# --- (d) sentetik büyütme ---------------------------------------------------------------------------------------
+# (d) sentetik büyütme
 
 
 def _binary(a):
@@ -223,7 +223,7 @@ SYNTH = {
     "Gradient boosting + Gauss kopulası (1×)": aug(gbm, copula),
 }
 
-# --- (e) CatBoost ve XGBoost (danışman önerisi, 22 Aralık 2026) ------------------------------------------------
+# (e) CatBoost ve XGBoost (danışman önerisi, 22 Aralık 2026)
 
 # İki kütüphanede aynı arama uzayı: ağaç sayısı, öğrenme hızı, derinlik
 BOOST_GRID = {"n_estimators": [100, 300], "learning_rate": [0.03, 0.1], "max_depth": [2, 4, 6]}
@@ -257,6 +257,6 @@ BOOSTING = {
 KENDI = {"kayip": LOSS, "ayarli": TUNED, "sentetik": SYNTH, "boosting": BOOSTING}
 KENDI_BASLIK = {"kayip": "(a) Kayıp fonksiyonu", "ayarli": "(b) Ayarlı doğrusal olmayan modeller ve topluluk",
                 "sentetik": "(d) Eğitim katında sentetik büyütme",
-                "boosting": "(e) CatBoost ve XGBoost"}  # fmt: skip
+                "boosting": "(e) CatBoost ve XGBoost"}
 
 

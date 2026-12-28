@@ -67,7 +67,7 @@ def test_linear_task_and_errors(tmp_path):
         EsticreteRegressor(n_trees=30).fit(pd.DataFrame({"a": [1.0, 2.0]}), [1.0, np.nan])
 
 
-# --- genel tablo (C1) ---------------------------------------------------------------------------------------
+# genel tablo (C1)
 
 
 def mixed(n=300, seed=1):
@@ -81,7 +81,7 @@ def mixed(n=300, seed=1):
         "kamu": rng.random(n) < 0.3,
         "kat": rng.integers(2, 15, n).astype(str),  # sayı gibi metin
         "bos": np.nan,
-    })  # fmt: skip
+    })
     x.loc[::11, "bolge"] = None
     effect = pd.Series(region).map({"Ege": 0.0, "Marmara": 0.4, "Karadeniz": -0.3}).to_numpy()
     y = np.exp(0.5 * np.log(area) + effect + rng.normal(0, 0.05, n))
@@ -183,7 +183,7 @@ def test_task_registry_is_consistent():
     assert "auto" not in recipes
 
 
-# --- tarif seçimi (C2) --------------------------------------------------------------------------------------
+# tarif seçimi (C2)
 
 
 def test_recipe_selection_finds_log_and_interaction():
@@ -223,7 +223,7 @@ def test_selected_recipe_round_trip(tmp_path):
     np.testing.assert_allclose(again.predict_interval(x, task="secim"), reg.predict_interval(x), rtol=1e-12)
 
 
-# --- orman ve topluluk (C3) ---------------------------------------------------------------------------------
+# orman ve topluluk (C3)
 
 
 def nonlinear(n=500, seed=4):
@@ -335,14 +335,14 @@ def test_completion_v4_round_trip_and_v2_json(tmp_path):
     frame = pd.DataFrame({
         "gross_area_m2": [9000.0, 25000.0], "region": ["Ege", "Marmara"], "floor_count": [np.nan, 8],
         "unit_count": [70, np.nan], "land_area_m2": [np.nan, np.nan], "block_count": [2, np.nan],
-    })  # fmt: skip
+    })
     for t in TARGETS:
         assert model.predict_frame(t, frame) == again.predict_frame(t, frame)
     fixed = model.models["floor_count"]["full"]
     assert fixed.kind == "loglinear" and method_text(fixed, "full") == "Lasso (yazılan alanlarla)"
     lin = fixed.task.members[0].model
     raw = {"metadata": {"version": "completion_v2"},
-           "targets": {"floor_count": {"full": asdict(lin), "area_only": asdict(lin)}}}  # fmt: skip
+           "targets": {"floor_count": {"full": asdict(lin), "area_only": asdict(lin)}}}
     (tmp_path / "v2.json").write_text(json.dumps(raw), encoding="utf-8")
     old = CompletionModel.load(tmp_path / "v2.json")
     x = build_features(frame, "floor_count")
@@ -374,7 +374,7 @@ def test_product_package_serves_same_models(tmp_path):
     frame = pd.DataFrame({
         "gross_area_m2": [9000.0, 25000.0], "region": ["Ege", "Marmara"], "floor_count": [np.nan, 8],
         "unit_count": [70, np.nan], "land_area_m2": [np.nan] * 2, "block_count": [2, np.nan],
-    })  # fmt: skip
+    })
     for t in TARGETS:
         assert completion.predict_frame(t, frame) == own.predict_frame(t, frame)
 
@@ -424,7 +424,7 @@ def test_completion_json_and_ckpt_give_same_predictions(tmp_path):
     info = {(t, k): completion_task(t, k) for t in TARGETS for k in KINDS}
     path = tmp_path / "completion.ckpt"
     write_checkpoint(path, {i.name: model.models[t][k].stored(**i.ckpt_info) for (t, k), i in info.items()},
-                     {"name": "t", "models": {}})  # fmt: skip
+                     {"name": "t", "models": {}})
     _, tasks = read_checkpoint(path)
     from_ckpt = CompletionModel.from_tasks(tasks, model.metadata)
     rng = np.random.default_rng(11)
@@ -438,7 +438,7 @@ def test_completion_json_and_ckpt_give_same_predictions(tmp_path):
         "region": rng.choice(["Marmara", "Ege", "Karadeniz"], n),
         "floor_count": maybe(rng.integers(1, 40, n)), "unit_count": maybe(rng.integers(1, 500, n)),
         "land_area_m2": maybe(np.exp(rng.normal(8.5, 1.0, n))), "block_count": maybe(rng.integers(1, 9, n)),
-    })  # fmt: skip
+    })
     for t in TARGETS:
         assert model.predict_frame(t, frame) == from_ckpt.predict_frame(t, frame)
         for k in KINDS:

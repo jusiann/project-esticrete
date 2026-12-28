@@ -62,3 +62,4 @@ known-first-party = ["esticrete_ai"]
 "tests/test_drawing.py" = ["E501"]
 "experiments/*.py" = ["E501", "E701", "E702"]  # deney betiklerinde sıkışık tek satırlık ifadeler
 "training/*.py" = ["E501"]
+"market/*.py" = ["E501"]

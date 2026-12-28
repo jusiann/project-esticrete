@@ -60,8 +60,13 @@ ai-microservice/
 │   ├── cost/           katalog, güvenli formül değerleyici, miktar motoru (+ girdi denetimi), fiyat (+ TÜİK taşıma), maliyet (+ Türk referans bandı)
 │   └── api/            FastAPI uygulaması ve istek / yanıt şemaları
 ├── training/           eğitim betikleri (model + model kartı üretir), paketleme, eşitlik denetimi
+├── market/             piyasa taraması: 16 yayın, piyasa bandı ve kalem fiyatları (market/README.md)
 ├── experiments/        ürün dışı kıyas, ölçüm ve deneme betikleri (liste: experiments/README.md)
+├── tahmin.py           düz yazıdan tek seferde süre ve maliyet (denemek için buradan başla)
+├── rapor.py            aynı tahminin bütün çıktısı tek PDF'te (süre, maliyet, 65 kalem)
+├── demo.py             aynı akışın adım adım gösterimi, her adımın dosyasıyla
 ├── run_all.py          bütün işleri sırayla çalıştırır (raporlar data/outputs/raporlar/)
+├── train_and_test.py   yalnız eğitim ve test adımları
 ├── tests/              pytest
 ├── openapi.json        API sözleşmesi (C# istemcisi bundan üretilir)
 ├── data/               veri (repoya girmez; liste: data/README.md)
@@ -76,6 +81,24 @@ uv sync                 # sanal ortam ve bağımlılıklar
 uv run pytest           # testler (yerel veri yoksa gerçek veri testleri atlanır)
 uv run ruff check .     # kod denetimi
 ```
+
+## Terminalde deneme (yerel veri ve modeller gerekir)
+
+```bash
+uv run tahmin.py "İzmir'de 3 bloklu, 8 katlı, 96 daireli, 12.000 m² site"
+uv run tahmin.py "ankara 5600 m2 lüks" --kalemler   # 65 kalemin dökümüyle
+```
+
+En az il ve kapalı alan gerekir; yazılmayan kat, daire, blok ve arsa tahmin edilir. Sonuç `/v1/estimate` ucuyla aynıdır.
+
+Bütün çıktıyı tek PDF olarak almak için (Chrome ya da Edge gerekir; yoksa aynı içerik HTML yazılır):
+
+```bash
+uv run rapor.py                                      # İzmir örneği
+uv run rapor.py "ankara 5600 m2 lüks" --cikti ankara.pdf
+```
+
+PDF'te proje bilgisi, süre ve aralıkları, maliyetin adımları, dağılımı ve 65 kalemin sözcüklerle yazılmış formülü, miktarı, fiyatı ve tutarı bulunur. `--cikti` verilmezse dosya `data/outputs/tahminler/` altına yazılır.
 
 ## Modeli eğitme (yerel veri gerekir)
 

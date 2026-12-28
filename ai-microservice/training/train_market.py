@@ -31,11 +31,11 @@ from esticrete_ai.settings import get_settings
 from esticrete_ai.tasks import MARKET
 
 OVERHEAD, VAT = 0.25, 0.20
-BAND_Q = (25, 75)  # piyasa bandı: yayın değerlerinin çeyrekleri (19 Aralık); en az BAND_MIN yayın gerekir
+BAND_Q = (25, 75)  # piyasa bandı: yayın değerlerinin çeyrekleri; en az BAND_MIN yayın gerekir
 BAND_MIN = 4
-FLOOR = 1.0  # katsayı tabanı: kalibrasyon motoru resmî ÇŞB fiyat düzeyinin altına çekmez (19 Aralık, Adil)  # motorun varsayılanları (tebliğdeki %15 + %10, KDV %20)
+FLOOR = 1.0  # katsayı tabanı: kalibrasyon motoru resmî ÇŞB fiyat düzeyinin altına çekmez
 SCOPE = (f"KDV dahil TL/m², brüt kapalı alan, {PRICE_MONTH} fiyatları, genel gider + kâr %25, proje / ruhsat / yapı "
-         "denetim dahil, yapım dönemi artışı ve arsa hariç")  # fmt: skip
+         "denetim dahil, yapım dönemi artışı ve arsa hariç")
 
 
 def project_costs(p, features: dict, quality: str) -> np.ndarray:
@@ -44,7 +44,7 @@ def project_costs(p, features: dict, quality: str) -> np.ndarray:
     for r in p.itertuples():
         project = {**engine_input(r), "kalite": quality, "ozellikler": features.get(r.project_id, [])}
         m = estimate(project, price_month=PRICE_MONTH, reference_band=False, admin=True, overhead_profit=OVERHEAD,
-                     vat=VAT)["maliyet"]  # fmt: skip
+                     vat=VAT)["maliyet"]
         idari = m["idari"]["toplam"] if m["idari"] else 0.0
         out.append((m["yapim_toplam"]["orta"], idari, project["kapali_alan_m2"]))
     return np.array(out)
@@ -78,6 +78,7 @@ def main() -> None:
             p, {}, quality
         )  # kapsam sağlaması: özelliksiz, idari ve KDV hariç (yayınların kapsamına yakın)
         values = [s["tl_m2"] for s in sources.get(quality, [])]
+        # Adım 5 (market/README.md): hedef = yayın ortancası × 1,20; katsayı motorun ortancasını hedefe eşitler
         raw = solve(costs, t["hedef_tl_m2"])
         k = max(raw, FLOOR)
         before, after = tl_m2(costs, 1.0), tl_m2(costs, k)
@@ -92,7 +93,8 @@ def main() -> None:
             "kaynak_aralik_tl_m2": [min(s["tl_m2"] for s in sources[quality]), max(s["tl_m2"] for s in sources[quality])]
             if sources.get(quality) else None,
             "motor_sade_tl_m2": round(float(np.median(plain[:, 0] / plain[:, 2]))),
-        }  # fmt: skip
+        }
+        # Adım 6: band uçları, yayınların %25 ve %75 diliminin ortancaya oranı kadar aşağıda ve yukarıda
         if len(values) >= BAND_MIN:
             q_lo, med, q_hi = (float(np.percentile(values, q)) for q in (BAND_Q[0], 50, BAND_Q[1]))
             rows[quality]["kaynak_ceyrek_tl_m2"] = [q_lo, q_hi]
@@ -108,7 +110,7 @@ def main() -> None:
                        "projelerin kendi özellikleriyle)",
              "bant": f"piyasa bandı = k × yayın değerlerinin %{BAND_Q[0]} ve %{BAND_Q[1]} dilimi / ortanca (en az {BAND_MIN} yayın); "
                      "istatistiksel güven aralığı değil, yayınlar arası dağılım",
-             "kalite": rows}  # fmt: skip
+             "kalite": rows}
     out = get_settings().models_dir
     (out / MARKET.file).write_text(json.dumps(model, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -129,7 +131,7 @@ def main() -> None:
             f"| {q} | {r['motor_medyan_tl_m2']:,} | {r['motor_p10_p90_tl_m2'][0]:,}–{r['motor_p10_p90_tl_m2'][1]:,} | "
             f"{r['hedef_tl_m2']:,.0f} | {r['katsayi']:.4f} | {r['kalibre_p10_p90_tl_m2'][0]:,}–{r['kalibre_p10_p90_tl_m2'][1]:,} |"
             for q, r in rows.items()
-        ],  # fmt: skip
+        ],
         "",
         "Tutarlar KDV dahil TL/m².",
         "",
@@ -150,7 +152,7 @@ def main() -> None:
             f"{np.median(tl_m2(costs_by[q], r['katsayi'])) / (1 + VAT) * GROSS_TO_NET:,.0f} |"
             for q, r in rows.items()
             if r["kaynaklar"]
-        ],  # fmt: skip
+        ],
         "",
         f"{model['bant'][0].upper()}{model['bant'][1:]}.",
         "",
@@ -166,14 +168,14 @@ def main() -> None:
             f"{r['kaynak_aralik_tl_m2'][1]:,.0f} | {r['motor_sade_tl_m2'] / r['kaynak_ortanca_tl_m2'] - 1:+.0%} |"
             for q, r in rows.items()
             if r["kaynaklar"]
-        ],  # fmt: skip
+        ],
         "",
         "Yayıncılar: "
         + "; ".join(
             f"[{s['yayinci']}]({s['url']})"
             for s in {s["yayinci"]: s for q in rows for s in rows[q]["kaynaklar"]}.values()
         )
-        + ".",  # fmt: skip
+        + ".",
         "",
         "## Sınırlar",
         "",
@@ -191,7 +193,7 @@ def main() -> None:
         "yalnız ince işleri değiştirir, kaba yapı ve tesisat kaliteden bağımsızdır.",
         "- Ekonomik kaynak sayısı azdır. 19 Aralık taramasında bulunan ek ekonomik değerler ya resmî III-A birim "
         "maliyetinin (19.800) altında kaldığı için güncel sayılmadı ya da listede olan yayıncıların başka sayfalarıydı.",
-        "- Varsayılan kapalıdır: `estimate(..., market_calibration=True)` / API `marketCalibration: true`.",
+        "- Serviste varsayılan açıktır (`marketCalibration`); `estimate()` doğrudan çağrılırsa `market_calibration=True` ile açılır.",
     ]
     (out / MARKET.card).write_text("\n".join(card) + "\n", encoding="utf-8")
     print("\n".join(card))

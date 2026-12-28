@@ -21,6 +21,7 @@ from esticrete_ai.settings import get_settings
 from esticrete_ai.zoning import Zoning, ZoningError
 from esticrete_ai.zoning import check as zoning_check
 from esticrete_ai.zoning import limits as zoning_limits
+from tahmin import basement_floors
 
 
 def tl(x: float) -> str:
@@ -60,9 +61,14 @@ def main() -> None:
     # 2) Tamamlama: yazılmayan daire / blok / arsa / kat tahmini (completion/)
     title("2. EKSİK ALANLARIN TAMAMLANMASI  [completion/]")
     completion = CompletionModel.load(settings.completion_model)
-    known = {"gross_area_m2": area, "region": region, "unit_count": slots.get("daire_sayisi"),
-             "land_area_m2": slots.get("arsa_m2"), "block_count": slots.get("blok_sayisi"),
-             "floor_count": slots.get("kat")}  # fmt: skip
+    known = {
+        "gross_area_m2": area,
+        "region": region,
+        "unit_count": slots.get("daire_sayisi"),
+        "land_area_m2": slots.get("arsa_m2"),
+        "block_count": slots.get("blok_sayisi"),
+        "floor_count": slots.get("kat"),
+    }
     max_floors = None
     z = Zoning.from_project({**parsed.zoning, "arsa_m2": known["land_area_m2"]})
     if not z.empty():  # API'deki gibi: kat tahmini yasal kat sınırını aşmaz
@@ -90,7 +96,7 @@ def main() -> None:
     # 3) Süre (duration/model.py)
     title("3. SÜRE  [duration/model.py]")
     duration = DurationModel.load(settings.duration_model).predict_one(
-        gross_area_m2=area, unit_count=units, block_count=blocks
+        gross_area_m2=area, unit_count=units, block_count=blocks, amenities=slots.get("ozellikler", [])
     )
     end = year * 4 + (quarter - 1) + duration.quarters
     print(f"  Tahmin        {duration.quarters} çeyrek ({duration.quarters * 3} ay)")
@@ -100,8 +106,16 @@ def main() -> None:
 
     # 4) Maliyet (cost/estimate.py)
     title("4. MALİYET  [cost/estimate.py]")
-    project = {"kapali_alan_m2": area, "daire_sayisi": units, "blok_sayisi": blocks,
-               "kat_sayisi": floors, "kalite": "standart", "ozellikler": slots.get("ozellikler", [])}  # fmt: skip
+    project = {
+        "kapali_alan_m2": area,
+        "daire_sayisi": units,
+        "blok_sayisi": blocks,
+        "kat_sayisi": floors,
+        "kalite": slots.get("kalite", "standart"),
+        "ozellikler": slots.get("ozellikler", []),
+    }
+    if (basement := basement_floors(args.metin)) is not None:
+        project["bodrum_kat"] = basement
     if filled.get("land_area_m2"):
         project["arsa_m2"] = filled["land_area_m2"]
     result = estimate(project, price_month=args.fiyat_ayi, market_calibration=True)
@@ -117,8 +131,10 @@ def main() -> None:
         print(f"  Toplam (KDV hariç)       {tl(m['toplam']['orta'])}")
         print(f"  Piyasa bandı             {tl(low)} – {tl(high)}   (yayınların %25–%75 dilimi)")
     if band:
-        print(f"  Türk referans bandı      {tl(band['dogrudan']['alt'])} – {tl(band['dogrudan']['ust'])}   "
-              f"(görülmemiş il kapsaması {band['kapsama_gorulmemis_il']:.2f})")  # fmt: skip
+        print(
+            f"  Türk referans bandı      {tl(band['dogrudan']['alt'])} – {tl(band['dogrudan']['ust'])}   "
+            f"(görülmemiş il kapsaması {band['kapsama_gorulmemis_il']:.2f})"
+        )
     print(
         f"  Fiyatlı kalem payı       %{100 * m['kapsam_orani']:.0f}   (ödenekle girenler %{100 * m['odenek_orani']:.0f})"
     )

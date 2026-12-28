@@ -42,7 +42,7 @@ def rule_lines() -> list[str]:
     pattern = re.compile(r"\bre\.(?:search|match|finditer|sub|findall|fullmatch)\(")
     return [f"{FILES[m.__file__]}:{i}" for m in MODULES
             for i, line in enumerate(Path(m.__file__).read_text(encoding="utf-8").splitlines(), 1)
-            if pattern.search(line)]  # fmt: skip
+            if pattern.search(line)]
 
 
 def main() -> None:
@@ -73,7 +73,7 @@ def main() -> None:
     print(f"# NLP kural katkısı ({len(rows)} çağrı satırı; taban: geliştirme doğru {base[0]}, yanlış {base[1]}; "
           f"test doğru {base[2]}, yanlış {base[3]})", "",
           "Kural kapatılınca değişim (eksi doğru / artı yanlış = kural yararlı).", "",
-          "| Satır | Kural | Geliştirme doğru | yanlış | Test doğru | yanlış |", "|---|---|---|---|---|---|", sep="\n")  # fmt: skip
+          "| Satır | Kural | Geliştirme doğru | yanlış | Test doğru | yanlış |", "|---|---|---|---|---|---|", sep="\n")
     sources = {FILES[m.__file__]: Path(m.__file__).read_text(encoding="utf-8").splitlines() for m in MODULES}
     useless, harmful = [], []
     for key, d_tp, d_fp, h_tp, h_fp in rows:
@@ -85,7 +85,7 @@ def main() -> None:
         elif d_tp >= 0 and h_tp >= 0 and d_fp <= 0 and h_fp <= 0:
             harmful.append(key)
     print("", f"Etkisiz ({len(useless)}): " + ", ".join(useless), f"Zararlı ({len(harmful)}): " + (", ".join(harmful) or "yok"),
-          sep="\n")  # fmt: skip
+          sep="\n")
 
 
 if __name__ == "__main__":

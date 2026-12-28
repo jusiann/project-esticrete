@@ -52,7 +52,7 @@ class Zoning:
         return cls(
             parcel_m2=p.get("parsel_m2") or p.get("arsa_m2"), taks=p.get("taks"), kaks=p.get("kaks"), hmax_m=p.get("hmax_m"),
             max_floors=p.get("imar_kat"), layout=p.get("nizam"),
-        )  # fmt: skip
+        )
 
 
 def floor_height() -> float:
@@ -67,7 +67,7 @@ def floor_height() -> float:
 def validate(z: Zoning) -> None:
     errors = []
     checks = [("parcel_m2", z.parcel_m2, 1, 10_000_000), ("taks", z.taks, 0.01, 1.0), ("kaks", z.kaks, 0.05, 25.0),
-              ("hmax_m", z.hmax_m, 2.5, 400.0), ("max_floors", z.max_floors, 1, 100)]  # fmt: skip
+              ("hmax_m", z.hmax_m, 2.5, 400.0), ("max_floors", z.max_floors, 1, 100)]
     for name, value, low, high in checks:
         if value is not None and not low <= value <= high:
             errors.append(f"{name} {low}–{high} arasında olmalı: {value!r}")
@@ -127,7 +127,7 @@ def limits(z: Zoning, blocks: int = 1, height: float | None = None) -> dict:
         out["kat_en_cok"] = floors
         out["kat_siniri_turu"] = "yasal"
         out["dayanak"]["kat_en_cok"] = "; ".join(f"{n} kat: {w}" for n, w in legal)
-    # KAKS / TAKS yasal sınır değildir: yalnız bilgi ve öneri olarak verilir; uyarı ve kırpma üretmez (2026-11-18 incelemesi)
+    # KAKS / TAKS yasal sınır değildir: yalnız bilgi ve öneri olarak verilir; uyarı ve kırpma üretmez
 
     parcel = z.parcel_m2
     if parcel and taks:
@@ -195,11 +195,11 @@ def suggestions(project: dict, lim: dict) -> dict:
         }
     elif not project.get("kat_sayisi") and lim.get("kat_tam_taban"):
         out["kat_sayisi"] = {"deger": lim["kat_tam_taban"],
-                             "neden": "KAKS / TAKS: tabanı tam kullanan kat sayısı (yasal sınır değil; planda kat adedi ya da Hmax yok)"}  # fmt: skip
+                             "neden": "KAKS / TAKS: tabanı tam kullanan kat sayısı (yasal sınır değil; planda kat adedi ya da Hmax yok)"}
     if not project.get("kapali_alan_m2") and lim.get("emsal_alani_m2"):
         out["kapali_alan_m2"] = {"deger": round(lim["emsal_alani_m2"]),
-                                 "neden": "emsale esas alan; bodrum, otopark gibi emsal dışı alanlar eklenmedi"}  # fmt: skip
+                                 "neden": "emsale esas alan; bodrum, otopark gibi emsal dışı alanlar eklenmedi"}
     if not project.get("taban_alani_m2") and lim.get("taban_blok_basi_en_cok_m2"):
         out["taban_alani_m2"] = {"deger": round(lim["taban_blok_basi_en_cok_m2"]),
-                                 "neden": "TAKS × parsel (blok başına); yapı yaklaşma mesafeleri daha az izin verebilir"}  # fmt: skip
+                                 "neden": "TAKS × parsel (blok başına); yapı yaklaşma mesafeleri daha az izin verebilir"}
     return out

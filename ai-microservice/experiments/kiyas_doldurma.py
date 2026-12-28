@@ -39,7 +39,7 @@ PATTERN_USD_M2 = (
 OUT = get_settings().reports_dir / "doldurma-deneyi"
 
 
-# --- Veri ------------------------------------------------------------------------------------------------------
+# Veri
 
 
 def projects() -> pd.DataFrame:
@@ -50,7 +50,7 @@ def projects() -> pd.DataFrame:
     bad = suspicious_reason(p) != ""
     p["kume"] = np.where(p["project_id"].isin(kohort), "kohort", np.where(bad, "supheli", "kohort_disi"))
     raw = pd.read_csv(s.projects_csv, sep=";", low_memory=False,
-                      usecols=["proje_id", "bedel_usd", "bedel_usd_m2", "sabit_550", "oran", "bant_kat", "bant_daire"])  # fmt: skip
+                      usecols=["proje_id", "bedel_usd", "bedel_usd_m2", "sabit_550", "oran", "bant_kat", "bant_daire"])
     return p.merge(raw.rename(columns={"proje_id": "project_id"}), on="project_id", how="left")
 
 
@@ -73,7 +73,7 @@ def band_candidates(p: pd.DataFrame) -> pd.DataFrame:
     return band_ratios(n.reset_index(drop=True))
 
 
-# --- Ölçüm -----------------------------------------------------------------------------------------------------
+# Ölçüm
 
 
 def evaluate(xk, yk, groups, extras, score, integer=False):
@@ -102,7 +102,7 @@ def evaluate(xk, yk, groups, extras, score, integer=False):
             s["w"] += list(high - low)
             s["n"].append(len(x))
     return {k: score(np.concatenate(v["y"]), np.concatenate(v["p"])) + [f"{np.mean(v['in']):.3f}",
-            f"{np.mean(v['w']):.2f}", f"{np.mean(v['n']):.0f}"] for k, v in rows.items()}  # fmt: skip
+            f"{np.mean(v['w']):.2f}", f"{np.mean(v['n']):.0f}"] for k, v in rows.items()}
 
 
 def duration_part(p, amen) -> str:
@@ -185,7 +185,7 @@ def band_part(p) -> str:
 
     res = evaluate(xk, yk, gk, extras, score)
     med = {"kohort": np.median(yk), "kohort dışı (hepsi)": np.median(yn), "kalıp hariç": np.median(yn[clean]),
-           "2017–2018": np.median(yn[early]), "2022+": np.median(yn[late])}  # fmt: skip
+           "2017–2018": np.median(yn[early]), "2022+": np.median(yn[late])}
     head = "| Eğitim kümesi | log oran MAE | medyan \\|hata\\| | ≈ ortalama sapma | %80 kapsama | %80 genişlik (× oran) | n eğitim |"
     lines = [f"## Maliyet bandı: test {len(k)} kohort projesi", "", head, "|---" * 7 + "|"]
     lines += [f"| {name} | " + " | ".join(v) + " |" for name, v in res.items()]
@@ -216,10 +216,10 @@ def olc() -> None:
     print(text)
 
 
-# --- Doldurulmuş tabloyu yazma ---------------------------------------------------------------------------------
+# Doldurulmuş tabloyu yazma
 
 COLUMNS = ("deney_kume", "deney_kat", "deney_daire", "deney_arsa_m2", "deney_blok", "deney_doldurulan",
-           "deney_sure_tahmin", "deney_oran", "deney_oran_kaynak", "deney_oran_tahmin")  # fmt: skip
+           "deney_sure_tahmin", "deney_oran", "deney_oran_kaynak", "deney_oran_tahmin")
 
 
 def tabloya() -> None:
@@ -246,7 +246,7 @@ def tabloya() -> None:
         "deney_arsa_m2": q["land_area_m2"].round(0), "deney_blok": q["block_count"], "deney_doldurulan": q["doldurulan"],
         "deney_sure_tahmin": q["sure_tahmin"], "deney_oran": q["oran_deney"].round(4), "deney_oran_kaynak": q["oran_kaynak"],
         "deney_oran_tahmin": q["oran_tahmin"].round(4),
-    }  # fmt: skip
+    }
     def text(x):
         if pd.isna(x) or x == "":
             return ""

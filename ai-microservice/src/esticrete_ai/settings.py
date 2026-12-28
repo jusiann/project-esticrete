@@ -1,6 +1,6 @@
 """Servis ayarları: yollar tek yerde, ortam değişkeniyle değiştirilebilir.
 
-data/ düzeni (2026-12-05): inputs/ sistemin okuduğu her şey (eğitim verisi, katalog, fiyat, endeks),
+data/ düzeni: inputs/ sistemin okuduğu her şey (eğitim verisi, katalog, fiyat, endeks),
 outputs/ sistemin ürettikleri (raporlar, tahminler, çizimler).
 Ham kaynaklar repo dışı genel çalışma alanındadır (documents/data/input); ayrıntı data/README.md.
 """
@@ -19,7 +19,7 @@ class Settings:
     data_dir: Path
     models_dir: Path
 
-    # --- models: ürün model dosyaları (sürüm adları tek yerde: tasks.py) ---
+    # models: ürün model dosyaları (sürüm adları tek yerde: tasks.py)
     @property
     def duration_model(self) -> Path:
         return self.models_dir / tasks.DURATION.file
@@ -40,7 +40,7 @@ class Settings:
     def market_model(self) -> Path:
         return self.models_dir / tasks.MARKET.file
 
-    # --- data/inputs: sistemin okuduğu her şey; önce eğitim verisi (modeller buradan öğrenir) ---
+    # data/inputs: sistemin okuduğu her şey; önce eğitim verisi (modeller buradan öğrenir)
     @property
     def inputs_dir(self) -> Path:
         return self.data_dir / "inputs"
@@ -74,7 +74,7 @@ class Settings:
     def drawings_dir(self) -> Path:
         return self.inputs_dir / "cizim"
 
-    # --- data/inputs: sistemin çalışırken okuduğu tablolar ---
+    # data/inputs: sistemin çalışırken okuduğu tablolar
     @property
     def catalog_dir(self) -> Path:
         return self.inputs_dir / "katalog"
@@ -91,7 +91,7 @@ class Settings:
     def provinces_csv(self) -> Path:
         return self.inputs_dir / "il_ilce.csv"
 
-    # --- data/outputs: sistemin ürettiği sonuçlar (raporlar, tahminler, çizimler) ---
+    # data/outputs: sistemin ürettiği sonuçlar (raporlar, tahminler, çizimler)
     @property
     def outputs_dir(self) -> Path:
         return self.data_dir / "outputs"

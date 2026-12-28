@@ -64,7 +64,7 @@ def latest_ckpt(models_dir: Path) -> Path | None:
     return latest(models_dir)
 
 
-# --- Anlık görüntü ---------------------------------------------------------------------------------------------
+# Anlık görüntü
 
 
 def take(name: str) -> Path:
@@ -100,7 +100,7 @@ def take(name: str) -> Path:
     return out
 
 
-# --- Karşılaştırma ---------------------------------------------------------------------------------------------
+# Karşılaştırma
 
 
 def tree_diff(a, b, path="") -> list[str]:
@@ -168,7 +168,7 @@ def ckpt_tree(path: Path) -> dict:
 def compare(a: Path, b: Path) -> int:
     problems: dict[str, list[str]] = {}
     names = sorted({p.stem for side in (a, b) for p in (side / "modeller").glob("*")
-                    if p.stem != "esticrete-regressor"})  # fmt: skip
+                    if p.stem != "esticrete-regressor"})
     for model in names:
         for ext, read in ((".json", lambda p: json.loads(p.read_text("utf-8"))), (".ckpt", ckpt_tree)):
             pa, pb = a / "modeller" / f"{model}{ext}", b / "modeller" / f"{model}{ext}"
@@ -221,7 +221,7 @@ def compare(a: Path, b: Path) -> int:
     return 1
 
 
-# --- .ckpt tahminleri ürün JSON'larıyla aynı mı ----------------------------------------------------------------
+# .ckpt tahminleri ürün JSON'larıyla aynı mı
 
 
 def check_ckpt() -> int:
@@ -265,7 +265,7 @@ def check_ckpt() -> int:
     for task, xx, model in checks:
         same = np.array_equal(reg.predict(xx, task=task), np.exp(model.predict_log(xx)))
         same &= np.array_equal(reg.predict_interval(xx, task=task)[:, [0, 2]],
-                               np.exp(model.predict_log(xx)[:, None] + np.array(model.residual_quantiles["0.8"])))  # fmt: skip
+                               np.exp(model.predict_log(xx)[:, None] + np.array(model.residual_quantiles["0.8"])))
         bad += not same
         print(f"{'aynı ' if same else 'FARK '} {task} ({len(xx)} satır)")
     quantity = json.loads(s.quantity_model.read_text(encoding="utf-8"))

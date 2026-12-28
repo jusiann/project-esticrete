@@ -70,7 +70,7 @@ def main() -> None:
         return extract(normalize(text))[0]
 
     print(f"Küme: {len(rows)} metin ({sum(r['kaynak'] == 'gercek' for r in rows)} gerçek ilan, "
-          f"{sum(r['kaynak'] == 'yazilan' for r in rows)} yazılan); geliştirme kümesi\n")  # fmt: skip
+          f"{sum(r['kaynak'] == 'yazilan' for r in rows)} yazılan); geliştirme kümesi\n")
     print("| Alan | Destek | Fizibilite P / R / F1 | Yeni P / R / F1 |")
     print("|---|---|---|---|")
     totals = {"old": Counter(), "new": Counter()}
@@ -90,7 +90,7 @@ def main() -> None:
     for name, label in (("old", "Fizibilite (5 alan)"), ("new", "Yeni (7 alan)")):
         t = totals[name]
         print(f"\n{label}: mikro P / R / F1 = " + " / ".join(f"{x:.3f}" for x in f1(t["tp"], t["fp"], t["fn"]))
-              + f"; yanlış doldurma {t['fp']}")  # fmt: skip
+              + f"; yanlış doldurma {t['fp']}")
     t = Counter()
     for f in LEGACY_FIELDS:
         t.update({"tp": cur[0][f], "fp": cur[1][f], "fn": cur[2][f]})

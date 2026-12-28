@@ -95,4 +95,4 @@ def union_outline(boxes) -> list[Point]:
         path.append(q)
         q = nxt[q]
     return [v for k, v in enumerate(path) if not ((path[k - 1][0] == v[0] == path[(k + 1) % len(path)][0]) or
-                                                  (path[k - 1][1] == v[1] == path[(k + 1) % len(path)][1]))]  # fmt: skip
+                                                  (path[k - 1][1] == v[1] == path[(k + 1) % len(path)][1]))]

@@ -41,7 +41,7 @@ def supervision_rate(area: float, years: int, p: dict) -> float:
 
 def admin_costs(area: float, floors: float, months: int | None, catalog: Catalog, municipal_tl_m2: float | None = None,
                 project_rate: float | None = None, project_fee_tl: float | None = None,
-                municipal_fee_tl: float | None = None) -> dict:  # fmt: skip
+                municipal_fee_tl: float | None = None) -> dict:
     """Yapı denetim yönetmelik formülüyle hesaplanır. Proje bedeli ve belediye harcı kullanıcı tutarı girerse o tutar
     kullanılır (mimar / mühendis teklifi, belediye tarifesi); girmezse formülle tahmin edilir ve "tahmini" işaretlenir."""
     p = catalog.group("idari")
@@ -73,5 +73,5 @@ def admin_costs(area: float, floors: float, months: int | None, catalog: Catalog
          "kaynak": "kullanıcı girdisi (belediye tarifesi)" if municipal_fee_tl is not None else
                    f"kullanıcı girdisi {municipal_tl_m2:,.0f} TL/m² × alan" if municipal_tl_m2 is not None else
                    "ödenek 100 TL/m² × alan (belediyeye göre değişir)"},
-    ]  # fmt: skip
+    ]
     return {"sinif": cls, "yym": yym, "kalemler": items, "toplam": sum(i["tutar"] for i in items)}

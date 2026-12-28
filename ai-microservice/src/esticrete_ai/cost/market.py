@@ -5,10 +5,11 @@ Katsayı `training/train_market.py`'de 626 kohort projesinde bulunur: motorun KD
 doğrudan maliyet çarpanı. Merdivende "piyasa kalibrasyonu" basamağıdır; yapım dönemi artışı, genel gider, kâr ve KDV
 onun üstüne gelir. Öğrenen model değildir ve .ckpt'ye girmez; servis models/market_v1.json'u doğrudan okur.
 
-Varsayılan kapalıdır (`estimate(..., market_calibration=False)`). Tarihsel referans bandı (cost_band_v6) bu katsayıyla
-büyütülmez: bant YapıRadar bedellerinin dağılımıdır, piyasa hedefiyle ilgisi yoktur.
-Hedef 16 internet yayınının ortancasıdır; bant_katsayi yayınların %25–%75 dilimidir (piyasa bandı).
-(market_v2, teklif ve değerleme raporlarından öğrenen deneysel model, 19 Aralık'ta kaldırıldı: documents/arsiv/market_v2/.)
+Hedef 16 internet yayınının ortancasıdır; bant_katsayi yayınların %25–%75 dilimidir (piyasa bandı). Yayın listesi,
+dilimler, kalem fiyatları ve taramanın adımları: `market/README.md`.
+
+Serviste varsayılan açıktır (`marketCalibration: true`); `estimate()` doğrudan çağrılırsa kapalıdır. Tarihsel referans
+bandı (cost_band_v6) bu katsayıyla büyütülmez: bant YapıRadar bedellerinin dağılımıdır, piyasa hedefiyle ilgisi yoktur.
 """
 
 import csv
@@ -34,7 +35,7 @@ def load_sources(path: Path | None = None) -> dict[str, list[dict]]:
     with open(path, encoding="utf-8-sig") as fp:
         rows = list(csv.DictReader(fp, delimiter=";"))
     return {q: [{"yayinci": r["yayinci"], "url": r["url"], "tl_m2": float(r[c])} for r in rows if r[c]]
-            for q, c in SOURCE_COLUMNS.items()}  # fmt: skip
+            for q, c in SOURCE_COLUMNS.items()}
 
 
 def load_targets(path: Path | None = None) -> dict[str, dict]:
@@ -67,4 +68,4 @@ def factor_for(quality: str) -> dict | None:
             "kapsam": model["kapsam"], "kaynak": row["kaynak"], "n_proje": model["n_proje"],
             "kaynak_ortanca_tl_m2": row.get("kaynak_ortanca_tl_m2"), "kaynak_aralik_tl_m2": row.get("kaynak_aralik_tl_m2"),
             "kaynaklar": row.get("kaynaklar"), "brut_net": model.get("brut_net"),
-            "kaynak_ceyrek_tl_m2": row.get("kaynak_ceyrek_tl_m2"), "bant_katsayi": row.get("bant_katsayi")}  # fmt: skip
+            "kaynak_ceyrek_tl_m2": row.get("kaynak_ceyrek_tl_m2"), "bant_katsayi": row.get("bant_katsayi")}

@@ -102,7 +102,7 @@ def loglinear_task(model: LogLinearModel, **info) -> dict:
     return {"kind": "loglinear", "features": list(model.features), "fill_values": model.fill_values,
             "means": model.means, "scales": model.scales, "coefficients": model.coefficients,
             "intercept": model.intercept, "residual_quantiles": quantiles, "metadata": model.metadata,
-            **info}  # fmt: skip
+            **info}
 
 
 def linear_task(
@@ -175,7 +175,7 @@ def _target_inverse(z: np.ndarray, target: dict | None) -> np.ndarray:
     return target["mean"] + target["scale"] * z
 
 
-# --- üyeler ve görev ---------------------------------------------------------------------------------------
+# üyeler ve görev
 
 
 class _Member:
@@ -208,7 +208,7 @@ class _Task:
     "linear" türü (miktar görevleri) ayrı: doğrusal, aralık yok."""
 
     def __init__(self, kind: str, members: list[_Member], encoder=None, target=None, quantiles=None,
-                 raw: dict | None = None, metadata: dict | None = None):  # fmt: skip
+                 raw: dict | None = None, metadata: dict | None = None):
         self.kind, self.members, self.encoder, self.target = kind, members, encoder, target
         self.quantiles, self.raw, self.metadata = quantiles or {}, raw, metadata or {}
 
@@ -220,7 +220,7 @@ class _Task:
         if t["kind"] == "loglinear":
             member = _Member.from_stored(t)
             return cls("loglinear", [member], encoder, t.get("target_transform"),
-                       member.model.residual_quantiles, metadata=t.get("metadata"))  # fmt: skip
+                       member.model.residual_quantiles, metadata=t.get("metadata"))
         members = (
             [_Member.from_stored(m) for m in t["members"]] if "members" in t else [_Member.from_stored(t)]
         )
@@ -245,7 +245,7 @@ class _Task:
         return np.mean([m.center(table) for m in self.members], axis=0)
 
 
-# --- tarif seçimi ------------------------------------------------------------------------------------------
+# tarif seçimi
 
 
 def _linear_candidates(encoder: TableEncoder, encoded: pd.DataFrame, alphas) -> list[tuple]:
@@ -296,7 +296,7 @@ class EsticreteRegressor:
     """Hazır tablo modelleriyle aynı arayüz: kurucu bir .ckpt alır, `fit` / `predict` sklearn düzeninde."""
 
     def __init__(self, model_path: str | Path | None = None, alpha: float | None = None, n_trees: int = 200,
-                 inner_repeats: int = INNER_REPEATS, rule: str = "min"):  # fmt: skip
+                 inner_repeats: int = INNER_REPEATS, rule: str = "min"):
         if rule not in RULES:
             raise ValueError(f"rule {rule!r}; seçenekler: {', '.join(RULES)}")
         self.inner_repeats, self.rule = inner_repeats, rule
@@ -316,7 +316,7 @@ class EsticreteRegressor:
     def task_names(self) -> list[str]:
         return list(self.tasks)
 
-    # --- öğrenme (hazır modellerdeki fit tabloyu bağlam olarak alır; burada tarif yeniden öğrenilir) ---
+    # öğrenme (hazır modellerdeki fit tabloyu bağlam olarak alır; burada tarif yeniden öğrenilir)
 
     def fit(
         self, x: pd.DataFrame, y, groups=None, target: str = "auto", recipe: str = "auto"
@@ -349,11 +349,11 @@ class EsticreteRegressor:
         self.selection_ = []
         if recipe == "lasso" or len(np.unique(groups)) < 2:
             return self._finish_linear(encoded, z, groups, ("ham", (), False, self.alpha), encoder,
-                                       target_info, table, log_target)  # fmt: skip
+                                       target_info, table, log_target)
 
         n_splits = min(INNER_SPLITS, len(np.unique(groups)))
         split_sets = [list(grouped_splits(groups, n_splits=n_splits, repeats=1, seed=r))
-                      for r in range(self.inner_repeats)]  # fmt: skip
+                      for r in range(self.inner_repeats)]
 
         def summarize(entry: dict, oofs: np.ndarray) -> dict:
             """Tekrarların ortalama MAE'si ve kat MAE'lerinden standart hata."""
@@ -372,20 +372,20 @@ class EsticreteRegressor:
 
         alphas = (self.alpha,) if self.alpha_given else ALPHAS
         entries = [evaluate({"tarif": c[0], "alpha": c[3], "_cand": c}, _linear_maker(*c[1:]))
-                   for c in _linear_candidates(encoder, encoded, alphas)]  # fmt: skip
+                   for c in _linear_candidates(encoder, encoded, alphas)]
         if recipe == "auto":
             forests = [evaluate({"tarif": "orman", **p, "_params": p}, _forest_maker(p, self.n_trees))
-                       for p in FOREST_GRID]  # fmt: skip
+                       for p in FOREST_GRID]
             best_lin = min(entries, key=lambda e: e["mae"])
             best_for = min(forests, key=lambda e: e["mae"])
             ensemble = summarize({"tarif": "topluluk", "yakinsadi": True, "_members": (best_lin, best_for)},
-                                 (best_lin["_oofs"] + best_for["_oofs"]) / 2)  # fmt: skip
+                                 (best_lin["_oofs"] + best_for["_oofs"]) / 2)
             entries += [*forests, ensemble]
         best = min(entries, key=lambda e: e["mae"])
         limit = best["mae"] + (best["se"] if self.rule == "1se" else 0.0)
         chosen = next(e for e in entries if e["mae"] <= limit)  # liste sadeden karmaşığa
         self.selection_ = [{k: v for k, v in e.items() if not k.startswith("_")} | {"secildi": e is chosen}
-                           for e in entries]  # fmt: skip
+                           for e in entries]
 
         if chosen["tarif"] not in ("orman", "topluluk"):
             return self._finish_linear(
@@ -393,7 +393,7 @@ class EsticreteRegressor:
             )
         residual = (learn - chosen["_oofs"]).ravel()  # bütün tekrarların kat dışı artıkları
         meta = {"recipe": "esticrete-genel", "table": table, "selection": self.selection_, "rule": self.rule,
-                "inner_repeats": self.inner_repeats}  # fmt: skip
+                "inner_repeats": self.inner_repeats}
         if chosen["tarif"] == "orman":
             params = chosen["_params"]
             forest = Forest.fit(encoded.to_numpy(dtype=float), learn, n_estimators=self.n_trees, **params)
@@ -421,10 +421,10 @@ class EsticreteRegressor:
             metadata={"recipe": "esticrete-loglinear", "table": table, "chosen": name,
                       "selection": self.selection_, "rule": self.rule, "inner_repeats": self.inner_repeats},
             log_target=log_target,
-        )  # fmt: skip
+        )
         member = _Member("loglinear", model, features)
         self.fitted_ = _Task("loglinear", [member], encoder, target_info, model.residual_quantiles,
-                             metadata=model.metadata)  # fmt: skip
+                             metadata=model.metadata)
         return self
 
     def _pick(self, task: str | None) -> _Task:
@@ -436,7 +436,7 @@ class EsticreteRegressor:
             raise KeyError(f"bilinmeyen görev {task!r}; dosyadakiler: {', '.join(self.task_names)}")
         return _Task.from_stored(self.tasks[task])
 
-    # --- tahmin ---------------------------------------------------------------------------------------------
+    # tahmin
 
     def predict(self, x: pd.DataFrame, task: str | None = None) -> np.ndarray:
         t = self._pick(task)
